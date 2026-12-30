@@ -1,0 +1,17 @@
+         2180562 function calls (1854417 primitive calls) in 1.250 seconds
+
+   Ordered by: internal time
+   List reduced from 42 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+196351/1531    0.316    0.000    1.299    0.001 /home/hatch/workspace/projects/axiom/v07_phase1a/compiler.py:35(resolve)
+    97665    0.250    0.000    0.429    0.000 /home/hatch/workspace/projects/axiom/v07_phase1a/compiler.py:41(_fold)
+   461554    0.159    0.000    0.242    0.000 <string>:2(__hash__)
+    98941    0.156    0.000    0.412    0.000 /home/hatch/workspace/projects/axiom/v07_phase1a/compiler.py:31(root)
+526834/396274    0.135    0.000    0.173    0.000 {built-in method builtins.hash}
+   393213    0.061    0.000    0.061    0.000 {built-in method builtins.isinstance}
+    98941    0.055    0.000    0.099    0.000 {method 'get' of 'dict' objects}
+    98941    0.051    0.000    0.132    0.000 {method 'setdefault' of 'dict' objects}
+
+
+

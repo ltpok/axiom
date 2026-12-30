@@ -1,0 +1,16 @@
+nodes 22, compile s 0.639 instrs 23
+         1401 function calls (1357 primitive calls) in 0.639 seconds
+
+   Ordered by: internal time
+   List reduced from 36 to 6 due to restriction <6>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     45/1    0.638    0.014    0.638    0.638 /home/hatch/workspace/projects/axiom/v07_phase1b/compiler.py:107(lower)
+       44    0.000    0.000    0.000    0.000 /home/hatch/workspace/projects/axiom/v07_phase1b/compiler.py:86(broadcast)
+        1    0.000    0.000    0.000    0.000 /home/hatch/workspace/projects/axiom/v07_phase1b/compact.py:14(load_compact)
+        1    0.000    0.000    0.639    0.639 /home/hatch/workspace/projects/axiom/v07_phase1b/compiler.py:105(compile_tree)
+       46    0.000    0.000    0.000    0.000 <string>:2(__init__)
+      134    0.000    0.000    0.000    0.000 /home/hatch/workspace/projects/axiom/v07_phase1b/compiler.py:42(resolve)
+
+
+

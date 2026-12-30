@@ -1,0 +1,13 @@
+E2 compact doubling DAG compile time (nodes, seconds) | expected: HYPOTHESIS: time roughly doubles per extra node (exponential) because DAG is expanded to a tree of nested tuples | observed: [(10, 0.0012), (14, 0.0042), (18, 0.046), (20, 0.1758), (22, 0.7067), (24, 2.5947), (26, 9.5275)] | MATCH
+E3 dump() distinguishes x@w from w@x | expected: dump identical (parity check cannot detect operand swap) | observed: dump equal=True, emit_c equal=False | MATCH
+E4 benchmark_ai output for 2 trials (1 success, 1 total failure) | expected: only the successful trial is printed; failed trial and success rate absent | observed: rc=0, printed_rows=1, trials_printed=[1] | MATCH
+E5 non-equivalent expressions (depth<=2) accepted by fixed-input oracle | expected: HYPOTHESIS: >0 false accepts for at least one case because b=I makes x*b, b*x etc degenerate | observed: {'linear': 4, 'mixed': 0, 'branch': 0, 'examples': {'linear': ['((b*b)+(x@w))', '((b@b)+(x@w))', '((x@w)+(b*b))']}} | MATCH
+E5b candidate pool size | expected: n/a | observed: 2703 | MATCH
+E6 guard count for 3 distinct symbolic broadcasts | expected: INFERENCE: duplicates may appear (resolve() calls broadcast(), which appends) | observed: 3 guards, 3 unique | MATCH
+E7 structured 1.2MB UTF-8 (600k chars) source vs MAX_BYTES=1,000,000 | expected: passes the size gate (counts characters), then fails schema | observed: structured -> INVALID_SCHEMA (len bytes=1200055); compact 1,000,002 bytes -> INVALID_SOURCE | MATCH
+E8 emitted standalone C: warnings-as-errors + ASan/UBSan | expected: all build and run clean, outputs correct | observed: {'linear': 'rc=0 correct=True stderr=0B', 'mixed': 'rc=0 correct=True stderr=0B', 'branch': 'rc=0 correct=True stderr=0B', 'zero_k': 'BUILD FAIL: /tmp/tmpy1c5xmrh/p.c: In function ‘axiom_run’:', 'output_is_input': 'rc=0 correct=True stderr=0B'} | MISMATCH
+E9 compact "O0" (zero operations) | expected: INFERENCE: accepted, contradicting a strict reading of "empty programs rejected" | observed: accepted, nodes=[], output=0 | MATCH
+E10 shape error in JSON graph | expected: plain AxiomError without code/node id | observed: plain AxiomError (no code, no node id): Shape contradiction: 3 != 2 | MATCH
+E11 512-node linear chain (max allowed) | expected: compiles | observed: ok, 514 instrs | MATCH
+E12 text parse time (chars, s) | expected: superlinear growth persists | observed: [(79997, 0.131), (319997, 1.396)] | MATCH
+WROTE phase0_probe_results.json

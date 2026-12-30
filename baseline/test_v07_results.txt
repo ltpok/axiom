@@ -1,0 +1,8 @@
+/mnt/data/axiom_v07_compact/test_regression.py:42: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+  with self.assertRaises(AxiomError):g.run(n,{'x':np.matrix([[1.,2.]])})
+/mnt/data/axiom_v07_compact/test_regression.py:44: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+  with self.assertRaises(AxiomError):Runtime().run(p,{'x':np.matrix([[1.,2.]])})
+----------------------------------------------------------------------
+Ran 64 tests in 0.343s
+
+OK

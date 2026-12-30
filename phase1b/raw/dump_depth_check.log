@@ -1,0 +1,10 @@
+1A 256 compile 0.493s dump ok run ok
+1A 300 compile 0.708s dump ok run ok
+1A 330 compile 0.958s dump ok run ok
+1A 400 compile 1.500s dump ok run ok
+1A 512 compile 2.433s dump RAW RecursionError run ok
+1B 256 compile 0.017s dump ok run ok
+1B 300 compile 0.022s dump ok run ok
+1B 330 compile 0.021s dump ok run ok
+1B 400 compile 0.027s dump ok run ok
+1B 512 compile 0.041s dump RAW RecursionError run ok

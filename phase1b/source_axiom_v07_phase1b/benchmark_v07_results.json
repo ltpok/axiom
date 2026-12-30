@@ -1,0 +1,188 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0"
+  },
+  "tokenizer": "o200k_base",
+  "cases": {
+    "linear": {
+      "text": {
+        "source_bytes": 9,
+        "tokens": null,
+        "frontend": {
+          "median_us": 28.86,
+          "p25_us": 27.59,
+          "p75_us": 32.81
+        },
+        "cc_O2_only": {
+          "median_us": 117253.05,
+          "p25_us": 106428.16,
+          "p75_us": 168750.65
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 97488.07,
+          "p25_us": 83202.57,
+          "p75_us": 109224.05
+        }
+      },
+      "json": {
+        "source_bytes": 72,
+        "tokens": null,
+        "frontend": {
+          "median_us": 33.3,
+          "p25_us": 32.01,
+          "p75_us": 35.49
+        },
+        "cc_O2_only": {
+          "median_us": 97346.91,
+          "p25_us": 92602.09,
+          "p75_us": 105021.94
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 101787.35,
+          "p25_us": 92556.43,
+          "p75_us": 104024.09
+        }
+      },
+      "compact": {
+        "source_bytes": 7,
+        "tokens": null,
+        "frontend": {
+          "median_us": 25.61,
+          "p25_us": 24.78,
+          "p75_us": 26.98
+        },
+        "cc_O2_only": {
+          "median_us": 98714.99,
+          "p25_us": 94758.94,
+          "p75_us": 106370.08
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 106366.99,
+          "p25_us": 97278.79,
+          "p75_us": 112562.27
+        }
+      }
+    },
+    "mixed": {
+      "text": {
+        "source_bytes": 15,
+        "tokens": null,
+        "frontend": {
+          "median_us": 35.07,
+          "p25_us": 33.73,
+          "p75_us": 37.63
+        },
+        "cc_O2_only": {
+          "median_us": 98949.67,
+          "p25_us": 94765.02,
+          "p75_us": 106097.47
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 101327.22,
+          "p25_us": 90209.38,
+          "p75_us": 108524.29
+        }
+      },
+      "json": {
+        "source_bytes": 84,
+        "tokens": null,
+        "frontend": {
+          "median_us": 38.57,
+          "p25_us": 37.09,
+          "p75_us": 41.81
+        },
+        "cc_O2_only": {
+          "median_us": 103353.12,
+          "p25_us": 98529.42,
+          "p75_us": 107191.91
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 105143.89,
+          "p25_us": 101096.24,
+          "p75_us": 108300.55
+        }
+      },
+      "compact": {
+        "source_bytes": 11,
+        "tokens": null,
+        "frontend": {
+          "median_us": 31.18,
+          "p25_us": 29.78,
+          "p75_us": 33.98
+        },
+        "cc_O2_only": {
+          "median_us": 102061.01,
+          "p25_us": 97281.38,
+          "p75_us": 105622.64
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 99639.32,
+          "p25_us": 88355.15,
+          "p75_us": 104518.99
+        }
+      }
+    },
+    "branch": {
+      "text": {
+        "source_bytes": 17,
+        "tokens": null,
+        "frontend": {
+          "median_us": 35.83,
+          "p25_us": 34.46,
+          "p75_us": 38.32
+        },
+        "cc_O2_only": {
+          "median_us": 101283.15,
+          "p25_us": 88049.62,
+          "p75_us": 105283.24
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 103279.99,
+          "p25_us": 94285.71,
+          "p75_us": 113364.55
+        }
+      },
+      "json": {
+        "source_bytes": 84,
+        "tokens": null,
+        "frontend": {
+          "median_us": 38.84,
+          "p25_us": 37.32,
+          "p75_us": 41.65
+        },
+        "cc_O2_only": {
+          "median_us": 104940.85,
+          "p25_us": 101248.86,
+          "p75_us": 112024.87
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 100413.7,
+          "p25_us": 91675.48,
+          "p75_us": 108180.43
+        }
+      },
+      "compact": {
+        "source_bytes": 11,
+        "tokens": null,
+        "frontend": {
+          "median_us": 30.93,
+          "p25_us": 29.87,
+          "p75_us": 32.93
+        },
+        "cc_O2_only": {
+          "median_us": 103095.17,
+          "p25_us": 100333.89,
+          "p75_us": 109290.84
+        },
+        "frontend_to_executable_O2": {
+          "median_us": 102105.2,
+          "p25_us": 89479.66,
+          "p75_us": 104291.87
+        }
+      }
+    }
+  },
+  "tokenizer_error": "ModuleNotFoundError: No module named 'tiktoken'"
+}

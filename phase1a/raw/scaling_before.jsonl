@@ -1,0 +1,14 @@
+{"label": "before", "shape": "chain", "n": 2, "guards": 2, "unique": 1, "instrs": 3, "compile_median_s": 0.000102, "run_median_s": 3.9e-05, "reps": 3}
+{"label": "before", "shape": "chain", "n": 4, "guards": 31, "unique": 3, "instrs": 7, "compile_median_s": 0.000532, "run_median_s": 0.000103, "reps": 3}
+{"label": "before", "shape": "chain", "n": 6, "guards": 300, "unique": 5, "instrs": 11, "compile_median_s": 0.003168, "run_median_s": 0.000383, "reps": 3}
+{"label": "before", "shape": "chain", "n": 8, "guards": 2729, "unique": 7, "instrs": 15, "compile_median_s": 0.028984, "run_median_s": 0.002918, "reps": 3}
+{"label": "before", "shape": "chain", "n": 10, "guards": 24598, "unique": 9, "instrs": 19, "compile_median_s": 0.25352, "run_median_s": 0.022537, "reps": 3}
+{"label": "before", "shape": "balanced", "n": 2, "guards": 2, "unique": 1, "instrs": 3, "compile_median_s": 0.000145, "run_median_s": 2.7e-05, "reps": 3}
+{"label": "before", "shape": "balanced", "n": 4, "guards": 16, "unique": 3, "instrs": 7, "compile_median_s": 0.000263, "run_median_s": 6.3e-05, "reps": 3}
+{"label": "before", "shape": "balanced", "n": 6, "guards": 60, "unique": 5, "instrs": 11, "compile_median_s": 0.000834, "run_median_s": 0.000122, "reps": 3}
+{"label": "before", "shape": "balanced", "n": 8, "guards": 104, "unique": 7, "instrs": 15, "compile_median_s": 0.001239, "run_median_s": 0.000181, "reps": 3}
+{"label": "before", "shape": "balanced", "n": 10, "guards": 238, "unique": 9, "instrs": 19, "compile_median_s": 0.002607, "run_median_s": 0.000386, "reps": 3}
+{"label": "before", "shape": "chain", "n": 12, "guards": 221427, "unique": 11, "instrs": 23, "compile_median_s": 2.48365, "run_median_s": 0.220758, "reps": 1}
+{"label": "before", "shape": "chain", "n": 14, "guards": 1992896, "unique": 13, "instrs": 27, "compile_median_s": 25.703994, "run_median_s": 1.786855, "reps": 1}
+{"label": "before", "shape": "balanced", "n": 12, "guards": 372, "unique": 11, "instrs": 23, "compile_median_s": 0.232509, "run_median_s": 0.000657, "reps": 1}
+{"label": "before", "shape": "balanced", "n": 14, "guards": 506, "unique": 13, "instrs": 27, "compile_median_s": 0.005332, "run_median_s": 0.000694, "reps": 1}

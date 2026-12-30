@@ -1,0 +1,4 @@
+n=4 guards_after_lowering=7 solver.guards_at_end=31 final_guards=31 resolve_calls_on_Broadcast_for_ONE_resolve_of_output_shape=7 unique_final=3
+n=6 guards_after_lowering=31 solver.guards_at_end=300 final_guards=300 resolve_calls_on_Broadcast_for_ONE_resolve_of_output_shape=31 unique_final=5
+n=8 guards_after_lowering=127 solver.guards_at_end=2729 final_guards=2729 resolve_calls_on_Broadcast_for_ONE_resolve_of_output_shape=127 unique_final=7
+n=10 guards_after_lowering=511 solver.guards_at_end=24598 final_guards=24598 resolve_calls_on_Broadcast_for_ONE_resolve_of_output_shape=511 unique_final=9

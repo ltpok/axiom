@@ -1,0 +1,40 @@
+test_external_term_folding_to_dim_not_cached_stale (test_phase1b.FlagMergeOnUnion.test_external_term_folding_to_dim_not_cached_stale) ... ok
+test_memoized_value_without_term_still_invalidated (test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated) ... ok
+test_chain_resolve_calls_linear (test_phase1b.ResolveComplexity.test_chain_resolve_calls_linear) ... FAIL
+test_mixed_matmul_resolve_calls_linear (test_phase1b.ResolveComplexity.test_mixed_matmul_resolve_calls_linear) ... FAIL
+test_terms_are_shared (test_phase1b.ResolveComplexity.test_terms_are_shared) ... FAIL
+test_external_noninterned_term (test_phase1b.TermSemantics.test_external_noninterned_term) ... ok
+test_memo_contradiction_after_caching (test_phase1b.TermSemantics.test_memo_contradiction_after_caching) ... ok
+test_memo_invalidated_by_relevant_equalities (test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities) ... ok
+test_mixed_program_runtime_correct (test_phase1b.TermSemantics.test_mixed_program_runtime_correct) ... ok
+test_repr_hash_eq_unchanged (test_phase1b.TermSemantics.test_repr_hash_eq_unchanged) ... ok
+
+======================================================================
+FAIL: test_chain_resolve_calls_linear (test_phase1b.ResolveComplexity.test_chain_resolve_calls_linear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p1a/test_phase1b.py", line 38, in test_chain_resolve_calls_linear
+    self.assertLess(r, 2.5, (a, b))   # linear ~2x; quadratic ~4x
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4.010717499795468 not less than 2.5 : (12223, 49023)
+
+======================================================================
+FAIL: test_mixed_matmul_resolve_calls_linear (test_phase1b.ResolveComplexity.test_mixed_matmul_resolve_calls_linear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p1a/test_phase1b.py", line 41, in test_mixed_matmul_resolve_calls_linear
+    self.assertLess(r, 2.5, (a, b))
+AssertionError: 3.7765726681127982 not less than 2.5 : (4610, 17410)
+
+======================================================================
+FAIL: test_terms_are_shared (test_phase1b.ResolveComplexity.test_terms_are_shared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p1a/test_phase1b.py", line 44, in test_terms_are_shared
+    self.assertIs(s.broadcast(A, B), s.broadcast(A, B))
+AssertionError: Broadcast(left=A, right=B) is not Broadcast(left=A, right=B)
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.275s
+
+FAILED (failures=3)

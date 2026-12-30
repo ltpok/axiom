@@ -1,0 +1,58 @@
+test_balanced_tree_no_duplicates (test_phase1a.GuardExplosion.test_balanced_tree_no_duplicates) ... FAIL
+test_chain_guard_count_linear (test_phase1a.GuardExplosion.test_chain_guard_count_linear) ... FAIL
+test_repeated_subexpression (test_phase1a.GuardExplosion.test_repeated_subexpression) ... FAIL
+test_resolve_is_pure (test_phase1a.GuardExplosion.test_resolve_is_pure) ... FAIL
+test_dynamic_valid_and_invalid (test_phase1a.SemanticsPreserved.test_dynamic_valid_and_invalid) ... ok
+test_late_equality_folds_to_int (test_phase1a.SemanticsPreserved.test_late_equality_folds_to_int) ... ok
+test_repeated_input_runtime (test_phase1a.SemanticsPreserved.test_repeated_input_runtime) ... ok
+test_static_contradiction_compile_time (test_phase1a.SemanticsPreserved.test_static_contradiction_compile_time) ... ok
+test_static_shapes_have_no_guards (test_phase1a.SemanticsPreserved.test_static_shapes_have_no_guards) ... ok
+test_symbolic_matmul_equality_guard (test_phase1a.SemanticsPreserved.test_symbolic_matmul_equality_guard) ... FAIL
+
+======================================================================
+FAIL: test_balanced_tree_no_duplicates (test_phase1a.GuardExplosion.test_balanced_tree_no_duplicates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v07_before/test_phase1a.py", line 23, in test_balanced_tree_no_duplicates
+    self.assertEqual(len(p.guards), len(set(p.guards))); self.assertLessEqual(len(p.guards), 7)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 104 != 7
+
+======================================================================
+FAIL: test_chain_guard_count_linear (test_phase1a.GuardExplosion.test_chain_guard_count_linear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v07_before/test_phase1a.py", line 19, in test_chain_guard_count_linear
+    self.assertEqual(len(p.guards), len(set(p.guards)), n)
+AssertionError: 2 != 1 : 2
+
+======================================================================
+FAIL: test_repeated_subexpression (test_phase1a.GuardExplosion.test_repeated_subexpression)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v07_before/test_phase1a.py", line 26, in test_repeated_subexpression
+    self.assertEqual(len(p.guards), len(set(p.guards))); self.assertLessEqual(len(p.guards), 3)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 48 != 3
+
+======================================================================
+FAIL: test_resolve_is_pure (test_phase1a.GuardExplosion.test_resolve_is_pure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v07_before/test_phase1a.py", line 15, in test_resolve_is_pure
+    self.assertEqual(len(s.guards), n)
+AssertionError: 18 != 3
+
+======================================================================
+FAIL: test_symbolic_matmul_equality_guard (test_phase1a.SemanticsPreserved.test_symbolic_matmul_equality_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v07_before/test_phase1a.py", line 59, in test_symbolic_matmul_equality_guard
+    p = Compiler(specs).compile('(x+y)@w'); self.assertEqual(len(p.guards), len(set(p.guards)))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 5 != 2
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.030s
+
+FAILED (failures=5)
