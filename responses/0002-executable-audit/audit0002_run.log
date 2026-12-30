@@ -1,0 +1,8 @@
+v07_suite: OK
+v07_test_phase1a: FAILED (failures=5)
+p1a_suite: OK
+p1a_test_phase1b: FAILED (failures=3)
+p1b_suite: OK
+p1b_test_audit0001: FAILED (failures=2)
+p1b1_suite: OK
+differential v07 vs 1B.1: see audit_out/differential_result.json

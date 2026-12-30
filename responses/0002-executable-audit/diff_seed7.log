@@ -1,0 +1,20 @@
+{
+ "programs": 3000,
+ "compiled_both": 2086,
+ "compile_err_both": 914,
+ "compile_outcome_mismatch": 0,
+ "ir_mismatch": 0,
+ "guard_set_mismatch": 0,
+ "old_dup_guards_programs": 624,
+ "new_dup_guards_programs": 0,
+ "runs": 8344,
+ "run_outcome_mismatch_old_new": 0,
+ "new_vs_numpy_value_mismatch": 0,
+ "new_err_numpy_ok": 0,
+ "new_ok_numpy_err": 0,
+ "max_old_guards": 388,
+ "runs_ok_new": 6420,
+ "runs_err_new": 1924,
+ "max_new_guards": 15,
+ "seed": 7
+}

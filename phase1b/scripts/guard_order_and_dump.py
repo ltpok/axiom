@@ -18,4 +18,6 @@ for _ in range(3000):
     else: diff += 1
 print(f'programs compiled={same+diff} identical_guard_order_and_dump={same} different={diff} compile_errors_skipped={errs}')
 names = [f'i{k}' for k in range(512)]; sp = {c: A2.TensorSpec((A2.Dim(c.upper()),)) for c in names}
-p = C2.Compiler(sp).compile('+'.join(names)); print('1B chain512 dump chars', len(p.dump()), 'guards', len(p.guards))
+p = C2.Compiler(sp).compile('+'.join(names))
+try: print('chain512 dump chars', len(p.dump()), 'guards', len(p.guards))
+except RecursionError: print('chain512 dump(): RecursionError (known R4, pre-existing in 1A); comparison above is complete')

@@ -1,0 +1,44 @@
+--- a/compiler.py	2026-12-30 17:00:19.771804772 -0500
++++ b/compiler.py	2026-12-30 17:14:56.075606832 -0500
+@@ -32,6 +32,7 @@
+         self.parent = {}
+         self.constant = {}
+         self.guards = []
++        self._guard_seen = set()  # broadcast guards already recorded (audit 0001 finding)
+         self._terms = {}   # hash-consing: (left,right) -> the one Broadcast object for that term
+         self._memo = {}    # interned Broadcast term -> resolved form under the current equalities
+         self._in_term = {} # root Dim -> True if some interned term has a leaf in its class
+@@ -86,7 +87,10 @@
+     def broadcast(self,a,b):
+         a,b=self.resolve(a),self.resolve(b)
+         result=self._fold(a,b)
+-        if result==Broadcast(a,b): self.guards.append(Guard('broadcast',a,b))  # only a newly created term needs a guard
++        if result==Broadcast(a,b):
++            g=Guard('broadcast',a,b)
++            if g not in self._guard_seen:  # same unresolved pair seen before: its guard is already recorded
++                self._guard_seen.add(g); self.guards.append(g)
+         return result
+ 
+ class Program:
+--- a/test_phase1b.py	2026-12-30 17:00:17.268287270 -0500
++++ b/test_phase1b.py	2026-12-30 17:14:56.078461113 -0500
+@@ -99,4 +99,19 @@
+         s.equal(A, 3)
+         self.assertEqual(s.resolve(ext), 3)
+ 
++class Audit0001(unittest.TestCase):
++    def test_repeated_broadcast_same_pair_records_one_guard(self):
++        # Audit 0001 (ChatGPT, 2026-12-30): broadcast(A,B) twice appended two identical guards at Solver level.
++        s = Solver(); A, B = Dim('A'), Dim('B')
++        s.broadcast(A, B); s.broadcast(A, B)
++        self.assertEqual(len(s.guards), 1)
++    def test_compiled_raw_guards_no_duplicates_before_finalization(self):
++        orig = Solver.broadcast; seen = []
++        def spy(self, a, b):
++            r = orig(self, a, b); seen.append(list(self.guards)); return r
++        Solver.broadcast = spy
++        try: Compiler({'x': TensorSpec((Dim('A'),)), 'y': TensorSpec((Dim('B'),))}).compile('(x+y)*(x*y)')
++        finally: Solver.broadcast = orig
++        self.assertEqual(len(seen[-1]), len(set(seen[-1])))
++
+ if __name__ == '__main__': unittest.main()

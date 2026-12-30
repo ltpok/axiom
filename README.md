@@ -16,3 +16,8 @@ Owner and final approver: Phillip. Nothing counts as "independently verified" un
 
 ## Reproduce
 `cd phase1b/source_axiom_v07_phase1b && OPENBLAS_NUM_THREADS=1 python3 -m unittest -v` (expect 84 OK; Python 3.12 + NumPy tested).
+
+## Status log
+- 0001 (ChatGPT): static only, NO-GO; MEDIUM finding (duplicate raw broadcast guards) accepted → fixed in `phase1b1/`.
+- 0002 (ChatGPT, zip SHA-256 095a6e2b…f66e92): executable audit, claims 1–3,5,6 reproduced, 4 partial, 7 not provable by testing; **GO for H2**. LOW finding fixed: `run_audit.sh` now checks expected results and exits non-zero on mismatch, runs both seeds; guard-order script completes past known R4.
+- Next: H2 (frontend lowering by node ID) by Bông → request 0003.
