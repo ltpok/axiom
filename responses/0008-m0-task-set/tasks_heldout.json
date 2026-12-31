@@ -6,7 +6,7 @@
       "category": "strings/parsing",
       "difficulty": 2,
       "prompt": "Count overlapping occurrences of a nonempty pattern in a text.",
-      "input_spec": "First line text, second line pattern; pattern is nonempty.",
+      "input_spec": "First line text, second line pattern; pattern is nonempty. Each line has at most 256 ASCII characters.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -28,7 +28,7 @@
       "category": "strings/parsing",
       "difficulty": 3,
       "prompt": "Normalize a path made of slash-separated segments. Ignore empty segments and '.', and let '..' remove the preceding segment if one exists. The path is relative.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print the normalized path joined by '/', or '.' if empty. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -50,7 +50,7 @@
       "category": "strings/parsing",
       "difficulty": 3,
       "prompt": "Count distinct words after splitting on one or more ASCII spaces and converting ASCII letters to lowercase.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -73,7 +73,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 1,
       "prompt": "Count how many integers in a list are strictly positive.",
-      "input_spec": "First line n, second line n space-separated integers; n=0 gives an empty second line.",
+      "input_spec": "First line n, second line n space-separated integers; n=0 gives an empty second line. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the count. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -95,7 +95,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 2,
       "prompt": "Determine whether an integer is prime.",
-      "input_spec": "One integer n, 0 <= n <= 1000000.",
+      "input_spec": "One integer n, 0 <= n <= 1000000. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print YES or NO. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -117,7 +117,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 3,
       "prompt": "Find the minimum number of coins needed to make an amount, with unlimited coins of each listed positive denomination.",
-      "input_spec": "First line amount and number of denominations, second line denominations.",
+      "input_spec": "First line amount and number of denominations, second line denominations. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the minimum count or -1 if impossible. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -139,7 +139,7 @@
       "category": "structured data with records/unions",
       "difficulty": 1,
       "prompt": "Read a record with a name and a score. Classify score at least 60 as PASS, otherwise FAIL.",
-      "input_spec": "One line: name and integer score separated by one space.",
+      "input_spec": "One line: name and integer score separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print name, one space, then PASS or FAIL. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -161,7 +161,7 @@
       "category": "structured data with records/unions",
       "difficulty": 3,
       "prompt": "Evaluate a prefix expression tree. A value node is written V n; an add node is written A followed by its left subtree and right subtree. All trees are valid.",
-      "input_spec": "One prefix tree per line; tokens separated by one space.",
+      "input_spec": "One prefix tree per line; tokens separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the integer value. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -184,7 +184,7 @@
       "category": "tensor",
       "difficulty": 1,
       "prompt": "Transpose an integer matrix.",
-      "input_spec": "First line rows and columns, followed by the matrix rows. Dimensions are positive.",
+      "input_spec": "First line rows and columns, followed by the matrix rows. Dimensions are positive. All dimensions are at most 20; entries are signed 32-bit integers; all intermediate sums/products fit signed 64-bit.",
       "output_spec": "Print the transposed matrix. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -206,7 +206,7 @@
       "category": "error handling / bad input",
       "difficulty": 2,
       "prompt": "Read an integer count followed by that many integer lines. Reject a negative count, missing lines, or malformed integers.",
-      "input_spec": "First line count, then zero or more lines.",
+      "input_spec": "First line count, then zero or more lines. Valid integer values are signed 32-bit; counts are at most 1000.",
       "output_spec": "Print the sum or ERROR. Output ends with exactly one LF; no other text.",
       "tests": [
         {
