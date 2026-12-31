@@ -1,0 +1,3 @@
+# Harness re-audit
+
+Target e0a609f27f94bebfa7441b11e95a50fbec4c52c2. Closure 0007: NO pending completion of clean campaign and full audit. Independent probes rejected duplicate merge, forged status_match and forced differential exit 99 (all exit 1). Harness self-tests 9/9 PASS; harness mutation 7/9 killed, two redundant-defense survivors. Survivor evidence matched. Full parts 1–4 passed at reporting time. Remaining shards, merge, full 5–9 and quick not complete. M5 stays blocked. Local full evidence bundle and logs supplied separately.
