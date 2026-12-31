@@ -1,0 +1,78 @@
+{
+ "current:input_key_not_cached": {
+  "kind": "differential",
+  "verdict": "EQUIVALENT-IN-SAMPLE",
+  "documented": "EQUIVALENT-IN-SAMPLE",
+  "match": true,
+  "why": "both callers memoize per value before _Lowering.input; input names unique (audit 0004)",
+  "detail": {
+   "diff_graph_seed20261230": 0,
+   "diff_direct_api_seed20261230": 0,
+   "differential_result_seed20261230": 0,
+   "diff_graph_seed7": 0,
+   "diff_direct_api_seed7": 0,
+   "differential_result_seed7": 0,
+   "guard_order_and_named_dump_different": 0
+  },
+  "n": 3000,
+  "seeds": [
+   "20261230",
+   "7"
+  ]
+ },
+ "current:flatten_right_first": {
+  "kind": "differential",
+  "verdict": "EQUIVALENT-IN-SAMPLE",
+  "documented": "EQUIVALENT-IN-SAMPLE",
+  "match": true,
+  "why": "visit order of the flatten walk changes node numbering only; lowering order is fixed by _compile_nodes (Phase 2.1)",
+  "detail": {
+   "diff_graph_seed20261230": 0,
+   "diff_direct_api_seed20261230": 0,
+   "differential_result_seed20261230": 0,
+   "diff_graph_seed7": 0,
+   "diff_direct_api_seed7": 0,
+   "differential_result_seed7": 0,
+   "guard_order_and_named_dump_different": 0
+  },
+  "n": 3000,
+  "seeds": [
+   "20261230",
+   "7"
+  ]
+ },
+ "p3claim:v07_min_iterations_removed": {
+  "kind": "probe",
+  "verdict": "NOT-EQUIVALENT",
+  "documented": "NOT-EQUIVALENT",
+  "match": true,
+  "why": "Phase 3 called it equivalent; without a C compiler the mutant accepts native_iterations=1/-1 (Phase 3.1 Addendum 1; killed on 3.1 by BenchArgs)",
+  "detail": {
+   "original": [
+    "cc_present=True iterations=2 native_iterations=1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=True iterations=2 native_iterations=-1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=True iterations=1 native_iterations=0: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=True iterations=2 native_iterations=0: returned result",
+    "cc_present=False iterations=2 native_iterations=1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=False iterations=2 native_iterations=-1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=False iterations=1 native_iterations=0: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2",
+    "cc_present=False iterations=2 native_iterations=0: returned result"
+   ],
+   "mutant": [
+    "cc_present=True iterations=2 native_iterations=1: ValueError: need at least 2 samples per timing",
+    "cc_present=True iterations=2 native_iterations=-1: ValueError: need at least 2 samples per timing",
+    "cc_present=True iterations=1 native_iterations=0: ValueError: need at least 2 samples per timing",
+    "cc_present=True iterations=2 native_iterations=0: returned result",
+    "cc_present=False iterations=2 native_iterations=1: returned result",
+    "cc_present=False iterations=2 native_iterations=-1: returned result",
+    "cc_present=False iterations=1 native_iterations=0: ValueError: need at least 2 samples per timing",
+    "cc_present=False iterations=2 native_iterations=0: returned result"
+   ]
+  },
+  "n": 3000,
+  "seeds": [
+   "20261230",
+   "7"
+  ]
+ }
+}

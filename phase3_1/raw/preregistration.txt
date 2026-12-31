@@ -1,0 +1,45 @@
+Phase 3.1 pre-registration — written BEFORE the item-4 fix and before running test_phase3_1.py on Phase 3.
+Date: 2026-12-30 (~21:35 ET). Author: Bông. Base: Phase 3 (c7f0292) source, copied to v07_phase3_1.
+
+Item 4 (LOW from Phase 3 report, approved by Phillip 21:24): "Unexpected character at N" must point at the
+first offending NON-whitespace character, not the whitespace before it. offset attribute == N in message.
+
+Reproduction on Phase 3 (raw/repro_before.log): 'x @ $' -> "Unexpected character at 3: ' '"; '  $' -> at 0: ' ';
+'x +\t\u3000#' -> at 3: '\t'. No-whitespace cases ('x@$' -> 2, '$' -> 0) already correct.
+
+Expected results for test_phase3_1.py:
+ ParseOffset (5 tests) — FAIL on Phase 3, PASS on 3.1:
+   test_space_before_bad_char      'x @ $'            -> ("Unexpected character at 4: '$'", 4)
+   test_leading_whitespace         '  $'              -> at 2: '$'
+   test_unicode_whitespace         'x +\t\u3000#'     -> at 5: '#'
+   test_newlines                   'x \n\n ?y'        -> at 5: '?'
+   test_random_offset_points_at_bad_char  (400 random strings; offset char is non-space and not a token char;
+                                   offset == Phase-3 offset + len of whitespace run skipped)
+ PinParseOffset (3 tests) — PASS on both Phase 3 and 3.1:
+   test_no_whitespace_unchanged    'x@$' -> 2, '$' -> 0
+   test_other_parse_errors_unchanged  'x @ w )' -> Unexpected token: ) offset 6; 'x @ (w + ' -> Expected operand offset 9
+   test_trailing_whitespace_ok     'x  ' parses
+ Expected on Phase 3: FAILED (failures=5); on 3.1: OK (8 tests).
+
+Intentional test change: test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace pins the OLD
+message (legacy offset). It will be updated to expect legacy offset + skipped whitespace. This is the only
+existing test edited.
+
+Differential expectation vs Phase 3 (text parse, random strings): identical outcome/tree for every input,
+except messages "Unexpected character at N" where N moves forward by exactly the whitespace run; all other
+messages/offsets identical; compiled programs identical.
+
+ADDENDUM 1 (written after the item-4 fix, before writing the test below; ~21:50 ET)
+While building survivor-evidence scripts I re-examined Phase 3's claim that mutant v07_min_iterations_removed is
+EQUIVALENT ("the same ValueError still fires"). Probe (raw/survivor_v07_min_iterations_refuted.log): with no C
+compiler on PATH (shutil.which('cc') -> None), the mutant RETURNS a result for native_iterations=1 and =-1, where
+the original raises ValueError. With cc present the error type matches but the message differs and fires later.
+=> Phase 3's equivalence claim is REFUTED (environment-dependent). Classified LOW test gap (benchmark harness arg
+validation). New test, pre-registered:
+ test_phase3_1.BenchArgs.test_invalid_native_iterations_rejected_without_cc
+   with benchmark_v07.shutil.which patched to return None: run(2,1,...) and run(2,-1,...) raise ValueError whose
+   message starts 'iterations >= 2'; run(1,0,...) raises the same message.
+   Expected: PASS on Phase 3 and 3.1 (the guard exists there); FAIL with the mutant applied (=> kills it).
+ Consequence: on the Phase 3.1 target the campaign expects v07_min_iterations_removed = killed.
+ On the Phase 3 target (reproducing audit 0007's "29/30"), it is expected to stay survived (29/30 reproduces;
+ only the equivalence explanation is withdrawn).

@@ -1,0 +1,21 @@
+old Phase 3 harness cross-check: full 236 s PASS=37 ALL EXPECTED RESULTS MATCHED; quick 18 s PASS=18 ALL EXPECTED RESULTS MATCHED
+full part 1 rc=0 wall 3 s: checks passed: 7 of 7 expected ALL EXPECTED RESULTS MATCHED 
+full part 2 rc=0 wall 4 s: checks passed: 2 of 2 expected ALL EXPECTED RESULTS MATCHED 
+full part 3 rc=0 wall 120 s: checks passed: 2 of 2 expected ALL EXPECTED RESULTS MATCHED 
+full part 4 rc=0 wall 20 s: checks passed: 5 of 5 expected ALL EXPECTED RESULTS MATCHED 
+full part 5 rc=0 wall 32 s: checks passed: 2 of 2 expected ALL EXPECTED RESULTS MATCHED 
+full part 6 rc=0 wall 24 s: checks passed: 7 of 7 expected ALL EXPECTED RESULTS MATCHED 
+full part 7 rc=0 wall 32 s: checks passed: 11 of 11 expected ALL EXPECTED RESULTS MATCHED 
+full part 8 rc=0 wall 1 s: checks passed: 1 of 1 expected ALL EXPECTED RESULTS MATCHED 
+full part 9 rc=0 wall 34 s: checks passed: 12 of 12 expected ALL EXPECTED RESULTS MATCHED 
+quick part 1 rc=0 wall 2 s: checks passed: 7 of 7 expected ALL EXPECTED RESULTS MATCHED 
+quick part 2 rc=0 wall 0 s: checks passed: 0 of 0 expected ALL EXPECTED RESULTS MATCHED 
+quick part 3 rc=0 wall 1 s: checks passed: 2 of 2 expected ALL EXPECTED RESULTS MATCHED 
+quick part 4 rc=0 wall 0 s: checks passed: 0 of 0 expected ALL EXPECTED RESULTS MATCHED 
+quick part 5 rc=0 wall 3 s: checks passed: 2 of 2 expected ALL EXPECTED RESULTS MATCHED 
+quick part 6 rc=0 wall 0 s: checks passed: 0 of 0 expected ALL EXPECTED RESULTS MATCHED 
+quick part 7 rc=0 wall 11 s: checks passed: 7 of 7 expected ALL EXPECTED RESULTS MATCHED 
+quick part 8 rc=0 wall 0 s: checks passed: 0 of 0 expected ALL EXPECTED RESULTS MATCHED 
+quick part 9 rc=0 wall 12 s: checks passed: 7 of 7 expected ALL EXPECTED RESULTS MATCHED 
+quick all rc=0 wall 29 s: checks passed: 25 of 25 expected ALL EXPECTED RESULTS MATCHED 
+full all rc=0 wall 269 s: checks passed: 49 of 49 expected ALL EXPECTED RESULTS MATCHED 

@@ -1,0 +1,55 @@
+"""Standalone evidence for every mutant that SURVIVES the campaign (or whose survival claim was withdrawn).
+Usage: python3 phase3_1/mutation/survivor_evidence.py [ID ...] [--n 3000] [--seeds 20261230,7]
+  no ID = all documented survivors. Builds the mutant in a temp copy of its target, then:
+   - kind 'differential': mutant vs unmutated target through the Phase 3.1 differential scripts (graph JSON+compact,
+     direct API, text, guard order + named dump). Verdict EQUIVALENT-IN-SAMPLE iff every mismatch counter is 0.
+     (Random sampling is evidence, not a proof of equivalence.)
+   - kind 'probe': runs scripts/probe_min_iterations.py on both and compares the printed behaviour.
+     Verdict NOT-EQUIVALENT iff the outputs differ.
+Exit 0 iff every verdict equals the documented one in DOC below."""
+import json, os, shutil, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); S = os.path.join(ROOT, 'phase3_1', 'scripts')
+T = {'current': 'phase3_1/source_axiom_v07_phase3_1', 'p3claim': 'phase3/source_axiom_v07_phase3'}
+DOC = {  # unit -> (kind, documented verdict, why)
+ 'current:input_key_not_cached': ('differential', 'EQUIVALENT-IN-SAMPLE', 'both callers memoize per value before _Lowering.input; input names unique (audit 0004)'),
+ 'current:flatten_right_first': ('differential', 'EQUIVALENT-IN-SAMPLE', 'visit order of the flatten walk changes node numbering only; lowering order is fixed by _compile_nodes (Phase 2.1)'),
+ 'p3claim:v07_min_iterations_removed': ('probe', 'NOT-EQUIVALENT', 'Phase 3 called it equivalent; without a C compiler the mutant accepts native_iterations=1/-1 (Phase 3.1 Addendum 1; killed on 3.1 by BenchArgs)'),
+}
+KEYS = {'diff_graph': ('outcome_mismatch', 'ir_or_guard_mismatch', 'json_vs_compact_mismatch', 'run_mismatch_old_new', 'new_vs_numpy_value_mismatch', 'new_err_numpy_ok', 'new_ok_numpy_err'),
+        'diff_direct_api': ('nodes_mismatch', 'tree_mismatch', 'tree_vs_nodes_mismatch', 'run_mismatch', 'numpy_mismatch', 'new_not_axiomerror'),
+        'differential_result': ('compile_outcome_mismatch', 'ir_mismatch', 'guard_set_mismatch', 'run_outcome_mismatch_old_new', 'new_vs_numpy_value_mismatch', 'new_err_numpy_ok', 'new_ok_numpy_err')}
+def sh(cmd, cwd):
+    return subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True, env={**os.environ, 'OPENBLAS_NUM_THREADS': '1'})
+def main(argv):
+    n, seeds, ids = 3000, ['20261230', '7'], []
+    it = iter(argv)
+    for a in it:
+        if a == '--n': n = int(next(it))
+        elif a == '--seeds': seeds = next(it).split(',')
+        else: ids.append(a)
+    cat = {m['id']: m for m in json.load(open(os.path.join(HERE, 'mutants.json')))['mutants']}
+    units = [u for u in DOC if not ids or u in ids or u.split(':')[1] in ids]; allok = True; report = {}
+    for u in units:
+        s, mid = u.split(':'); kind, doc, why = DOC[u]; m = cat[mid]; tmp = tempfile.mkdtemp(prefix='axsurv_')
+        orig = os.path.join(ROOT, T[s]); mut = os.path.join(tmp, 'mutant'); shutil.copytree(orig, mut, ignore=shutil.ignore_patterns('__pycache__'))
+        p = os.path.join(mut, m['file']); src = open(p).read(); assert src.count(m['old']) == 1, u; open(p, 'w').write(src.replace(m['old'], m['new']))
+        detail = {}
+        if kind == 'differential':
+            for sd in seeds:
+                sh([sys.executable, '-W', 'ignore', f'{S}/differential_graph.py', orig, mut, str(n), sd], tmp)
+                sh([sys.executable, '-W', 'ignore', f'{S}/differential_direct_api.py', orig, mut, str(n), sd], tmp)
+                sh([sys.executable, '-W', 'ignore', f'{S}/differential_old_vs_new.py', orig, mut, str(n), sd], tmp)
+                for f, keys in (('diff_graph_seed%s.json' % sd, KEYS['diff_graph']), ('diff_direct_api_seed%s.json' % sd, KEYS['diff_direct_api']), ('differential_result.json', KEYS['differential_result'])):
+                    st = json.load(open(os.path.join(tmp, f)))['stats']; detail[f.replace('.json', '') + (f'_seed{sd}' if 'seed' not in f else '')] = sum(st[k] for k in keys)
+            g = sh([sys.executable, f'{S}/guard_order_and_dump.py', orig, mut], tmp).stdout
+            detail['guard_order_and_named_dump_different'] = int(g.split('different=')[1].split()[0]) if 'different=' in g else -1
+            verdict = 'EQUIVALENT-IN-SAMPLE' if all(v == 0 for v in detail.values()) else 'DIFFERENCE-FOUND'
+        else:
+            a = sh([sys.executable, f'{S}/probe_min_iterations.py', orig], tmp).stdout; b = sh([sys.executable, f'{S}/probe_min_iterations.py', mut], tmp).stdout
+            detail = {'original': a.splitlines(), 'mutant': b.splitlines()}; verdict = 'NOT-EQUIVALENT' if a != b else 'SAME-OUTPUT'
+        shutil.rmtree(tmp, ignore_errors=True); ok = verdict == doc; allok &= ok
+        report[u] = {'kind': kind, 'verdict': verdict, 'documented': doc, 'match': ok, 'why': why, 'detail': detail, 'n': n, 'seeds': seeds}
+        print(f'{"OK " if ok else "MISMATCH"} {u}: {verdict} (documented {doc}) {json.dumps(detail) if kind == "differential" else ""}', flush=True)
+    out = os.path.join(ROOT, 'audit_out', 'mutation'); os.makedirs(out, exist_ok=True); json.dump(report, open(os.path.join(out, 'survivor_evidence.json'), 'w'), indent=1)
+    print('ALL SURVIVOR EVIDENCE MATCHED' if allok else 'SURVIVOR EVIDENCE MISMATCH'); return 0 if allok else 1
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

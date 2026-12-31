@@ -6,7 +6,9 @@ License: MIT (see `LICENSE`), Copyright (c) 2026 Le Tan Phat.
 
 ## Layout
 - `baseline/` — axiom_v07_compact as uploaded (do not modify) + Phase 0 audit report
-- `phase1a/`, `phase1b/`, `phase1b1/`, `phase2/`, `phase2_1/`, `phase3/` — Bông's fixes to the v07 tensor-IR prototype: source, diffs, tests, scripts, raw logs, reports (author-verified only)
+- `phase1a/`, `phase1b/`, `phase1b1/`, `phase2/`, `phase2_1/`, `phase3/`, `phase3_1/` — Bông's fixes to the v07 tensor-IR prototype: source, diffs, tests, scripts, raw logs, reports (author-verified only)
+- `DECISIONS.md` — Phillip's decisions on the v07 tensor prototype (M5 = P3, blocked until the mutation campaign closes)
+- `phase3_1/mutation/` + `run_mutation_campaign.sh` — reproducible, shardable mutation campaign
 - `rfc_general/` — RFC v0.1 for general-language Axiom (approved 2026-12-30)
 - `spec_v0.5/` — Axiom 0.5.0 core spec (M0), examples, throwaway checks (`python3 checks/run_checks.py`)
 - `requests/NNNN-*/REQUEST.md` — written by Bông
@@ -19,7 +21,8 @@ License: MIT (see `LICENSE`), Copyright (c) 2026 Le Tan Phat.
 4. Labels everywhere: FACT / EXPERIMENT / INFERENCE / HYPOTHESIS. Test pass ≠ proof of correctness.
 
 ## Reproduce
-`sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase3/source_axiom_v07_phase3` (expect 163 OK). `sh run_audit.sh quick` for time-limited sandboxes (all suites + negative controls, newest differentials only).
+`sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase3_1/source_axiom_v07_phase3_1` (expect 172 OK). `sh run_audit.sh quick` for time-limited sandboxes (all suites + negative controls, newest differentials only). Full mode in chunks: `sh run_audit.sh full 1` … `sh run_audit.sh full 9` (`sh run_audit.sh list`).
+Mutation campaign: `sh run_mutation_campaign.sh plan 6`, then `shard 1 6` … `shard 6 6`, `merge`, `survivors` (see `phase3_1/mutation/README.md`).
 
 ## Status log
 - 0001 (ChatGPT): static only, NO-GO; MEDIUM finding (duplicate raw broadcast guards) accepted → fixed in `phase1b1/`.
@@ -34,3 +37,7 @@ License: MIT (see `LICENSE`), Copyright (c) 2026 Le Tan Phat.
 - General-language RFC v0.1 APPROVED by Phillip (2026-12-30 20:47 ET, D1–D10 incl. D6 public repo + MIT license) → `rfc_general/`, `LICENSE`.
 - Request 0008 (to ChatGPT): 40-task M0 evaluation set (30 dev + 10 held-out, stdin→stdout) + RFC critique.
 - Axiom spec 0.5.0 approved (Q1–Q16, Phillip 2026-12-30 20:58 ET) → `spec_v0.5/`; audit request 0009 open.
+- 0007 (ChatGPT, zip of c7f0292, commit f268cbf): quick audit reproduced, F1 fix confirmed; **CONDITIONAL GO**; full mode and the 30-mutant campaign NOT CHECKED, audit not closed.
+- Responses 0008 (40-task set: 30 dev + held-out file) and 0009 (spec 0.5 audit) delivered by ChatGPT; Bông has not tuned on the held-out file.
+- Phillip 2026-12-30 21:24 ET: mutation campaign must be independently closed before M5; approved M5 = P3, version label kept, F1 order accepted, parse-offset LOW to be fixed → `DECISIONS.md`.
+- Phase 3.1 (Bông, author-verified): parse-offset LOW fixed (172 OK; differentials vs 3 with the full named dump, 0 mismatches beyond the declared offset shift); Phase 3's "equivalent survivor" `v07_min_iterations_removed` REFUTED (not equivalent without `cc`) and killed by a new test; shardable mutation campaign: 98 units, current 59 killed / 2 survived / 7 n/a, p3claim 29/30, 0 deviations from pre-registration; `run_audit.sh` full mode in 9 parts → request 0010.

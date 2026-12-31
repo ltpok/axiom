@@ -1,0 +1,26 @@
+shard 1/6 rc=0 wall 89 s: ALL EXPECTED RESULTS MATCHED
+shard 2/6 rc=0 wall 93 s: ALL EXPECTED RESULTS MATCHED
+shard 3/6 rc=0 wall 91 s: ALL EXPECTED RESULTS MATCHED
+shard 4/6 rc=0 wall 89 s: ALL EXPECTED RESULTS MATCHED
+shard 5/6 rc=0 wall 88 s: ALL EXPECTED RESULTS MATCHED
+shard 6/6 rc=0 wall 89 s: ALL EXPECTED RESULTS MATCHED
+{
+ "units_expected": 98,
+ "units_run": 98,
+ "missing": [],
+ "run_more_than_once": [],
+ "status_mismatch": [],
+ "summary": {
+  "current": {
+   "killed": 59,
+   "not_applicable": 7,
+   "survived": 2
+  },
+  "p3claim": {
+   "killed": 29,
+   "survived": 1
+  }
+ }
+}
+ALL MUTATION RESULTS MATCHED
+merge rc=0

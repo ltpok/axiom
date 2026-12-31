@@ -1,0 +1,15 @@
+{
+ "old": "/home/hatch/workspace/projects/axiom/bridge_repo/phase3/source_axiom_v07_phase3",
+ "new": "/home/hatch/workspace/projects/axiom/v07_phase3_1",
+ "N": 20000,
+ "seed": 7,
+ "stats": {
+  "cases": 20000,
+  "both_ok_same": 736,
+  "both_err_same": 10111,
+  "declared_offset_shift": 9153,
+  "mismatch": 0,
+  "ws_class_disagree": 0
+ },
+ "examples": []
+}

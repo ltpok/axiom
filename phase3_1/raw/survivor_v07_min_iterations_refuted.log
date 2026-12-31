@@ -1,0 +1,18 @@
+== Phase 3.1 (original guard)
+cc_present=True iterations=2 native_iterations=1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=True iterations=2 native_iterations=-1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=True iterations=1 native_iterations=0: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=True iterations=2 native_iterations=0: returned result
+cc_present=False iterations=2 native_iterations=1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=False iterations=2 native_iterations=-1: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=False iterations=1 native_iterations=0: ValueError: iterations >= 2; native_iterations 0 (skip) or >= 2
+cc_present=False iterations=2 native_iterations=0: returned result
+== mutant v07_min_iterations_removed
+cc_present=True iterations=2 native_iterations=1: ValueError: need at least 2 samples per timing
+cc_present=True iterations=2 native_iterations=-1: ValueError: need at least 2 samples per timing
+cc_present=True iterations=1 native_iterations=0: ValueError: need at least 2 samples per timing
+cc_present=True iterations=2 native_iterations=0: returned result
+cc_present=False iterations=2 native_iterations=1: returned result
+cc_present=False iterations=2 native_iterations=-1: returned result
+cc_present=False iterations=1 native_iterations=0: ValueError: need at least 2 samples per timing
+cc_present=False iterations=2 native_iterations=0: returned result

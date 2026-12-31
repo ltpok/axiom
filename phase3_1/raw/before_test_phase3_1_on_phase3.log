@@ -1,0 +1,89 @@
+FFFFF...
+======================================================================
+FAIL: test_leading_whitespace (test_phase3_1.ParseOffset.test_leading_whitespace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/axiom/v07_phase3_1/test_phase3_1.py", line 14, in test_leading_whitespace
+    self.assertEqual(err('  $'), ("Unexpected character at 2: '$'", 2))
+AssertionError: Tuples differ: ("Unexpected character at 0: ' '", 0) != ("Unexpected character at 2: '$'", 2)
+
+First differing element 0:
+"Unexpected character at 0: ' '"
+"Unexpected character at 2: '$'"
+
+- ("Unexpected character at 0: ' '", 0)
+?                           ^   ^    ^
+
++ ("Unexpected character at 2: '$'", 2)
+?                           ^   ^    ^
+
+
+======================================================================
+FAIL: test_newlines (test_phase3_1.ParseOffset.test_newlines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/axiom/v07_phase3_1/test_phase3_1.py", line 18, in test_newlines
+    self.assertEqual(err('x \n\n ?y'), ("Unexpected character at 5: '?'", 5))
+AssertionError: Tuples differ: ("Unexpected character at 1: ' '", 1) != ("Unexpected character at 5: '?'", 5)
+
+First differing element 0:
+"Unexpected character at 1: ' '"
+"Unexpected character at 5: '?'"
+
+- ("Unexpected character at 1: ' '", 1)
+?                           ^   ^    ^
+
++ ("Unexpected character at 5: '?'", 5)
+?                           ^   ^    ^
+
+
+======================================================================
+FAIL: test_random_offset_points_at_bad_char (test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/axiom/v07_phase3_1/test_phase3_1.py", line 29, in test_random_offset_points_at_bad_char
+    self.assertFalse(src[n].isspace(), repr(src))
+AssertionError: True is not false : '+  x+w\x85\u3000#\x0b*\t\t+'
+
+======================================================================
+FAIL: test_space_before_bad_char (test_phase3_1.ParseOffset.test_space_before_bad_char)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/axiom/v07_phase3_1/test_phase3_1.py", line 12, in test_space_before_bad_char
+    self.assertEqual(err('x @ $'), ("Unexpected character at 4: '$'", 4))
+AssertionError: Tuples differ: ("Unexpected character at 3: ' '", 3) != ("Unexpected character at 4: '$'", 4)
+
+First differing element 0:
+"Unexpected character at 3: ' '"
+"Unexpected character at 4: '$'"
+
+- ("Unexpected character at 3: ' '", 3)
+?                           ^   ^    ^
+
++ ("Unexpected character at 4: '$'", 4)
+?                           ^   ^    ^
+
+
+======================================================================
+FAIL: test_unicode_whitespace (test_phase3_1.ParseOffset.test_unicode_whitespace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/workspace/projects/axiom/v07_phase3_1/test_phase3_1.py", line 16, in test_unicode_whitespace
+    self.assertEqual(err('x +\t\u3000#'), ("Unexpected character at 5: '#'", 5))
+AssertionError: Tuples differ: ("Unexpected character at 3: '\\t'", 3) != ("Unexpected character at 5: '#'", 5)
+
+First differing element 0:
+"Unexpected character at 3: '\\t'"
+"Unexpected character at 5: '#'"
+
+- ("Unexpected character at 3: '\\t'", 3)
+?                           ^   ^^^    ^
+
++ ("Unexpected character at 5: '#'", 5)
+?                           ^   ^    ^
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+FAILED (failures=5)

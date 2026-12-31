@@ -1,0 +1,408 @@
+{
+ "python": "3.12.3",
+ "results": [
+  {
+   "unit": "current:flatten_right_first",
+   "status": "survived",
+   "killers": [],
+   "stage": 2,
+   "last_line": "OK",
+   "tests_ran": [
+    172,
+    3
+   ],
+   "seconds": 5.2,
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "survived",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:ai_attempt_check_removed",
+   "status": "killed",
+   "killers": [
+    "test_phase3.H3FailedTrials.test_validation_survives_python_O"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 5.4,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:nodes_right_first@p3",
+   "status": "killed",
+   "killers": [
+    "test_compiler.CompilerTests.test_symbolic_constant",
+    "test_phase2.GraphSemantics.test_first_error_is_left_branch",
+    "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right",
+    "test_phase3.F1TreeFirstError.test_semantic_left_malformed_right",
+    "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right",
+    "test_phase3.M1DumpNames.test_names_false_is_the_legacy_text",
+    "test_phase3.M6Codes.test_finish_path_contradiction_located",
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=8, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:no_flag_merge",
+   "status": "killed",
+   "killers": [
+    "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.8,
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:tree_no_recursion_wrap@p3",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectTree.test_deep_chain_clean_error",
+    "test_phase2_1.DirectTree.test_very_deep_chain_no_crash"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, errors=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 5.0,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:flatten_op_arity_unchecked@p3",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectTree.test_malformed_nodes_clean_error",
+    "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (errors=2, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.8,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:nodes_no_recursion_wrap@p3",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectNodes.test_deep_direct_chain_clean_error"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (errors=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 5.3,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:text_path_via_compile_tree@p3",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.TextPath.test_text_path_does_not_go_through_compile_tree"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 5.0,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:origin_overwrite",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.8,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:where_node_not_offset",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value",
+    "test_phase3.M6Codes.test_finish_path_contradiction_located",
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+    "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=4, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.8,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:check_refs_no_lower_bound",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:p31_offset_attr_uses_pos",
+   "status": "killed",
+   "killers": [
+    "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+    "test_phase3_1.ParseOffset.test_leading_whitespace",
+    "test_phase3_1.ParseOffset.test_newlines",
+    "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+    "test_phase3_1.ParseOffset.test_space_before_bad_char",
+    "test_phase3_1.ParseOffset.test_unicode_whitespace"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=6, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:ai_failed_trials_dropped",
+   "status": "killed",
+   "killers": [
+    "test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate",
+    "test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:structured_counts_chars",
+   "status": "killed",
+   "killers": [
+    "test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes",
+    "test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase3"
+   ],
+   "file": "structured.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:check_nodes_skipped",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectNodes.test_bad_names_rejected",
+    "test_phase2_1.DirectNodes.test_bad_node_shape_rejected",
+    "test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected",
+    "test_phase2_1.DirectNodes.test_output_bool_rejected",
+    "test_phase2_1.DirectNodes.test_output_negative_rejected",
+    "test_phase2_1.DirectNodes.test_output_out_of_range_rejected"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=5, errors=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 4.8,
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:parse_offset_includes_ws",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M6Codes.test_parse_error_offset",
+    "test_phase3_1.PinParseOffset.test_other_parse_errors_unchanged"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "seconds": 5.0,
+   "origins": [
+    "phase3"
+   ],
+   "file": "axiom.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:finish_not_located",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M6Codes.test_finish_path_contradiction_located",
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.9,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:ai_oracle_first_shape_only",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M2Oracle.test_inputs_non_degenerate"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "seconds": 4.0,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  }
+ ],
+ "all_ok": true
+}

@@ -1,0 +1,816 @@
+{
+ "current:no_invalidation": {
+  "status": "killed",
+  "killers": [
+   "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated",
+   "test_phase1b.TermSemantics.test_memo_contradiction_after_caching",
+   "test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 5.3
+ },
+ "current:no_flag_merge": {
+  "status": "killed",
+  "killers": [
+   "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated"
+  ],
+  "seconds": 5.1
+ },
+ "current:no_flag_on_intern": {
+  "status": "killed",
+  "killers": [
+   "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated",
+   "test_phase1b.TermSemantics.test_memo_contradiction_after_caching",
+   "test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 5.0
+ },
+ "current:memo_noninterned": {
+  "status": "killed",
+  "killers": [
+   "test_phase1b.FlagMergeOnUnion.test_external_term_folding_to_dim_not_cached_stale"
+  ],
+  "seconds": 5.0
+ },
+ "current:no_runtime_memo_store": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.RuntimeMemo.test_runtime_dim_calls_linear"
+  ],
+  "seconds": 7.6
+ },
+ "current:op_key_drops_right": {
+  "status": "killed",
+  "killers": [
+   "test_phase1a.SemanticsPreserved.test_repeated_input_runtime"
+  ],
+  "seconds": 5.0
+ },
+ "current:op_key_drops_op": {
+  "status": "killed",
+  "killers": [
+   "test_phase2.GraphSemantics.test_same_operands_different_ops_not_merged"
+  ],
+  "seconds": 5.1
+ },
+ "current:input_key_not_cached": {
+  "status": "survived",
+  "killers": [],
+  "seconds": 5.2
+ },
+ "current:nodes_memo_removed": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:nodes_right_first": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:nodes_operands_swapped": {
+  "status": "killed",
+  "killers": [
+   "test_compiler.CompilerTests.test_matmul_unification",
+   "test_compiler.CompilerTests.test_native_matmul",
+   "test_compiler.CompilerTests.test_symbolic_constant",
+   "test_phase1a.SemanticsPreserved.test_late_equality_folds_to_int",
+   "test_phase1a.SemanticsPreserved.test_static_shapes_have_no_guards",
+   "test_phase1a.SemanticsPreserved.test_symbolic_matmul_equality_guard",
+   "test_phase1b.TermSemantics.test_mixed_program_runtime_correct",
+   "test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate",
+   "test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct",
+   "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact",
+   "test_phase3.M2Oracle.test_true_equivalents_accepted",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.PinMessages.test_messages_unchanged",
+   "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain",
+   "test_regression.Regression.test_f1b",
+   "test_regression.Regression.test_f2_native_abi"
+  ],
+  "seconds": 3.7
+ },
+ "current:structured_ref_bound_off_by_one": {
+  "status": "killed",
+  "killers": [
+   "test_phase2.GraphSemantics.test_self_reference_rejected_with_code"
+  ],
+  "seconds": 4.9
+ },
+ "current:structured_count_not_incremented": {
+  "status": "killed",
+  "killers": [
+   "test_compact.CompactTests.test_three_way",
+   "test_phase2.FrontendPath.test_json_does_not_use_tree_path",
+   "test_phase2.GraphSemantics.test_compact_equals_json_equals_text_symbolic",
+   "test_phase2.GraphSemantics.test_dtype_error_message",
+   "test_phase2.GraphSemantics.test_first_error_is_left_branch",
+   "test_phase2.GraphSemantics.test_instruction_order_left_first",
+   "test_phase2.GraphSemantics.test_load_graph_api_still_returns_tree",
+   "test_phase2.GraphSemantics.test_same_operands_different_ops_not_merged",
+   "test_phase2.GraphSemantics.test_shared_symbolic_node_contradiction",
+   "test_phase2.GraphSemantics.test_structurally_duplicate_nodes_share_one_instruction",
+   "test_phase2.GraphSemantics.test_unreachable_invalid_node_ignored",
+   "test_phase2_1.Coverage.test_direct_nodes_equals_graph_frontend",
+   "test_phase2_1.Coverage.test_json_linear_chain_512_symbolic",
+   "test_phase2_1.RuntimeMemo.test_runtime_dim_calls_linear",
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap",
+   "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact",
+   "test_phase3.M3Tokens.test_tokens_unavailable_is_explicit",
+   "test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node",
+   "test_structured.StructuredTests.test_invalid",
+   "test_structured.StructuredTests.test_output_input",
+   "test_structured.StructuredTests.test_parity",
+   "test_structured.StructuredTests.test_shared_node"
+  ],
+  "seconds": 3.3
+ },
+ "current:compact_wrong_op_map": {
+  "status": "killed",
+  "killers": [
+   "test_compact.CompactTests.test_mul",
+   "test_compact.CompactTests.test_three_way",
+   "test_phase2.GraphSemantics.test_compact_equals_json_equals_text_symbolic",
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap",
+   "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact",
+   "test_phase3.M3Tokens.test_tokens_unavailable_is_explicit",
+   "test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag"
+  ],
+  "seconds": 3.9
+ },
+ "current:surrogate_not_caught": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.Surrogate.test_compile_compact_surrogate_after_valid_tokens",
+   "test_phase2_1.Surrogate.test_load_compact_lone_high_surrogate",
+   "test_phase2_1.Surrogate.test_load_compact_lone_low_surrogate"
+  ],
+  "seconds": 4.9
+ },
+ "current:check_output_no_lower_bound": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_output_negative_rejected"
+  ],
+  "seconds": 5.2
+ },
+ "current:check_refs_no_lower_bound": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected"
+  ],
+  "seconds": 4.9
+ },
+ "current:check_bool_allowed": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_output_bool_rejected"
+  ],
+  "seconds": 4.9
+ },
+ "current:check_nodes_skipped": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_bad_names_rejected",
+   "test_phase2_1.DirectNodes.test_bad_node_shape_rejected",
+   "test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected",
+   "test_phase2_1.DirectNodes.test_output_bool_rejected",
+   "test_phase2_1.DirectNodes.test_output_negative_rejected",
+   "test_phase2_1.DirectNodes.test_output_out_of_range_rejected"
+  ],
+  "seconds": 4.8
+ },
+ "current:check_dup_names_allowed": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:tree_no_recursion_wrap": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:nodes_no_recursion_wrap": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:flatten_no_id_memo": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.SlowDirectTree.test_compile_tree_on_load_graph_doubling_512"
+  ],
+  "seconds": 35.4
+ },
+ "current:flatten_right_first": {
+  "status": "survived",
+  "killers": [],
+  "seconds": 5.6
+ },
+ "current:flatten_name_type_unchecked": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectTree.test_malformed_nodes_clean_error"
+  ],
+  "seconds": 4.9
+ },
+ "current:flatten_op_arity_unchecked": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:text_path_via_compile_tree": {
+  "status": "not_applicable",
+  "killers": [],
+  "seconds": 0.0
+ },
+ "current:dump_names_ignored": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.Coverage2.test_input_only_output_both_encodings",
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap",
+   "test_phase3.M1DumpNames.test_names_false_is_the_legacy_text",
+   "test_phase3.M1DumpNames.test_operand_swap_visible_in_dump"
+  ],
+  "seconds": 5.0
+ },
+ "current:term_repr_left_right_swapped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinShallowDump.test_symbolic_dump_matches_repr",
+   "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+  ],
+  "seconds": 5.1
+ },
+ "current:shape_repr_no_single_comma": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+  ],
+  "seconds": 5.0
+ },
+ "current:where_node_not_offset": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node"
+  ],
+  "seconds": 6.5
+ },
+ "current:where_ignores_graph_flag": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_text_semantic_error_code_without_location"
+  ],
+  "seconds": 4.8
+ },
+ "current:where_overwrites_inner_location": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value"
+  ],
+  "seconds": 4.8
+ },
+ "current:finish_not_located": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 4.9
+ },
+ "current:origin_overwrite": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 5.0
+ },
+ "current:error_code_default_ignored": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right",
+   "test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right",
+   "test_phase3.F1TreeFirstError.test_semantic_left_malformed_right",
+   "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right",
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands",
+   "test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected",
+   "test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi",
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node",
+   "test_phase3.M6Codes.test_parse_error_offset",
+   "test_phase3.M6Codes.test_runtime_errors_have_codes",
+   "test_phase3.M6Codes.test_text_semantic_error_code_without_location"
+  ],
+  "seconds": 4.9
+ },
+ "current:parse_offset_includes_ws": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_parse_error_offset",
+   "test_phase3_1.PinParseOffset.test_other_parse_errors_unchanged"
+  ],
+  "seconds": 4.8
+ },
+ "current:f1_bad_raises_in_flatten": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right"
+  ],
+  "seconds": 4.9
+ },
+ "current:f1_unknown_symbol_at_visit": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+  ],
+  "seconds": 4.8
+ },
+ "current:f1_unknown_symbol_before_operands": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+  ],
+  "seconds": 5.0
+ },
+ "current:parse_end_not_rstripped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L4ParserLinear.test_no_per_token_slicing",
+   "test_phase3.M6Codes.test_parse_error_offset",
+   "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+   "test_phase3_1.PinParseOffset.test_other_parse_errors_unchanged",
+   "test_phase3_1.PinParseOffset.test_trailing_whitespace_ok"
+  ],
+  "seconds": 4.9
+ },
+ "current:native_k0_no_zero_fill": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct"
+  ],
+  "seconds": 4.8
+ },
+ "current:native_no_void_line": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct"
+  ],
+  "seconds": 4.8
+ },
+ "current:native_empty_skips_validation": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected"
+  ],
+  "seconds": 5.0
+ },
+ "current:structured_counts_chars": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes",
+   "test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source"
+  ],
+  "seconds": 5.1
+ },
+ "current:structured_surrogate_passes": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source"
+  ],
+  "seconds": 4.8
+ },
+ "current:ai_harness_not_excluded": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator"
+  ],
+  "seconds": 4.9
+ },
+ "current:ai_failed_trials_dropped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate",
+   "test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator"
+  ],
+  "seconds": 4.9
+ },
+ "current:ai_attempt_check_removed": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_validation_survives_python_O"
+  ],
+  "seconds": 5.5
+ },
+ "current:ai_oracle_first_shape_only": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_inputs_non_degenerate"
+  ],
+  "seconds": 4.1
+ },
+ "current:ai_oracle_b_identity": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_inputs_non_degenerate",
+   "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact"
+  ],
+  "seconds": 4.1
+ },
+ "current:ai_runtime_abi_check_removed": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi"
+  ],
+  "seconds": 4.9
+ },
+ "current:ai_tokens_status_missing": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M3Tokens.test_replay_tokens_from_logs_or_unavailable"
+  ],
+  "seconds": 5.1
+ },
+ "current:v07_parity_ignores_dump": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap"
+  ],
+  "seconds": 4.9
+ },
+ "current:v07_noise_flag_constant": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag"
+  ],
+  "seconds": 5.0
+ },
+ "current:v07_min_iterations_removed": {
+  "status": "killed",
+  "killers": [
+   "test_phase3_1.BenchArgs.test_invalid_native_iterations_rejected_without_cc"
+  ],
+  "seconds": 5.2
+ },
+ "current:v07_cell_tokens_status_missing": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M3Tokens.test_tokens_unavailable_is_explicit"
+  ],
+  "seconds": 4.8
+ },
+ "current:p31_ws_not_skipped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+   "test_phase3_1.ParseOffset.test_leading_whitespace",
+   "test_phase3_1.ParseOffset.test_newlines",
+   "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+   "test_phase3_1.ParseOffset.test_space_before_bad_char",
+   "test_phase3_1.ParseOffset.test_unicode_whitespace"
+  ],
+  "seconds": 4.8
+ },
+ "current:p31_message_uses_pos": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+   "test_phase3_1.ParseOffset.test_leading_whitespace",
+   "test_phase3_1.ParseOffset.test_newlines",
+   "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+   "test_phase3_1.ParseOffset.test_space_before_bad_char",
+   "test_phase3_1.ParseOffset.test_unicode_whitespace"
+  ],
+  "seconds": 5.0
+ },
+ "current:p31_offset_attr_uses_pos": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+   "test_phase3_1.ParseOffset.test_leading_whitespace",
+   "test_phase3_1.ParseOffset.test_newlines",
+   "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+   "test_phase3_1.ParseOffset.test_space_before_bad_char",
+   "test_phase3_1.ParseOffset.test_unicode_whitespace"
+  ],
+  "seconds": 4.9
+ },
+ "current:p31_ws_regex_single": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+   "test_phase3_1.ParseOffset.test_leading_whitespace",
+   "test_phase3_1.ParseOffset.test_newlines",
+   "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+   "test_phase3_1.ParseOffset.test_unicode_whitespace"
+  ],
+  "seconds": 4.8
+ },
+ "current:nodes_memo_removed@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2.Scale.test_compact_doubling_dag_512_nodes"
+  ],
+  "seconds": 65.3
+ },
+ "current:nodes_right_first@p3": {
+  "status": "killed",
+  "killers": [
+   "test_compiler.CompilerTests.test_symbolic_constant",
+   "test_phase2.GraphSemantics.test_first_error_is_left_branch",
+   "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right",
+   "test_phase3.F1TreeFirstError.test_semantic_left_malformed_right",
+   "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right",
+   "test_phase3.M1DumpNames.test_names_false_is_the_legacy_text",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 5.2
+ },
+ "current:check_dup_names_allowed@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_bad_names_rejected"
+  ],
+  "seconds": 5.1
+ },
+ "current:tree_no_recursion_wrap@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectTree.test_deep_chain_clean_error",
+   "test_phase2_1.DirectTree.test_very_deep_chain_no_crash"
+  ],
+  "seconds": 5.1
+ },
+ "current:nodes_no_recursion_wrap@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectNodes.test_deep_direct_chain_clean_error"
+  ],
+  "seconds": 5.0
+ },
+ "current:flatten_op_arity_unchecked@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.DirectTree.test_malformed_nodes_clean_error",
+   "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right"
+  ],
+  "seconds": 5.0
+ },
+ "current:text_path_via_compile_tree@p3": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.TextPath.test_text_path_does_not_go_through_compile_tree"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:dump_names_ignored": {
+  "status": "killed",
+  "killers": [
+   "test_phase2_1.Coverage2.test_input_only_output_both_encodings",
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap",
+   "test_phase3.M1DumpNames.test_names_false_is_the_legacy_text",
+   "test_phase3.M1DumpNames.test_operand_swap_visible_in_dump"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:term_repr_left_right_swapped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.PinShallowDump.test_symbolic_dump_matches_repr",
+   "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:shape_repr_no_single_comma": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:where_node_not_offset": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:where_ignores_graph_flag": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_text_semantic_error_code_without_location"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:where_overwrites_inner_location": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:finish_not_located": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 4.8
+ },
+ "p3claim:origin_overwrite": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:error_code_default_ignored": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_malformed_left_semantic_right",
+   "test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right",
+   "test_phase3.F1TreeFirstError.test_semantic_left_malformed_right",
+   "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right",
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands",
+   "test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected",
+   "test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi",
+   "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value",
+   "test_phase3.M6Codes.test_finish_path_contradiction_located",
+   "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node",
+   "test_phase3.M6Codes.test_json_semantic_error_has_code_and_node",
+   "test_phase3.M6Codes.test_parse_error_offset",
+   "test_phase3.M6Codes.test_runtime_errors_have_codes",
+   "test_phase3.M6Codes.test_text_semantic_error_code_without_location"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:parse_offset_includes_ws": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M6Codes.test_parse_error_offset"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:f1_bad_raises_in_flatten": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:f1_unknown_symbol_at_visit": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:f1_unknown_symbol_before_operands": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:parse_end_not_rstripped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L4ParserLinear.test_no_per_token_slicing",
+   "test_phase3.M6Codes.test_parse_error_offset"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:native_k0_no_zero_fill": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct"
+  ],
+  "seconds": 4.7
+ },
+ "p3claim:native_no_void_line": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct"
+  ],
+  "seconds": 4.7
+ },
+ "p3claim:native_empty_skips_validation": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:structured_counts_chars": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes",
+   "test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:structured_surrogate_passes": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:ai_harness_not_excluded": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:ai_failed_trials_dropped": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate",
+   "test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:ai_attempt_check_removed": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.H3FailedTrials.test_validation_survives_python_O"
+  ],
+  "seconds": 5.7
+ },
+ "p3claim:ai_oracle_first_shape_only": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_inputs_non_degenerate"
+  ],
+  "seconds": 4.0
+ },
+ "p3claim:ai_oracle_b_identity": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_inputs_non_degenerate",
+   "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact"
+  ],
+  "seconds": 4.0
+ },
+ "p3claim:ai_runtime_abi_check_removed": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi"
+  ],
+  "seconds": 4.8
+ },
+ "p3claim:ai_tokens_status_missing": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M3Tokens.test_replay_tokens_from_logs_or_unavailable"
+  ],
+  "seconds": 5.0
+ },
+ "p3claim:v07_parity_ignores_dump": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:v07_noise_flag_constant": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag"
+  ],
+  "seconds": 4.9
+ },
+ "p3claim:v07_min_iterations_removed": {
+  "status": "survived",
+  "killers": [],
+  "seconds": 5.3
+ },
+ "p3claim:v07_cell_tokens_status_missing": {
+  "status": "killed",
+  "killers": [
+   "test_phase3.M3Tokens.test_tokens_unavailable_is_explicit"
+  ],
+  "seconds": 5.1
+ },
+ "_tree_hash": {
+  "current": "9c500aaee2619d8502c77c0fea667b1c3a05f57f80ac6348b1c7a14569e4cb6e",
+  "p3claim": "f625984db50c0a97cb588762fb9a429ddb6c280648ac10f0e593de091d302251"
+ },
+ "_note": "Expected results: statuses equal the pre-registration in phase3_1/raw/mutation_preregistration.json (0 deviations); killers/seconds recorded from the author run 2026-12-30 (python 3.12.3); killers informational."
+}

@@ -1,0 +1,51 @@
+PASS v07_suite: OK
+PASS v07_test_phase1a: FAILED (failures=5)
+PASS p1a_suite: OK
+PASS p1a_test_phase1b: FAILED (failures=3)
+PASS p1b_suite: OK
+PASS p1b_test_audit0001: FAILED (failures=2)
+PASS p1b1_suite: OK
+PASS differential v07 vs 1B.1 seed 20261230: 0 mismatches
+PASS differential v07 vs 1B.1 seed 7: 0 mismatches
+PASS p2_suite: OK
+PASS p1b1_test_phase2: FAILED (failures=4)
+PASS graph differential 1B.1 vs Phase 2 seed 20261230: 0 mismatches
+PASS graph differential 1B.1 vs Phase 2 seed 7: 0 mismatches
+PASS malformed-input differential: 0 mismatches
+PASS text differential 1B.1 vs Phase 2 seed 20261230: 0 mismatches
+PASS text differential 1B.1 vs Phase 2 seed 7: 0 mismatches
+PASS p21_suite: OK
+PASS p2_test_phase2_1: FAILED (failures=6, errors=9)
+PASS graph differential Phase 2 vs 2.1 seed 20261230: 0 mismatches
+PASS direct-API differential Phase 2 vs 2.1 seed 20261230: 0 mismatches, 0 non-AxiomError
+PASS text differential Phase 2 vs 2.1 seed 20261230: 0 mismatches
+PASS graph differential Phase 2 vs 2.1 seed 7: 0 mismatches
+PASS direct-API differential Phase 2 vs 2.1 seed 7: 0 mismatches, 0 non-AxiomError
+PASS text differential Phase 2 vs 2.1 seed 7: 0 mismatches
+PASS malformed-input differential Phase 2 vs 2.1: 0 mismatches
+PASS p3_suite: OK
+PASS p21_test_phase3: FAILED (failures=8, errors=29)
+PASS graph differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS direct-API differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS text differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS F1 tree first-error order vs Phase 2 seed 20261230: 0 undeclared mismatches
+PASS graph differential 2.1 vs 3 seed 7: 0 mismatches
+PASS direct-API differential 2.1 vs 3 seed 7: 0 mismatches
+PASS text differential 2.1 vs 3 seed 7: 0 mismatches
+PASS F1 tree first-error order vs Phase 2 seed 7: 0 undeclared mismatches
+PASS malformed-input differential 2.1 vs 3: 0 mismatches
+PASS guard order + dump 2.1 vs 3: identical
+PASS p31_suite: OK
+PASS p3_test_phase3_1: FAILED (failures=5)
+PASS graph differential 3 vs 3.1 seed 20261230: 0 mismatches (named dump)
+PASS direct-API differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS text differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS parse-offset differential 3 vs 3.1 seed 20261230: 0 undeclared mismatches
+PASS graph differential 3 vs 3.1 seed 7: 0 mismatches (named dump)
+PASS direct-API differential 3 vs 3.1 seed 7: 0 mismatches
+PASS text differential 3 vs 3.1 seed 7: 0 mismatches
+PASS parse-offset differential 3 vs 3.1 seed 7: 0 undeclared mismatches
+PASS malformed-input differential 3 vs 3.1: 0 mismatches (incl. M6 codes)
+PASS guard order + named dump 3 vs 3.1: identical
+checks passed: 49 of 49 expected
+ALL EXPECTED RESULTS MATCHED

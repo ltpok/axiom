@@ -1,0 +1,35 @@
+diff -ru -x __pycache__ phase3/source_axiom_v07_phase3/axiom.py phase3_1/source_axiom_v07_phase3_1/axiom.py
+--- phase3/source_axiom_v07_phase3/axiom.py	2026-12-31 02:07:26.811020829 +0000
++++ phase3_1/source_axiom_v07_phase3_1/axiom.py	2026-12-31 02:36:24.505235698 +0000
+@@ -102,6 +102,7 @@
+     raise AxiomError(f'Runtime broadcast mismatch: {a}, {b}', code='BROADCAST_GUARD_FAILED')
+ 
+ TOKEN=re.compile(r'\s*([A-Za-z_][A-Za-z_0-9]*|[@+*()])')
++WS=re.compile(r'\s*')
+ def parse(source):
+     tokens=[]; starts=[]; pos=0
+     # L4: the old loop tested source[pos:].isspace() per token, copying the remaining source each time (quadratic).
+@@ -109,7 +110,9 @@
+     end=len(source.rstrip())
+     while pos<end:
+         m=TOKEN.match(source,pos)
+-        if not m:raise AxiomError(f'Unexpected character at {pos}: {source[pos]!r}', code='PARSE_ERROR', offset=pos)
++        if not m:
++            bad=WS.match(source,pos).end()  # Phase 3.1 (item 4): point at the offending character, not the whitespace before it
++            raise AxiomError(f'Unexpected character at {bad}: {source[bad]!r}', code='PARSE_ERROR', offset=bad)
+         tokens.append(m.group(1));starts.append(m.start(1));pos=m.end()
+     def at(k): return starts[k] if k<len(starts) else len(source)
+     i=0
+diff -ru -x __pycache__ phase3/source_axiom_v07_phase3/test_phase3.py phase3_1/source_axiom_v07_phase3_1/test_phase3.py
+--- phase3/source_axiom_v07_phase3/test_phase3.py	2026-12-31 02:07:26.811484776 +0000
++++ phase3_1/source_axiom_v07_phase3_1/test_phase3.py	2026-12-31 02:36:24.505921525 +0000
+@@ -289,7 +289,7 @@
+             try: got = parse(src); ok = True
+             except AxiomError as e: got = e; ok = False
+             if ref and ref[0] == 'error' and isinstance(ref, tuple):
+-                self.assertFalse(ok, repr(src)); self.assertEqual(str(got), f'Unexpected character at {ref[1]}: {src[ref[1]]!r}')
++                self.assertFalse(ok, repr(src)); n = ref[1] + len(src[ref[1]:]) - len(src[ref[1]:].lstrip()); self.assertEqual((str(got), got.offset), (f'Unexpected character at {n}: {src[n]!r}', n))  # Phase 3.1 item 4: legacy offset + skipped whitespace
+ 
+ class PinMessages(unittest.TestCase):
+     def test_messages_unchanged(self):
+Only in phase3_1/source_axiom_v07_phase3_1: test_phase3_1.py
