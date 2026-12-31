@@ -1,0 +1,309 @@
+--- a/compiler.py	2026-12-30 22:27:27.722986928 +0000
++++ b/compiler.py	2026-12-31 01:06:07.697902709 +0000
+@@ -105,17 +105,23 @@
+         try: return self._compile(source)
+         except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
+     def _compile(self,source):
+-        return self.compile_tree(parse(source))
++        # Calls _compile_nodes directly (not compile_tree) so the Python stack depth per text nesting level, and hence
++        # the nesting limit boundary, stays exactly as in Phase 2.
++        return self._compile_nodes(*_flatten_tree(parse(source)))
+     def compile_tree(self,tree):
+-        # Text frontend path (nested tuples from parse). Tuple-keyed shortcut kept exactly as before.
+-        low=_Lowering(self.inputs); cache={}
+-        def lower(t):
+-            if t in cache: return cache[t]
+-            if t[0]=='name': ins=low.input(t[1])
+-            else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
+-            cache[t]=ins; return ins
+-        return low.finish(lower(tree))
++        # Nested-tuple trees (text parser, structured.load_graph, direct callers). Phase 2.1: the tree is first flattened
++        # iteratively by object identity into value-indexed nodes, then lowered by compile_nodes' path. The old tuple-keyed
++        # cache hashed whole subtrees: exponential on shared DAG trees and a CPython segfault (C-stack overflow in
++        # tuple hash) beyond ~10^5 depth. Lowering order and structural CSE are unchanged (_Lowering keys).
++        names,nodes,output=_flatten_tree(tree)
++        try: return self._compile_nodes(names,nodes,output)
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
+     def compile_nodes(self,names,nodes,output):
++        # Public entry: validates its arguments (Phase 2.1). The JSON/compact frontends validate first and call _compile_nodes.
++        _check_nodes(names,nodes,output)
++        try: return self._compile_nodes(names,nodes,output)
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
++    def _compile_nodes(self,names,nodes,output):
+         # Graph frontends (JSON/compact): value v < len(names) is input names[v]; value len(names)+k is nodes[k]=(op,a,b)
+         # with a,b earlier values. Lowered by value index, so a shared node is visited once and no tuple tree is built.
+         # Same depth-first left-then-right order as compile_tree, and the same structural CSE via _Lowering keys.
+@@ -128,6 +134,53 @@
+             memo[v]=ins; return ins
+         return low.finish(lower(output))
+ 
++_SYMS=('+','*','@')
++
++def _is_index(v): return type(v) is int  # bool is rejected (True would alias value 1)
++
++def _check_nodes(names,nodes,output):
++    """Argument contract of Compiler.compile_nodes; raises AxiomError instead of raw IndexError/KeyError/cycles."""
++    if type(names) not in (list,tuple) or any(type(x) is not str for x in names):
++        raise AxiomError('compile_nodes: names must be a list of input names')
++    if len(set(names))!=len(names): raise AxiomError('compile_nodes: duplicate input name')
++    if type(nodes) not in (list,tuple): raise AxiomError('compile_nodes: nodes must be a list')
++    count=len(names)
++    for k,node in enumerate(nodes):
++        if type(node) not in (list,tuple) or len(node)!=3 or node[0] not in _SYMS:
++            raise AxiomError(f'compile_nodes: node {k}: expected (+|*|@, left, right)')
++        if not all(_is_index(r) and 0<=r<count for r in node[1:]):
++            raise AxiomError(f'compile_nodes: node {k}: operands must reference earlier values')
++        count+=1
++    if not _is_index(output) or not 0<=output<count:
++        raise AxiomError('compile_nodes: output must reference an existing value')
++
++def _flatten_tree(tree):
++    """Iterative post-order walk (no recursion, no tuple hashing). Shared tuple objects are visited once (id memo).
++    Returns (names, nodes, output) for _compile_nodes; malformed nodes raise AxiomError."""
++    names=[]; name_ix={}; nodes=[]; vid={}; keep=[]
++    def leaf(t):
++        if type(t) is not tuple or not t: raise AxiomError('Invalid expression tree node')
++        if t[0]=='name':
++            if len(t)!=2 or type(t[1]) is not str: raise AxiomError('Invalid expression tree node')
++            return True
++        if t[0] in _SYMS and len(t)==3: return False
++        raise AxiomError('Invalid expression tree node')
++    stack=[(tree,False)]
++    while stack:
++        t,expanded=stack.pop()
++        if id(t) in vid: continue
++        if leaf(t):
++            if t[1] not in name_ix: name_ix[t[1]]=len(names); names.append(t[1])
++            vid[id(t)]=('n',name_ix[t[1]]); keep.append(t); continue
++        if expanded:
++            nodes.append((t[0],vid[id(t[1])],vid[id(t[2])])); vid[id(t)]=('o',len(nodes)-1); keep.append(t)
++        else:
++            stack.append((t,True)); stack.append((t[2],False)); stack.append((t[1],False))
++    n=len(names)
++    fix=lambda r: r[1] if r[0]=='n' else n+r[1]
++    nodes=[(op,fix(a),fix(b)) for op,a,b in nodes]
++    return names,nodes,fix(vid[id(tree)])
++
+ class _Lowering:
+     """Emits IR for one compilation. Structural CSE key: ('name',input) or (op, left_instr_id, right_instr_id).
+     Two subtrees are structurally equal iff they lower to the same instruction (induction), so this key gives the same
+--- a/structured.py	2026-12-30 22:27:27.723407859 +0000
++++ b/structured.py	2026-12-31 01:05:45.543032965 +0000
+@@ -60,6 +60,6 @@
+ def compile_graph(source, inputs):
+     names, ops, out = _load(source, inputs)
+     try:
+-        return Compiler(inputs).compile_nodes(names, ops, out)
++        return Compiler(inputs)._compile_nodes(names, ops, out)
+     except RecursionError as e:
+         raise StructuredError('NESTING_LIMIT', 'Graph exceeds compiler nesting limit') from e
+--- a/compact.py	2026-12-30 22:27:27.723582871 +0000
++++ b/compact.py	2026-12-31 01:05:45.543335438 +0000
+@@ -12,7 +12,9 @@
+ MAX_NODES=512
+ 
+ def load_compact(source, inputs):
+-    if not isinstance(source,str) or len(source.encode('utf-8'))>MAX_BYTES:
++    try: size=len(source.encode('utf-8')) if isinstance(source,str) else None
++    except UnicodeEncodeError: size=None  # lone surrogate: not encodable UTF-8 text (audit 0005)
++    if size is None or size>MAX_BYTES:
+         raise StructuredError('INVALID_SOURCE','Expected bounded UTF-8 text')
+     count=len(inputs); nodes=[]; output=None; pos=0
+     while pos<len(source):
+@@ -38,5 +40,5 @@
+ def compile_compact(source,inputs):
+     g=load_compact(source,inputs)
+     ops=[(GRAPH_OPS[op],a,b) for op,a,b in g['nodes']]
+-    try: return Compiler(inputs).compile_nodes(g['inputs'],ops,g['output'])
++    try: return Compiler(inputs)._compile_nodes(g['inputs'],ops,g['output'])
+     except RecursionError as e: raise StructuredError('NESTING_LIMIT','Graph exceeds compiler nesting limit') from e
+--- a/COMPACT_ENCODING.md	2026-12-30 22:26:35.461163264 +0000
++++ b/COMPACT_ENCODING.md	2026-12-31 01:07:16.413334708 +0000
+@@ -2,7 +2,7 @@
+ 
+ Inputs are externally declared in insertion order. `M`=matmul, `A`=add, `P`=elementwise multiply, `O`=explicit output. Each operation appends one reference. `M01 A32` means `(x @ w)+b` for inputs x,w,b. Output defaults to the last operation. References 0–9 use one digit, 10 and higher use `{10}`, `{11}`, etc. Whitespace is optional. Empty programs, forward references, invalid opcodes, trailing data after output and over 512 nodes are rejected. Explicit output may select an earlier value. The canonical compiler eliminates unreachable nodes, so canonical instruction IDs can differ from source reference IDs.
+ 
+-All frontends use the same typed IR and native C emitter. Compact lowering directly constructs the compiler tree rather than serializing through JSON. This isolates the new encoding without changing backend semantics. Native backend remains limited to static rank-2 float64 and supported operations; standalone ABI requires all declared inputs to be used.
++All frontends use the same typed IR and native C emitter. Compact lowering validates the postfix program and lowers its nodes by value index through the compiler's node path (`Compiler._compile_nodes`, shared with the JSON frontend); it neither serializes through JSON nor builds a nested tree. Source that is not encodable as UTF-8 (for example a lone surrogate) is rejected with `INVALID_SOURCE`; the size limit counts UTF-8 bytes. This isolates the new encoding without changing backend semantics. Native backend remains limited to static rank-2 float64 and supported operations; standalone ABI requires all declared inputs to be used.
+ 
+ ## Benchmark
+ 
+--- a/test_phase2.py	2026-12-30 22:36:25.617600789 +0000
++++ b/test_phase2.py	2026-12-31 01:07:16.412915499 +0000
+@@ -4,7 +4,7 @@
+   - GraphSemantics.* PASS on both (they pin behaviour that must not change).
+ Scale tests run the compile in a child process with a 60 s harness budget only so that the exponential
+ Phase 1B.1 code fails instead of hanging the suite; the product code has no timeout or limit added."""
+-import json, unittest, multiprocessing as mp
++import json, os, unittest, multiprocessing as mp
+ import numpy as np
+ from axiom import Dim, TensorSpec, AxiomError
+ import compiler
+@@ -44,6 +44,7 @@
+     def test_compact_does_not_use_tree_path(self):
+         p = self._no_tree(lambda: compile_compact(doubling_compact(5), S2)); self.assertEqual(len(p.code), 6)
+ 
++@unittest.skipIf(os.environ.get('AXIOM_AUDIT_QUICK') == '1', 'AXIOM_AUDIT_QUICK=1: budgeted test skipped')  # Phase 2.1: quick audit mode
+ class Scale(unittest.TestCase):
+     def test_compact_doubling_dag_512_nodes(self):
+         self.assertEqual(run_budgeted('compact', 512), ('ok', 513, True))
+--- /dev/null	2026-12-31 00:50:04.906714022 +0000
++++ b/test_phase2_1.py	2026-12-31 01:13:33.317830152 +0000
+@@ -0,0 +1,157 @@
++"""Phase 2.1 regression tests (audit 0005 findings + audit 0004 runtime-memo test gap).
++Pre-registered expectations (written before running on Phase 2):
++  - Surrogate.*, DirectTree.*, DirectNodes.* and SlowDirectTree.* FAIL on Phase 2 and PASS on Phase 2.1.
++  - Coverage.* PASS on both (pin behaviour that must not change; 0005 asked for 512-chain / input-only coverage).
++  - TextPath.* (added after mutation round 1) FAILS on Phase 2 by design (structural pin), PASSES on Phase 2.1.
++  - Coverage2.* PASS on both.
++  - RuntimeMemo.* PASS on both; it FAILS on the mutant that removes Runtime's per-run dim() memo store
++    (audit 0004: that mutant makes runtime guard checking exponential on a shared-shape DAG).
++Child processes are used only where the old code segfaults or runs exponentially, so the suite reports a failure
++instead of crashing or hanging; the product code has no timeout or limit added.
++Set AXIOM_AUDIT_QUICK=1 to skip the budgeted (slow on old code) tests."""
++import json, os, sys, subprocess, unittest, multiprocessing as mp
++import numpy as np
++from axiom import Dim, TensorSpec, AxiomError
++from compiler import Compiler, Runtime
++from structured import compile_graph, load_graph, StructuredError
++from compact import compile_compact, load_compact
++
++QUICK = os.environ.get('AXIOM_AUDIT_QUICK') == '1'
++X = {'x': TensorSpec((2, 2))}
++S2 = {n: TensorSpec((2, 2)) for n in ('x', 'w', 'b')}
++HERE = os.path.dirname(os.path.abspath(__file__))
++
++def chain_tree(d):
++    t = ('name', 'x')
++    for _ in range(d): t = ('+', t, ('name', 'x'))
++    return t
++
++def _code(tc, fn):
++    with tc.assertRaises(StructuredError) as c: fn()
++    return c.exception.code
++
++class Surrogate(unittest.TestCase):
++    _code = _code
++    def test_load_compact_lone_high_surrogate(self):
++        self.assertEqual(self._code(lambda: load_compact('\ud800', X)), 'INVALID_SOURCE')
++    def test_load_compact_lone_low_surrogate(self):
++        self.assertEqual(self._code(lambda: load_compact('\udc00', X)), 'INVALID_SOURCE')
++    def test_compile_compact_surrogate_after_valid_tokens(self):
++        self.assertEqual(self._code(lambda: compile_compact('A00 \ud800', X)), 'INVALID_SOURCE')
++
++class DirectTree(unittest.TestCase):
++    def test_deep_chain_clean_error(self):
++        with self.assertRaises(AxiomError) as c: Compiler(X).compile_tree(chain_tree(1500))
++        self.assertEqual(type(c.exception), AxiomError); self.assertEqual(str(c.exception), 'Expression nesting limit exceeded')
++    def test_very_deep_chain_no_crash(self):  # Phase 2: tuple hash overflows the C stack (rc -11)
++        code = (f"import sys; sys.path.insert(0, {HERE!r})\nfrom compiler import Compiler\nfrom axiom import TensorSpec, AxiomError\n"
++                "t=('name','x')\nfor _ in range(300000): t=('+',t,('name','x'))\n"
++                "try: Compiler({'x':TensorSpec((2,2))}).compile_tree(t)\nexcept AxiomError as e: print('AxiomError', e)\n")
++        r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
++        self.assertEqual((r.returncode, r.stdout.strip()), (0, 'AxiomError Expression nesting limit exceeded'))
++    def test_malformed_nodes_clean_error(self):
++        for bad in [('-', ('name', 'x'), ('name', 'x')), ['name', 'x'], ('name',), ('name', 1), (), ('+', ('name', 'x')),
++                    ('+', ('name', 'x'), ['name', 'x'])]:
++            with self.assertRaises(AxiomError, msg=repr(bad)) as c: Compiler(X).compile_tree(bad)
++            self.assertEqual(str(c.exception), 'Invalid expression tree node')
++
++class DirectNodes(unittest.TestCase):
++    def _err(self, names, nodes, out):
++        with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
++        self.assertEqual(type(c.exception), AxiomError); return str(c.exception)
++    def test_output_negative_rejected(self):
++        self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], -1))
++    def test_output_out_of_range_rejected(self):
++        self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], 5))
++    def test_output_bool_rejected(self):
++        self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], True))
++    def test_forward_and_self_reference_rejected(self):
++        self.assertIn('earlier values', self._err(['x'], [('+', 0, 1)], 1))
++        self.assertIn('earlier values', self._err(['x'], [('+', True, 0)], 1))
++        self.assertIn('earlier values', self._err(['x'], [('+', -1, 0)], 1))
++    def test_bad_node_shape_rejected(self):
++        for node in [('add', 0, 0), ('+', 0), ('+', 0, 0, 0), '+00', None]:
++            self.assertIn('expected (+|*|@', self._err(['x'], [node], 1))
++    def test_bad_names_rejected(self):
++        self.assertIn('names', self._err([1], [('+', 0, 0)], 1))
++        self.assertIn('duplicate', self._err(['x', 'x'], [('+', 0, 1)], 2))
++    def test_deep_direct_chain_clean_error(self):
++        self.assertEqual(self._err(['x'], [('+', i, 0) for i in range(5000)], 5000), 'Expression nesting limit exceeded')
++
++def _child_tree_doubling(n, q):
++    try:
++        src = json.dumps({'inputs': list(S2), 'nodes': [['add', 0, 0]] + [['add', 2 + k, 2 + k] for k in range(1, n)], 'output': 2 + n})
++        p = Compiler(S2).compile_tree(load_graph(src, S2)); x = np.arange(4.0).reshape(2, 2)
++        q.put(('ok', len(p.code), bool(np.array_equal(Runtime().run(p, {'x': x}), x * 2.0 ** n))))
++    except Exception as e: q.put(('err', type(e).__name__, str(e)[:200]))
++
++@unittest.skipIf(QUICK, 'AXIOM_AUDIT_QUICK=1: budgeted test skipped')
++class SlowDirectTree(unittest.TestCase):
++    def test_compile_tree_on_load_graph_doubling_512(self):  # Phase 2: exponential tuple hashing -> budget exceeded
++        q = mp.Queue(); p = mp.Process(target=_child_tree_doubling, args=(512, q)); p.start(); p.join(30)
++        if p.is_alive(): p.terminate(); p.join(); r = ('harness_budget_exceeded',)
++        else: r = q.get()
++        self.assertEqual(r, ('ok', 513, True))
++
++class Coverage(unittest.TestCase):
++    def test_size_limit_unchanged(self):  # 1,000,001 UTF-8 bytes rejected; 1,000,000 passes the size gate
++        self.assertEqual(_code(self, lambda: load_compact(' ' * 1_000_001, X)), 'INVALID_SOURCE')
++        self.assertEqual(_code(self, lambda: load_compact('é' * 500_001, X)), 'INVALID_SOURCE')  # 1,000,002 bytes
++        self.assertEqual(_code(self, lambda: load_compact(' ' * 1_000_000, X)), 'INVALID_OUTPUT')
++    def _chain_check(self, p, n):
++        x = np.arange(3.0); out = Runtime().run(p, {'x': x}); self.assertTrue(np.array_equal(out, x * (n + 1)))
++    def test_json_linear_chain_512_symbolic(self):
++        S = {'x': TensorSpec((Dim('A'),))}
++        p = compile_graph(json.dumps({'inputs': ['x'], 'nodes': [['add', i, 0] for i in range(512)], 'output': 512}), S)
++        self.assertEqual(len(p.code), 513); self._chain_check(p, 512)
++    def test_compact_linear_chain_512_symbolic(self):
++        S = {'x': TensorSpec((Dim('A'),))}
++        p = compile_compact(' '.join('A%s0' % (i if i < 10 else '{%d}' % i) for i in range(512)), S)
++        self.assertEqual(len(p.code), 513); self._chain_check(p, 512)
++    def test_direct_compile_tree_chain_512(self):
++        self.assertEqual(len(Compiler(X).compile_tree(chain_tree(512)).code), 513)
++    def test_direct_nodes_equals_graph_frontend(self):
++        nodes = [('@', 0, 1), ('+', 3, 2), ('*', 4, 4)]
++        a = Compiler(S2).compile_nodes(['x', 'w', 'b'], nodes, 5)
++        b = compile_graph(json.dumps({'inputs': ['x', 'w', 'b'], 'nodes': [['matmul', 0, 1], ['add', 3, 2], ['mul', 4, 4]], 'output': 5}), S2)
++        self.assertEqual((a.dump(), a.guards, a.output), (b.dump(), b.guards, b.output))
++    def test_text_equals_tree_equals_nodes(self):
++        S = {'x': TensorSpec((Dim('A'), 2)), 'w': TensorSpec((2, Dim('B'))), 'b': TensorSpec((Dim('B'),))}
++        t = Compiler(S).compile('(x@w)+b+(x@w)')
++        tr = Compiler(S).compile_tree(('+', ('+', ('@', ('name', 'x'), ('name', 'w')), ('name', 'b')), ('@', ('name', 'x'), ('name', 'w'))))
++        self.assertEqual((t.dump(), t.guards), (tr.dump(), tr.guards))
++class TextPath(unittest.TestCase):
++    # Structural pin added after mutation round 1 (survivor text_path_via_compile_tree). FAILS on Phase 2 by design:
++    # Phase 2's text path did call compile_tree (its tuple path); not a behaviour bug there.
++    def test_text_path_does_not_go_through_compile_tree(self):  # keeps the text nesting-limit boundary identical to Phase 2
++        orig = Compiler.compile_tree
++        def boom(self, tree): raise AssertionError('text path went through compile_tree (extra stack frame per compile)')
++        Compiler.compile_tree = boom
++        try: self.assertEqual(len(Compiler(X).compile('x+x').code), 2)
++        finally: Compiler.compile_tree = orig
++
++class Coverage2(unittest.TestCase):
++    def test_input_only_output_both_encodings(self):
++        a = compile_compact('A00 O0', X); b = compile_graph(json.dumps({'inputs': ['x'], 'nodes': [['add', 0, 0]], 'output': 0}), X)
++        self.assertEqual((a.dump(), b.dump()), ('%0 = input () : float64(2, 2)',) * 2)
++
++class RuntimeMemo(unittest.TestCase):
++    """v_{k+1} = v_k + (v_k + y_k), all 1-D symbolic: each shape term reuses the previous one twice."""
++    def _dim_calls(self, k):
++        names = ['x0'] + [f'y{i}' for i in range(1, k + 1)]; S = {n: TensorSpec((Dim(n.upper()),)) for n in names}
++        nodes = []; v = 0; n = len(names)
++        for i in range(1, k + 1):
++            nodes.append(['add', v, i]); nodes.append(['add', v, n + len(nodes) - 1]); v = n + len(nodes) - 1
++        p = compile_graph(json.dumps({'inputs': names, 'nodes': nodes, 'output': v}), S)
++        vals = {nm: np.ones(1 if i else 3) for i, nm in enumerate(names)}; cnt = [0]
++        def prof(frame, event, arg):
++            if event == 'call' and frame.f_code.co_name == 'dim' and frame.f_code.co_filename.endswith('compiler.py'): cnt[0] += 1
++        sys.setprofile(prof)
++        try: out = Runtime().run(p, vals)
++        finally: sys.setprofile(None)
++        self.assertEqual(out.shape, (3,)); return cnt[0]
++    def test_runtime_dim_calls_linear(self):
++        a, b = self._dim_calls(8), self._dim_calls(16)   # Phase 2: 89 -> 177; mutant: ~6,000 -> ~1.5M
++        self.assertLess(b / a, 2.5, (a, b)); self.assertLess(b, 40 * 16, (a, b))
++
++if __name__ == '__main__': unittest.main()

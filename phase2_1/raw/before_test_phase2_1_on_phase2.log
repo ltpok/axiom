@@ -1,0 +1,296 @@
+test_compact_linear_chain_512_symbolic (test_phase2_1.Coverage.test_compact_linear_chain_512_symbolic) ... ok
+test_direct_compile_tree_chain_512 (test_phase2_1.Coverage.test_direct_compile_tree_chain_512) ... ok
+test_direct_nodes_equals_graph_frontend (test_phase2_1.Coverage.test_direct_nodes_equals_graph_frontend) ... ok
+test_json_linear_chain_512_symbolic (test_phase2_1.Coverage.test_json_linear_chain_512_symbolic) ... ok
+test_size_limit_unchanged (test_phase2_1.Coverage.test_size_limit_unchanged) ... ok
+test_text_equals_tree_equals_nodes (test_phase2_1.Coverage.test_text_equals_tree_equals_nodes) ... ok
+test_input_only_output_both_encodings (test_phase2_1.Coverage2.test_input_only_output_both_encodings) ... ok
+test_bad_names_rejected (test_phase2_1.DirectNodes.test_bad_names_rejected) ... FAIL
+test_bad_node_shape_rejected (test_phase2_1.DirectNodes.test_bad_node_shape_rejected) ... ERROR
+test_deep_direct_chain_clean_error (test_phase2_1.DirectNodes.test_deep_direct_chain_clean_error) ... ERROR
+test_forward_and_self_reference_rejected (test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected) ... ERROR
+test_output_bool_rejected (test_phase2_1.DirectNodes.test_output_bool_rejected) ... FAIL
+test_output_negative_rejected (test_phase2_1.DirectNodes.test_output_negative_rejected) ... FAIL
+test_output_out_of_range_rejected (test_phase2_1.DirectNodes.test_output_out_of_range_rejected) ... ERROR
+test_deep_chain_clean_error (test_phase2_1.DirectTree.test_deep_chain_clean_error) ... ERROR
+test_malformed_nodes_clean_error (test_phase2_1.DirectTree.test_malformed_nodes_clean_error) ... ERROR
+test_very_deep_chain_no_crash (test_phase2_1.DirectTree.test_very_deep_chain_no_crash) ... FAIL
+test_runtime_dim_calls_linear (test_phase2_1.RuntimeMemo.test_runtime_dim_calls_linear) ... ok
+test_compile_tree_on_load_graph_doubling_512 (test_phase2_1.SlowDirectTree.test_compile_tree_on_load_graph_doubling_512) ... FAIL
+test_compile_compact_surrogate_after_valid_tokens (test_phase2_1.Surrogate.test_compile_compact_surrogate_after_valid_tokens) ... ERROR
+test_load_compact_lone_high_surrogate (test_phase2_1.Surrogate.test_load_compact_lone_high_surrogate) ... ERROR
+test_load_compact_lone_low_surrogate (test_phase2_1.Surrogate.test_load_compact_lone_low_surrogate) ... ERROR
+test_text_path_does_not_go_through_compile_tree (test_phase2_1.TextPath.test_text_path_does_not_go_through_compile_tree) ... FAIL
+
+======================================================================
+ERROR: test_bad_node_shape_rejected (test_phase2_1.DirectNodes.test_bad_node_shape_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 74, in test_bad_node_shape_rejected
+    self.assertIn('expected (+|*|@', self._err(['x'], [node], 1))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 129, in compile_nodes
+    return low.finish(lower(output))
+                      ^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                                                   ^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 146, in op
+    solver=self.solver; op={'+':'add','*':'mul','@':'matmul'}[sym]
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: 'add'
+
+======================================================================
+ERROR: test_deep_direct_chain_clean_error (test_phase2_1.DirectNodes.test_deep_direct_chain_clean_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 79, in test_deep_direct_chain_clean_error
+    self.assertEqual(self._err(['x'], [('+', i, 0) for i in range(5000)], 5000), 'Expression nesting limit exceeded')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 129, in compile_nodes
+    return low.finish(lower(output))
+                      ^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                         ^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                         ^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                         ^^^^^^^^
+  [Previous line repeated 979 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_forward_and_self_reference_rejected (test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 69, in test_forward_and_self_reference_rejected
+    self.assertIn('earlier values', self._err(['x'], [('+', 0, 1)], 1))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 129, in compile_nodes
+    return low.finish(lower(output))
+                      ^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                                     ^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                                     ^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+                                     ^^^^^^^^
+  [Previous line repeated 979 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_output_out_of_range_rejected (test_phase2_1.DirectNodes.test_output_out_of_range_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 65, in test_output_out_of_range_rejected
+    self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], 5))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 129, in compile_nodes
+    return low.finish(lower(output))
+                      ^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 127, in lower
+    op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+           ~~~~~^^^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_deep_chain_clean_error (test_phase2_1.DirectTree.test_deep_chain_clean_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 44, in test_deep_chain_clean_error
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_tree(chain_tree(1500))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 117, in compile_tree
+    return low.finish(lower(tree))
+                      ^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 115, in lower
+    else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
+                          ^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 115, in lower
+    else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
+                          ^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 115, in lower
+    else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
+                          ^^^^^^^^^^^
+  [Previous line repeated 980 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_malformed_nodes_clean_error (test_phase2_1.DirectTree.test_malformed_nodes_clean_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 55, in test_malformed_nodes_clean_error
+    with self.assertRaises(AxiomError, msg=repr(bad)) as c: Compiler(X).compile_tree(bad)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 117, in compile_tree
+    return low.finish(lower(tree))
+                      ^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 115, in lower
+    else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 146, in op
+    solver=self.solver; op={'+':'add','*':'mul','@':'matmul'}[sym]
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+KeyError: '-'
+
+======================================================================
+ERROR: test_compile_compact_surrogate_after_valid_tokens (test_phase2_1.Surrogate.test_compile_compact_surrogate_after_valid_tokens)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 40, in test_compile_compact_surrogate_after_valid_tokens
+    self.assertEqual(self._code(lambda: compile_compact('A00 \ud800', X)), 'INVALID_SOURCE')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 30, in _code
+    with tc.assertRaises(StructuredError) as c: fn()
+                                                ^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 40, in <lambda>
+    self.assertEqual(self._code(lambda: compile_compact('A00 \ud800', X)), 'INVALID_SOURCE')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compact.py", line 39, in compile_compact
+    g=load_compact(source,inputs)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compact.py", line 15, in load_compact
+    if not isinstance(source,str) or len(source.encode('utf-8'))>MAX_BYTES:
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 4: surrogates not allowed
+
+======================================================================
+ERROR: test_load_compact_lone_high_surrogate (test_phase2_1.Surrogate.test_load_compact_lone_high_surrogate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 36, in test_load_compact_lone_high_surrogate
+    self.assertEqual(self._code(lambda: load_compact('\ud800', X)), 'INVALID_SOURCE')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 30, in _code
+    with tc.assertRaises(StructuredError) as c: fn()
+                                                ^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 36, in <lambda>
+    self.assertEqual(self._code(lambda: load_compact('\ud800', X)), 'INVALID_SOURCE')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compact.py", line 15, in load_compact
+    if not isinstance(source,str) or len(source.encode('utf-8'))>MAX_BYTES:
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 0: surrogates not allowed
+
+======================================================================
+ERROR: test_load_compact_lone_low_surrogate (test_phase2_1.Surrogate.test_load_compact_lone_low_surrogate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 38, in test_load_compact_lone_low_surrogate
+    self.assertEqual(self._code(lambda: load_compact('\udc00', X)), 'INVALID_SOURCE')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 30, in _code
+    with tc.assertRaises(StructuredError) as c: fn()
+                                                ^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 38, in <lambda>
+    self.assertEqual(self._code(lambda: load_compact('\udc00', X)), 'INVALID_SOURCE')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compact.py", line 15, in load_compact
+    if not isinstance(source,str) or len(source.encode('utf-8'))>MAX_BYTES:
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'utf-8' codec can't encode character '\udc00' in position 0: surrogates not allowed
+
+======================================================================
+FAIL: test_bad_names_rejected (test_phase2_1.DirectNodes.test_bad_names_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 76, in test_bad_names_rejected
+    self.assertIn('names', self._err([1], [('+', 0, 0)], 1))
+AssertionError: 'names' not found in 'Unknown input: 1'
+
+======================================================================
+FAIL: test_output_bool_rejected (test_phase2_1.DirectNodes.test_output_bool_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 67, in test_output_bool_rejected
+    self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], True))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+AssertionError: AxiomError not raised
+
+======================================================================
+FAIL: test_output_negative_rejected (test_phase2_1.DirectNodes.test_output_negative_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 63, in test_output_negative_rejected
+    self.assertIn('output must reference', self._err(['x'], [('+', 0, 0)], -1))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 60, in _err
+    with self.assertRaises(AxiomError) as c: Compiler(X).compile_nodes(names, nodes, out)
+AssertionError: AxiomError not raised
+
+======================================================================
+FAIL: test_very_deep_chain_no_crash (test_phase2_1.DirectTree.test_very_deep_chain_no_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 51, in test_very_deep_chain_no_crash
+    self.assertEqual((r.returncode, r.stdout.strip()), (0, 'AxiomError Expression nesting limit exceeded'))
+AssertionError: Tuples differ: (-11, '') != (0, 'AxiomError Expression nesting limit exceeded')
+
+First differing element 0:
+-11
+0
+
+- (-11, '')
++ (0, 'AxiomError Expression nesting limit exceeded')
+
+======================================================================
+FAIL: test_compile_tree_on_load_graph_doubling_512 (test_phase2_1.SlowDirectTree.test_compile_tree_on_load_graph_doubling_512)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 94, in test_compile_tree_on_load_graph_doubling_512
+    self.assertEqual(r, ('ok', 513, True))
+AssertionError: Tuples differ: ('harness_budget_exceeded',) != ('ok', 513, True)
+
+First differing element 0:
+'harness_budget_exceeded'
+'ok'
+
+Second tuple contains 2 additional elements.
+First extra element 1:
+513
+
+- ('harness_budget_exceeded',)
++ ('ok', 513, True)
+
+======================================================================
+FAIL: test_text_path_does_not_go_through_compile_tree (test_phase2_1.TextPath.test_text_path_does_not_go_through_compile_tree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p2neg/test_phase2_1.py", line 130, in test_text_path_does_not_go_through_compile_tree
+    try: self.assertEqual(len(Compiler(X).compile('x+x').code), 2)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 105, in compile
+    try: return self._compile(source)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/compiler.py", line 108, in _compile
+    return self.compile_tree(parse(source))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p2neg/test_phase2_1.py", line 128, in boom
+    def boom(self, tree): raise AssertionError('text path went through compile_tree (extra stack frame per compile)')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: text path went through compile_tree (extra stack frame per compile)
+
+----------------------------------------------------------------------
+Ran 23 tests in 30.534s
+
+FAILED (failures=6, errors=9)

@@ -1,0 +1,16 @@
+== phase2
+{"case": "compile_tree_doubling", "n": 12, "ms": 0.994}
+{"case": "compile_tree_doubling", "n": 16, "ms": 8.605}
+{"case": "compile_tree_doubling", "n": 20, "ms": 124.074}
+{"case": "text_chain", "n": 100, "ms": 1.618}
+{"case": "text_chain", "n": 400, "ms": 9.537}
+{"case": "text_chain", "n": 900, "ms": 33.567}
+== phase2_1
+{"case": "compile_tree_doubling", "n": 12, "ms": 0.314}
+{"case": "compile_tree_doubling", "n": 16, "ms": 0.303}
+{"case": "compile_tree_doubling", "n": 20, "ms": 0.287}
+{"case": "compile_tree_doubling", "n": 64, "ms": 0.803}
+{"case": "compile_tree_doubling", "n": 512, "ms": 6.809}
+{"case": "text_chain", "n": 100, "ms": 1.533}
+{"case": "text_chain", "n": 400, "ms": 5.698}
+{"case": "text_chain", "n": 900, "ms": 13.39}

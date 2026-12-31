@@ -1,0 +1,50 @@
+== v07_phase1b1
+P1 load_compact lone high surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\ud800' in position 0: surrogate"
+P1 load_compact lone low surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\udc00' in position 0: surrogate"
+P1 compile_compact surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\ud800' in position 3: surrogate"
+P1 compile_graph surrogate str: structured.StructuredError code=INVALID_JSON msg='Extra data: line 1 column 39 (char 38)'
+P2 compile_tree chain 256: OK Program output=256
+P2 compile_tree chain 512: OK Program output=512
+P2 compile_tree chain 1500: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P2 compile_tree chain 20000: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P2 compile_tree malformed op: builtins.KeyError code=None msg="'-'"
+P2 compile_tree list node: builtins.TypeError code=None msg="unhashable type: 'list'"
+P3 compile_nodes output=-1: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes output=5: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes forward ref: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes bad op: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes short node: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes bool ref: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes name not str: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes chain 512 direct: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P3 compile_nodes chain 5000 direct: builtins.AttributeError code=None msg="'Compiler' object has no attribute 'compile_nodes'"
+P5 compile_graph JSON chain 512 symbolic: OK Program output=512
+P5 compile_compact chain 512: OK Program output=512
+P5 compact explicit input-only output: OK Program output=0
+P5 JSON explicit input-only output: OK Program output=0
+== v07_phase2
+P1 load_compact lone high surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\ud800' in position 0: surrogate"
+P1 load_compact lone low surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\udc00' in position 0: surrogate"
+P1 compile_compact surrogate: builtins.UnicodeEncodeError code=None msg="'utf-8' codec can't encode character '\\ud800' in position 3: surrogate"
+P1 compile_graph surrogate str: structured.StructuredError code=INVALID_JSON msg='Extra data: line 1 column 39 (char 38)'
+P2 compile_tree chain 256: OK Program output=256
+P2 compile_tree chain 512: OK Program output=512
+P2 compile_tree chain 1500: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P2 compile_tree chain 20000: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P2 compile_tree malformed op: builtins.KeyError code=None msg="'-'"
+P2 compile_tree list node: builtins.TypeError code=None msg="unhashable type: 'list'"
+P3 compile_nodes output=-1: OK Program output=0
+P3 compile_nodes output=5: builtins.IndexError code=None msg='list index out of range'
+P3 compile_nodes forward ref: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P3 compile_nodes bad op: builtins.KeyError code=None msg="'add'"
+P3 compile_nodes short node: builtins.ValueError code=None msg='not enough values to unpack (expected 3, got 2)'
+P3 compile_nodes bool ref: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P3 compile_nodes name not str: axiom.AxiomError code=None msg='Unknown input: 1'
+P3 compile_nodes chain 512 direct: OK Program output=512
+P3 compile_nodes chain 5000 direct: builtins.RecursionError code=None msg='maximum recursion depth exceeded'
+P5 compile_graph JSON chain 512 symbolic: OK Program output=512
+P5 compile_compact chain 512: OK Program output=512
+P5 compact explicit input-only output: OK Program output=0
+P5 JSON explicit input-only output: OK Program output=0
+v07_phase1b1: rc=-11 stdout=''
+v07_phase2: rc=-11 stdout=''

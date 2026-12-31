@@ -1,0 +1,24 @@
+P1 load_compact lone high surrogate: structured.StructuredError code=INVALID_SOURCE msg='Expected bounded UTF-8 text'
+P1 load_compact lone low surrogate: structured.StructuredError code=INVALID_SOURCE msg='Expected bounded UTF-8 text'
+P1 compile_compact surrogate: structured.StructuredError code=INVALID_SOURCE msg='Expected bounded UTF-8 text'
+P1 compile_graph surrogate str: structured.StructuredError code=INVALID_JSON msg='Extra data: line 1 column 39 (char 38)'
+P2 compile_tree chain 256: OK Program output=256
+P2 compile_tree chain 512: OK Program output=512
+P2 compile_tree chain 1500: axiom.AxiomError code=None msg='Expression nesting limit exceeded'
+P2 compile_tree chain 20000: axiom.AxiomError code=None msg='Expression nesting limit exceeded'
+P2 compile_tree malformed op: axiom.AxiomError code=None msg='Invalid expression tree node'
+P2 compile_tree list node: axiom.AxiomError code=None msg='Invalid expression tree node'
+P3 compile_nodes output=-1: axiom.AxiomError code=None msg='compile_nodes: output must reference an existing value'
+P3 compile_nodes output=5: axiom.AxiomError code=None msg='compile_nodes: output must reference an existing value'
+P3 compile_nodes forward ref: axiom.AxiomError code=None msg='compile_nodes: node 0: operands must reference earlier values'
+P3 compile_nodes bad op: axiom.AxiomError code=None msg='compile_nodes: node 0: expected (+|*|@, left, right)'
+P3 compile_nodes short node: axiom.AxiomError code=None msg='compile_nodes: node 0: expected (+|*|@, left, right)'
+P3 compile_nodes bool ref: axiom.AxiomError code=None msg='compile_nodes: node 0: operands must reference earlier values'
+P3 compile_nodes name not str: axiom.AxiomError code=None msg='compile_nodes: names must be a list of input names'
+P3 compile_nodes chain 512 direct: OK Program output=512
+P3 compile_nodes chain 5000 direct: axiom.AxiomError code=None msg='Expression nesting limit exceeded'
+P5 compile_graph JSON chain 512 symbolic: OK Program output=512
+P5 compile_compact chain 512: OK Program output=512
+P5 compact explicit input-only output: OK Program output=0
+P5 JSON explicit input-only output: OK Program output=0
+v07_phase2_1: rc=0 stdout='axiom.AxiomError Expression nesting limit exceeded'
