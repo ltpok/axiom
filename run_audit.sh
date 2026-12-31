@@ -16,5 +16,18 @@ run p1b1_suite "OK" "$R/phase1b1/source_axiom_v07_phase1b1"                   # 
 for sd in 20261230 7; do (cd "$O" && python3 "$R/phase1b/scripts/differential_old_vs_new.py" "$T/v07" "$R/phase1b1/source_axiom_v07_phase1b1" 3000 $sd > diff_seed$sd.log 2>&1 && mv differential_result.json diff_seed$sd.json)
   bad=$(python3 -c "import json;d=json.load(open('$O/diff_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
   if [ "$bad" = "0" ]; then echo "PASS differential v07 vs 1B.1 seed $sd: 0 mismatches"; else echo "MISMATCH differential seed $sd: $bad"; FAIL=1; fi; done
+# ---- Phase 2 (H2: graph frontends lowered by node ID) ----
+run p2_suite "OK" "$R/phase2/source_axiom_v07_phase2"                          # expect 100 OK
+cp -r "$R/phase1b1/source_axiom_v07_phase1b1" "$T/p1b1"; cp "$R/phase2/source_axiom_v07_phase2/test_phase2.py" "$T/p1b1/"
+run p1b1_test_phase2 "FAILED (failures=4)" "$T/p1b1" test_phase2               # expect 4 failures (~2 min: two 60 s harness budgets)
+for sd in 20261230 7; do (cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_graph.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 $sd > diff_graph_seed$sd.log 2>&1)
+  bad=$(python3 -c "import json;d=json.load(open('$O/diff_graph_seed$sd.json'))['stats'];print(sum(d[k] for k in ('outcome_mismatch','ir_or_guard_mismatch','json_vs_compact_mismatch','run_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+  if [ "$bad" = "0" ]; then echo "PASS graph differential 1B.1 vs Phase 2 seed $sd: 0 mismatches"; else echo "MISMATCH graph differential seed $sd: $bad"; FAIL=1; fi; done
+(cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_malformed.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 5 > diff_malformed.log 2>&1)
+bad=$(python3 -c "import json;print(json.load(open('$O/diff_malformed.json'))['stats']['mismatch'])")
+if [ "$bad" = "0" ]; then echo "PASS malformed-input differential: 0 mismatches"; else echo "MISMATCH malformed differential: $bad"; FAIL=1; fi
+for sd in 20261230 7; do (cd "$O" && python3 -W ignore "$R/phase1b/scripts/differential_old_vs_new.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 $sd > diff_text_p2_seed$sd.log 2>&1 && mv differential_result.json diff_text_p2_seed$sd.json)
+  bad=$(python3 -c "import json;d=json.load(open('$O/diff_text_p2_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+  if [ "$bad" = "0" ]; then echo "PASS text differential 1B.1 vs Phase 2 seed $sd: 0 mismatches"; else echo "MISMATCH text differential seed $sd: $bad"; FAIL=1; fi; done
 find "$R" -name __pycache__ -exec rm -rf {} + 2>/dev/null; rm -rf "$T"
 [ $FAIL -eq 0 ] && echo "ALL EXPECTED RESULTS MATCHED" || echo "SOME RESULTS DID NOT MATCH"; exit $FAIL

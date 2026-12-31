@@ -1,0 +1,12 @@
+n=2 compile_s=0.0004 instrs=3 lower_calls=5 lower_self_s=0.0001 expanded_output_tree_nodes=7
+n=4 compile_s=0.0003 instrs=5 lower_calls=9 lower_self_s=0.0000 expanded_output_tree_nodes=31
+n=6 compile_s=0.0004 instrs=7 lower_calls=13 lower_self_s=0.0001 expanded_output_tree_nodes=127
+n=8 compile_s=0.0005 instrs=9 lower_calls=17 lower_self_s=0.0001 expanded_output_tree_nodes=511
+n=10 compile_s=0.0013 instrs=11 lower_calls=21 lower_self_s=0.0005 expanded_output_tree_nodes=2047
+n=12 compile_s=0.0011 instrs=13 lower_calls=25 lower_self_s=0.0006 expanded_output_tree_nodes=8191
+n=14 compile_s=0.0028 instrs=15 lower_calls=29 lower_self_s=0.0023 expanded_output_tree_nodes=32767
+n=16 compile_s=0.0086 instrs=17 lower_calls=33 lower_self_s=0.0080 expanded_output_tree_nodes=131071
+n=18 compile_s=0.0325 instrs=19 lower_calls=37 lower_self_s=0.0317 expanded_output_tree_nodes=524287
+n=20 compile_s=0.1276 instrs=21 lower_calls=41 lower_self_s=0.1266 expanded_output_tree_nodes=2097151
+n=22 compile_s=0.4893 instrs=23 lower_calls=45 lower_self_s=0.4881 expanded_output_tree_nodes=8388607
+n=24 compile_s=1.7465 instrs=25 lower_calls=49 lower_self_s=1.7453 expanded_output_tree_nodes=33554431

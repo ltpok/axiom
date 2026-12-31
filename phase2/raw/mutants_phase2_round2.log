@@ -1,0 +1,4 @@
+op_key_drops_right: killed=True FAILED (failures=1) ['test_repeated_input_runtime']
+op_key_drops_op: killed=True FAILED (failures=1) ['test_same_operands_different_ops_not_merged']
+input_key_not_cached: killed=False OK []
+structured_ref_bound_off_by_one: killed=True FAILED (failures=1) ['test_self_reference_rejected_with_code']

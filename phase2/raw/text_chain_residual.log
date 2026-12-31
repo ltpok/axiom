@@ -1,0 +1,4 @@
+text_chain 50 instrs 51 compile_s 0.00095
+text_chain 100 instrs 101 compile_s 0.00174
+text_chain 200 instrs 201 compile_s 0.00465
+text_chain 400 instrs 401 compile_s 0.00943

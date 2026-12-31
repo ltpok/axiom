@@ -1,0 +1,237 @@
+--- a/compiler.py	2026-12-30 22:14:56.075606832 +0000
++++ b/compiler.py	2026-12-30 22:27:27.722986928 +0000
+@@ -107,25 +107,55 @@
+     def _compile(self,source):
+         return self.compile_tree(parse(source))
+     def compile_tree(self,tree):
+-        solver=Solver(); code=[]; cache={}
++        # Text frontend path (nested tuples from parse). Tuple-keyed shortcut kept exactly as before.
++        low=_Lowering(self.inputs); cache={}
+         def lower(t):
+             if t in cache: return cache[t]
+-            if t[0]=='name':
+-                if t[1] not in self.inputs: raise AxiomError(f'Unknown input: {t[1]}')
+-                spec=self.inputs[t[1]]
+-                ins=Instruction(len(code),'input',(),spec.shape,str(np.dtype(spec.dtype)),t[1])
++            if t[0]=='name': ins=low.input(t[1])
++            else: ins=low.op(t[0],lower(t[1]),lower(t[2]))
++            cache[t]=ins; return ins
++        return low.finish(lower(tree))
++    def compile_nodes(self,names,nodes,output):
++        # Graph frontends (JSON/compact): value v < len(names) is input names[v]; value len(names)+k is nodes[k]=(op,a,b)
++        # with a,b earlier values. Lowered by value index, so a shared node is visited once and no tuple tree is built.
++        # Same depth-first left-then-right order as compile_tree, and the same structural CSE via _Lowering keys.
++        low=_Lowering(self.inputs); n=len(names); memo={}
++        def lower(v):
++            if v in memo: return memo[v]
++            if v<n: ins=low.input(names[v])
+             else:
+-                a,b=lower(t[1]),lower(t[2]); op={'+':'add','*':'mul','@':'matmul'}[t[0]]
+-                if a.dtype!=b.dtype: raise AxiomError('Implicit dtype conversion is not supported')
+-                if op=='matmul':
+-                    if len(a.shape)!=2 or len(b.shape)!=2: raise AxiomError('Matmul requires rank 2')
+-                    solver.equal(a.shape[1],b.shape[0]); shape=(a.shape[0],b.shape[1])
+-                else:
+-                    n=max(len(a.shape),len(b.shape)); x=(1,)*(n-len(a.shape))+a.shape; y=(1,)*(n-len(b.shape))+b.shape
+-                    shape=tuple(solver.broadcast(u,v) for u,v in zip(x,y))
+-                ins=Instruction(len(code),op,(a.id,b.id),shape,a.dtype)
+-            code.append(ins); cache[t]=ins; return ins
+-        out=lower(tree)
++                op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
++            memo[v]=ins; return ins
++        return low.finish(lower(output))
++
++class _Lowering:
++    """Emits IR for one compilation. Structural CSE key: ('name',input) or (op, left_instr_id, right_instr_id).
++    Two subtrees are structurally equal iff they lower to the same instruction (induction), so this key gives the same
++    sharing as hashing the whole subtree, in O(1) per node."""
++    def __init__(self,inputs):
++        self.inputs=inputs; self.solver=Solver(); self.code=[]; self.cache={}
++    def input(self,name):
++        key=('name',name)
++        if key in self.cache: return self.cache[key]
++        if name not in self.inputs: raise AxiomError(f'Unknown input: {name}')
++        spec=self.inputs[name]
++        return self._add(key,Instruction(len(self.code),'input',(),spec.shape,str(np.dtype(spec.dtype)),name))
++    def op(self,sym,a,b):
++        key=(sym,a.id,b.id)
++        if key in self.cache: return self.cache[key]
++        solver=self.solver; op={'+':'add','*':'mul','@':'matmul'}[sym]
++        if a.dtype!=b.dtype: raise AxiomError('Implicit dtype conversion is not supported')
++        if op=='matmul':
++            if len(a.shape)!=2 or len(b.shape)!=2: raise AxiomError('Matmul requires rank 2')
++            solver.equal(a.shape[1],b.shape[0]); shape=(a.shape[0],b.shape[1])
++        else:
++            n=max(len(a.shape),len(b.shape)); x=(1,)*(n-len(a.shape))+a.shape; y=(1,)*(n-len(b.shape))+b.shape
++            shape=tuple(solver.broadcast(u,v) for u,v in zip(x,y))
++        return self._add(key,Instruction(len(self.code),op,(a.id,b.id),shape,a.dtype))
++    def _add(self,key,ins):
++        self.code.append(ins); self.cache[key]=ins; return ins
++    def finish(self,out):
++        solver=self.solver; code=self.code
+         # Resolve equalities learned after earlier instructions were emitted.
+         final=[Instruction(i.id,i.op,i.args,tuple(solver.resolve(d) for d in i.shape),i.dtype,i.name) for i in code]
+         guards=[]; seen=set()
+--- a/structured.py	2026-12-30 22:14:56.024676318 +0000
++++ b/structured.py	2026-12-30 22:27:27.723407859 +0000
+@@ -15,7 +15,8 @@
+ def fail(code, message):
+     raise StructuredError(code, message)
+ 
+-def load_graph(source, inputs):
++def _load(source, inputs):
++    """Validate; return (input names, nodes as (op_symbol, left, right), output value index). No tree is built."""
+     if not isinstance(source, (str, bytes)) or len(source) > MAX_BYTES:
+         fail('INVALID_SOURCE', 'JSON source must be text under the size limit')
+     def pairs(items):
+@@ -37,21 +38,28 @@
+     nodes = g['nodes']
+     if type(nodes) is not list or len(nodes)>MAX_NODES:
+         fail('INVALID_NODES', 'nodes must be an array within the node limit')
+-    trees = [('name', n) for n in g['inputs']]
++    count = len(g['inputs']); ops = []
+     for i,node in enumerate(nodes):
+         if type(node) is not list or len(node)!=3 or type(node[0]) is not str or node[0] not in OPS:
+             fail('INVALID_NODE', f'Node {i}: expected [add|mul|matmul, left, right]')
+-        if any(type(r) is not int or r<0 or r>=len(trees) for r in node[1:]):
++        if any(type(r) is not int or r<0 or r>=count for r in node[1:]):
+             fail('INVALID_REFERENCE', f'Node {i}: operands must reference earlier values')
+-        trees.append((OPS[node[0]], trees[node[1]], trees[node[2]]))
++        ops.append((OPS[node[0]], node[1], node[2])); count += 1
+     out = g['output']
+-    if type(out) is not int or out<0 or out>=len(trees):
++    if type(out) is not int or out<0 or out>=count:
+         fail('INVALID_OUTPUT', 'output must reference an existing value')
++    return g['inputs'], ops, out
++
++def load_graph(source, inputs):
++    # Public API kept: returns the nested-tuple tree (shares tuple objects; cheap to build, costly only if hashed).
++    names, ops, out = _load(source, inputs)
++    trees = [('name', n) for n in names]
++    for op, a, b in ops: trees.append((op, trees[a], trees[b]))
+     return trees[out]
+ 
+ def compile_graph(source, inputs):
+-    tree = load_graph(source, inputs)
++    names, ops, out = _load(source, inputs)
+     try:
+-        return Compiler(inputs).compile_tree(tree)
++        return Compiler(inputs).compile_nodes(names, ops, out)
+     except RecursionError as e:
+         raise StructuredError('NESTING_LIMIT', 'Graph exceeds compiler nesting limit') from e
+--- a/compact.py	2026-12-30 22:14:56.023213624 +0000
++++ b/compact.py	2026-12-30 22:27:27.723582871 +0000
+@@ -37,8 +37,6 @@
+ 
+ def compile_compact(source,inputs):
+     g=load_compact(source,inputs)
+-    trees=[('name',n) for n in g['inputs']]
+-    for op,a,b in g['nodes']:
+-        trees.append((GRAPH_OPS[op],trees[a],trees[b]))
+-    try: return Compiler(inputs).compile_tree(trees[g['output']])
++    ops=[(GRAPH_OPS[op],a,b) for op,a,b in g['nodes']]
++    try: return Compiler(inputs).compile_nodes(g['inputs'],ops,g['output'])
+     except RecursionError as e: raise StructuredError('NESTING_LIMIT','Graph exceeds compiler nesting limit') from e
+--- /dev/null	2026-12-30 22:15:03.777901384 +0000
++++ b/test_phase2.py	2026-12-30 22:36:25.617600789 +0000
+@@ -0,0 +1,100 @@
++"""Phase 2 regression tests for H2 (JSON/compact shared-node DAGs expanded into nested tuple trees).
++Pre-registered expectations (written before running):
++  - FrontendPath.* and Scale.* FAIL on Phase 1B.1 and PASS on Phase 2.
++  - GraphSemantics.* PASS on both (they pin behaviour that must not change).
++Scale tests run the compile in a child process with a 60 s harness budget only so that the exponential
++Phase 1B.1 code fails instead of hanging the suite; the product code has no timeout or limit added."""
++import json, unittest, multiprocessing as mp
++import numpy as np
++from axiom import Dim, TensorSpec, AxiomError
++import compiler
++from compiler import Compiler, Runtime
++from structured import compile_graph, load_graph, StructuredError
++from compact import compile_compact
++
++S2 = {n: TensorSpec((2, 2)) for n in ('x', 'w', 'b')}
++
++def doubling_compact(n):  # value 3 = x+x, value k+1 = value k + value k  (n nodes, expands to 2^(n+1)-1 tree nodes)
++    return 'A00 ' + ' '.join(f'A{{{i}}}{{{i}}}' if i >= 10 else f'A{i}{i}' for i in range(3, 3 + n - 1))
++def doubling_json(n):
++    return json.dumps({'inputs': list(S2), 'nodes': [['add', 0, 0]] + [['add', 2 + k, 2 + k] for k in range(1, n)], 'output': 2 + n})
++
++def _child(kind, n, q):
++    try:
++        p = compile_compact(doubling_compact(n), S2) if kind == 'compact' else compile_graph(doubling_json(n), S2)
++        x = np.arange(4.0).reshape(2, 2)
++        out = Runtime().run(p, {'x': x})
++        q.put(('ok', len(p.code), bool(np.array_equal(out, x * 2.0 ** n))))
++    except Exception as e: q.put(('err', type(e).__name__, str(e)[:200]))
++
++def run_budgeted(kind, n, budget=60):
++    q = mp.Queue(); p = mp.Process(target=_child, args=(kind, n, q)); p.start(); p.join(budget)
++    if p.is_alive(): p.terminate(); p.join(); return ('harness_budget_exceeded',)
++    return q.get()
++
++class FrontendPath(unittest.TestCase):
++    def _no_tree(self, fn):
++        orig = Compiler.compile_tree
++        def boom(self, tree): raise AssertionError('graph frontend lowered through the nested-tuple tree path')
++        Compiler.compile_tree = boom
++        try: return fn()
++        finally: Compiler.compile_tree = orig
++    def test_json_does_not_use_tree_path(self):
++        p = self._no_tree(lambda: compile_graph(doubling_json(5), S2)); self.assertEqual(len(p.code), 6)
++    def test_compact_does_not_use_tree_path(self):
++        p = self._no_tree(lambda: compile_compact(doubling_compact(5), S2)); self.assertEqual(len(p.code), 6)
++
++class Scale(unittest.TestCase):
++    def test_compact_doubling_dag_512_nodes(self):
++        self.assertEqual(run_budgeted('compact', 512), ('ok', 513, True))
++    def test_json_doubling_dag_512_nodes(self):
++        self.assertEqual(run_budgeted('json', 512), ('ok', 513, True))
++
++class GraphSemantics(unittest.TestCase):
++    def g(self, nodes, out, spec=S2): return compile_graph(json.dumps({'inputs': list(spec), 'nodes': nodes, 'output': out}), spec)
++    def test_structurally_duplicate_nodes_share_one_instruction(self):
++        p = self.g([['add', 0, 1], ['add', 0, 1], ['mul', 3, 4]], 5)
++        self.assertEqual(p.dump(), Compiler(S2).compile('(x+w)*(x+w)').dump()); self.assertEqual(len(p.code), 4)
++    def test_instruction_order_left_first(self):
++        p = self.g([['matmul', 1, 2], ['add', 0, 1], ['mul', 4, 3]], 5)
++        self.assertEqual(p.dump(), Compiler(S2).compile('(x+w)*(w@b)').dump())
++    def test_unreachable_invalid_node_ignored(self):
++        spec = {'v': TensorSpec((3,)), 'x': TensorSpec((2, 2))}
++        p = self.g([['matmul', 0, 0], ['add', 1, 1]], 3, spec)   # node 2 (rank-1 matmul) is unreachable
++        self.assertEqual(len(p.code), 2)
++    def test_first_error_is_left_branch(self):
++        spec = {'v': TensorSpec((3,)), 'u': TensorSpec((4,), 'float32')}
++        with self.assertRaises(AxiomError) as c: self.g([['matmul', 0, 0], ['add', 0, 1], ['add', 2, 3]], 4, spec)
++        self.assertEqual(str(c.exception), 'Matmul requires rank 2')
++    def test_dtype_error_message(self):
++        spec = {'v': TensorSpec((3,)), 'u': TensorSpec((3,), 'float32')}
++        with self.assertRaises(AxiomError) as c: self.g([['add', 0, 1]], 2, spec)
++        self.assertEqual(str(c.exception), 'Implicit dtype conversion is not supported')
++    def test_shared_symbolic_node_contradiction(self):
++        # Correction (recorded): first draft expected a compile-time error, but (N,)+(3,)+(4,) is only a runtime
++        # contradiction (Broadcast(Broadcast(N,3),4) cannot fold). It failed identically on 1B.1 -> test bug, fixed here.
++        spec = {'a': TensorSpec((Dim('N'),)), 'b': TensorSpec((3,)), 'c': TensorSpec((4,))}
++        p = self.g([['add', 0, 1], ['add', 3, 3], ['add', 4, 2]], 5, spec)
++        t = Compiler(spec).compile('((a+b)+(a+b))+c')
++        self.assertEqual(p.dump(), t.dump()); self.assertEqual([repr(g) for g in p.guards], [repr(g) for g in t.guards])
++        for n in (1, 3):
++            with self.assertRaises(AxiomError) as c: Runtime().run(p, {'a': np.ones(n), 'b': np.ones(3), 'c': np.ones(4)})
++            self.assertIn('Broadcast guard failed', str(c.exception))
++    def test_compact_equals_json_equals_text_symbolic(self):
++        spec = {'a': TensorSpec((Dim('N'), 1)), 'b': TensorSpec((1, Dim('M'))), 'c': TensorSpec((Dim('M'), Dim('K')))}
++        j = self.g([['add', 0, 1], ['matmul', 3, 2], ['mul', 4, 4]], 5, spec); k = compile_compact('A01 M32 P44', spec)
++        t = Compiler(spec).compile('((a+b)@c)*((a+b)@c)')
++        self.assertEqual(j.dump(), t.dump()); self.assertEqual(k.dump(), t.dump())
++        self.assertEqual([repr(g) for g in j.guards], [repr(g) for g in t.guards])
++    def test_same_operands_different_ops_not_merged(self):
++        p = self.g([['add', 0, 1], ['mul', 0, 1], ['add', 3, 4]], 5)
++        self.assertEqual(p.dump(), Compiler(S2).compile('(x+w)+(x*w)').dump()); self.assertEqual(len(p.code), 5)
++    def test_self_reference_rejected_with_code(self):
++        for nodes in ([['add', 0, 3]], [['add', 0, 1], ['add', 4, 0]]):
++            with self.assertRaises(StructuredError) as c: self.g(nodes, 3)
++            self.assertEqual(c.exception.code, 'INVALID_REFERENCE')
++    def test_load_graph_api_still_returns_tree(self):
++        t = load_graph(json.dumps({'inputs': list(S2), 'nodes': [['add', 0, 1]], 'output': 3}), S2)
++        self.assertEqual(t, ('+', ('name', 'x'), ('name', 'w')))
++
++if __name__ == '__main__': unittest.main()

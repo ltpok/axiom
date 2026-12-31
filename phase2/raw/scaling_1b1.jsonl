@@ -1,0 +1,20 @@
+{"tag": "phase1b1", "shape": "doubling_compact", "n": 8, "instrs": 9, "guards": 0, "compile_median_s": 0.000181, "run_median_s": 7.3e-05, "correct": true}
+{"tag": "phase1b1", "shape": "doubling_json", "n": 8, "instrs": 9, "guards": 0, "compile_median_s": 0.000209}
+{"tag": "phase1b1", "shape": "random_shared_compact", "n": 8, "instrs": 11, "guards": 7, "compile_median_s": 0.000292}
+{"tag": "phase1b1", "shape": "chain_json", "n": 8, "instrs": 11, "guards": 0, "compile_median_s": 0.000151}
+{"tag": "phase1b1", "shape": "doubling_compact", "n": 12, "instrs": 13, "guards": 0, "compile_median_s": 0.000644, "run_median_s": 4.4e-05, "correct": true}
+{"tag": "phase1b1", "shape": "doubling_json", "n": 12, "instrs": 13, "guards": 0, "compile_median_s": 0.000645}
+{"tag": "phase1b1", "shape": "random_shared_compact", "n": 12, "instrs": 15, "guards": 10, "compile_median_s": 0.000352}
+{"tag": "phase1b1", "shape": "chain_json", "n": 12, "instrs": 15, "guards": 0, "compile_median_s": 0.000189}
+{"tag": "phase1b1", "shape": "doubling_compact", "n": 16, "instrs": 17, "guards": 0, "compile_median_s": 0.007895, "run_median_s": 5e-05, "correct": true}
+{"tag": "phase1b1", "shape": "doubling_json", "n": 16, "instrs": 17, "guards": 0, "compile_median_s": 0.008154}
+{"tag": "phase1b1", "shape": "random_shared_compact", "n": 16, "instrs": 19, "guards": 13, "compile_median_s": 0.000665}
+{"tag": "phase1b1", "shape": "chain_json", "n": 16, "instrs": 19, "guards": 0, "compile_median_s": 0.00022}
+{"tag": "phase1b1", "shape": "doubling_compact", "n": 20, "instrs": 21, "guards": 0, "compile_median_s": 0.121592, "run_median_s": 6.8e-05, "correct": true}
+{"tag": "phase1b1", "shape": "doubling_json", "n": 20, "instrs": 21, "guards": 0, "compile_median_s": 0.122808}
+{"tag": "phase1b1", "shape": "random_shared_compact", "n": 20, "instrs": 23, "guards": 16, "compile_median_s": 0.001527}
+{"tag": "phase1b1", "shape": "chain_json", "n": 20, "instrs": 23, "guards": 0, "compile_median_s": 0.000316}
+{"tag": "phase1b1", "shape": "doubling_compact", "n": 22, "instrs": 23, "guards": 0, "compile_median_s": 0.485465, "run_median_s": 8.8e-05, "correct": true}
+{"tag": "phase1b1", "shape": "doubling_json", "n": 22, "instrs": 23, "guards": 0, "compile_median_s": 0.492892}
+{"tag": "phase1b1", "shape": "random_shared_compact", "n": 22, "instrs": 25, "guards": 16, "compile_median_s": 0.003264}
+{"tag": "phase1b1", "shape": "chain_json", "n": 22, "instrs": 25, "guards": 0, "compile_median_s": 0.000524}

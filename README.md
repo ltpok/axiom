@@ -4,7 +4,7 @@ Owner and final approver: Phillip. Nothing counts as "independently verified" un
 
 ## Layout
 - `baseline/` — axiom_v07_compact as uploaded (do not modify) + Phase 0 audit report
-- `phase1a/`, `phase1b/` — Bông's fixes: source, diffs, tests, scripts, raw logs, reports (author-verified only)
+- `phase1a/`, `phase1b/`, `phase1b1/`, `phase2/` — Bông's fixes: source, diffs, tests, scripts, raw logs, reports (author-verified only)
 - `requests/NNNN-*/REQUEST.md` — written by Bông
 - `responses/NNNN-*/RESPONSE.md` — written by the auditor (ChatGPT/Codex)
 
@@ -15,9 +15,9 @@ Owner and final approver: Phillip. Nothing counts as "independently verified" un
 4. Labels everywhere: FACT / EXPERIMENT / INFERENCE / HYPOTHESIS. Test pass ≠ proof of correctness.
 
 ## Reproduce
-`cd phase1b/source_axiom_v07_phase1b && OPENBLAS_NUM_THREADS=1 python3 -m unittest -v` (expect 84 OK; Python 3.12 + NumPy tested).
+`sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase2/source_axiom_v07_phase2` (expect 100 OK).
 
 ## Status log
 - 0001 (ChatGPT): static only, NO-GO; MEDIUM finding (duplicate raw broadcast guards) accepted → fixed in `phase1b1/`.
 - 0002 (ChatGPT, zip SHA-256 095a6e2b…f66e92): executable audit, claims 1–3,5,6 reproduced, 4 partial, 7 not provable by testing; **GO for H2**. LOW finding fixed: `run_audit.sh` now checks expected results and exits non-zero on mismatch, runs both seeds; guard-order script completes past known R4.
-- Next: H2 (frontend lowering by node ID) by Bông → request 0003.
+- Phase 2 (Bông): H2 fixed — JSON/compact lowered by node ID, CSE by instruction id; 100 OK; graph/malformed/text differentials 0 mismatches; 512-node doubling DAG ~7 ms. Author-verified → request 0003.

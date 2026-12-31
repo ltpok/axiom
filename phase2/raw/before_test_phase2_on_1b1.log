@@ -1,0 +1,99 @@
+test_compact_does_not_use_tree_path (test_phase2.FrontendPath.test_compact_does_not_use_tree_path) ... FAIL
+test_json_does_not_use_tree_path (test_phase2.FrontendPath.test_json_does_not_use_tree_path) ... FAIL
+test_compact_equals_json_equals_text_symbolic (test_phase2.GraphSemantics.test_compact_equals_json_equals_text_symbolic) ... ok
+test_dtype_error_message (test_phase2.GraphSemantics.test_dtype_error_message) ... ok
+test_first_error_is_left_branch (test_phase2.GraphSemantics.test_first_error_is_left_branch) ... ok
+test_instruction_order_left_first (test_phase2.GraphSemantics.test_instruction_order_left_first) ... ok
+test_load_graph_api_still_returns_tree (test_phase2.GraphSemantics.test_load_graph_api_still_returns_tree) ... ok
+test_same_operands_different_ops_not_merged (test_phase2.GraphSemantics.test_same_operands_different_ops_not_merged) ... ok
+test_self_reference_rejected_with_code (test_phase2.GraphSemantics.test_self_reference_rejected_with_code) ... ok
+test_shared_symbolic_node_contradiction (test_phase2.GraphSemantics.test_shared_symbolic_node_contradiction) ... ok
+test_structurally_duplicate_nodes_share_one_instruction (test_phase2.GraphSemantics.test_structurally_duplicate_nodes_share_one_instruction) ... ok
+test_unreachable_invalid_node_ignored (test_phase2.GraphSemantics.test_unreachable_invalid_node_ignored) ... ok
+test_compact_doubling_dag_512_nodes (test_phase2.Scale.test_compact_doubling_dag_512_nodes) ... FAIL
+test_json_doubling_dag_512_nodes (test_phase2.Scale.test_json_doubling_dag_512_nodes) ... FAIL
+
+======================================================================
+FAIL: test_compact_does_not_use_tree_path (test_phase2.FrontendPath.test_compact_does_not_use_tree_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/o1b1/test_phase2.py", line 45, in test_compact_does_not_use_tree_path
+    p = self._no_tree(lambda: compile_compact(doubling_compact(5), S2)); self.assertEqual(len(p.code), 6)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/test_phase2.py", line 40, in _no_tree
+    try: return fn()
+                ^^^^
+  File "/tmp/o1b1/test_phase2.py", line 45, in <lambda>
+    p = self._no_tree(lambda: compile_compact(doubling_compact(5), S2)); self.assertEqual(len(p.code), 6)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/compact.py", line 43, in compile_compact
+    try: return Compiler(inputs).compile_tree(trees[g['output']])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/test_phase2.py", line 38, in boom
+    def boom(self, tree): raise AssertionError('graph frontend lowered through the nested-tuple tree path')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: graph frontend lowered through the nested-tuple tree path
+
+======================================================================
+FAIL: test_json_does_not_use_tree_path (test_phase2.FrontendPath.test_json_does_not_use_tree_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/o1b1/test_phase2.py", line 43, in test_json_does_not_use_tree_path
+    p = self._no_tree(lambda: compile_graph(doubling_json(5), S2)); self.assertEqual(len(p.code), 6)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/test_phase2.py", line 40, in _no_tree
+    try: return fn()
+                ^^^^
+  File "/tmp/o1b1/test_phase2.py", line 43, in <lambda>
+    p = self._no_tree(lambda: compile_graph(doubling_json(5), S2)); self.assertEqual(len(p.code), 6)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/structured.py", line 55, in compile_graph
+    return Compiler(inputs).compile_tree(tree)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/o1b1/test_phase2.py", line 38, in boom
+    def boom(self, tree): raise AssertionError('graph frontend lowered through the nested-tuple tree path')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: graph frontend lowered through the nested-tuple tree path
+
+======================================================================
+FAIL: test_compact_doubling_dag_512_nodes (test_phase2.Scale.test_compact_doubling_dag_512_nodes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/o1b1/test_phase2.py", line 49, in test_compact_doubling_dag_512_nodes
+    self.assertEqual(run_budgeted('compact', 512), ('ok', 513, True))
+AssertionError: Tuples differ: ('harness_budget_exceeded',) != ('ok', 513, True)
+
+First differing element 0:
+'harness_budget_exceeded'
+'ok'
+
+Second tuple contains 2 additional elements.
+First extra element 1:
+513
+
+- ('harness_budget_exceeded',)
++ ('ok', 513, True)
+
+======================================================================
+FAIL: test_json_doubling_dag_512_nodes (test_phase2.Scale.test_json_doubling_dag_512_nodes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/o1b1/test_phase2.py", line 51, in test_json_doubling_dag_512_nodes
+    self.assertEqual(run_budgeted('json', 512), ('ok', 513, True))
+AssertionError: Tuples differ: ('harness_budget_exceeded',) != ('ok', 513, True)
+
+First differing element 0:
+'harness_budget_exceeded'
+'ok'
+
+Second tuple contains 2 additional elements.
+First extra element 1:
+513
+
+- ('harness_budget_exceeded',)
++ ('ok', 513, True)
+
+----------------------------------------------------------------------
+Ran 14 tests in 120.123s
+
+FAILED (failures=4)

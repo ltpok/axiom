@@ -1,0 +1,22 @@
+{
+ "stats": {
+  "programs": 300,
+  "frontend_cases": 600,
+  "old_compared": 588,
+  "new_only_large": 12,
+  "max_expanded_compared": 15819,
+  "max_expanded_seen": 118329,
+  "compiled": 326,
+  "compile_err": 274,
+  "outcome_mismatch": 0,
+  "ir_or_guard_mismatch": 0,
+  "json_vs_compact_mismatch": 0,
+  "runs": 1304,
+  "run_mismatch_old_new": 0,
+  "new_vs_numpy_value_mismatch": 0,
+  "new_err_numpy_ok": 0,
+  "new_ok_numpy_err": 0,
+  "seed": 1
+ },
+ "examples": []
+}
