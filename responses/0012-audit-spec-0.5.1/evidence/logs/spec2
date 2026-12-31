@@ -1,0 +1,108 @@
+FAIL F1-min-literal                     [F1] want accept got AX-E0003
+FAIL F1-min-paren                       [F1] want accept got AX-E0003
+FAIL F1-min-double-neg                  [F1] want accept got AX-E0003
+FAIL F1-min-pattern                     [F1] want accept got AX-E0003
+PASS F1-max-plus-one                    [F1] want AX-E0003 got AX-E0003
+PASS F1-binary-minus                    [F1] want AX-E0003 got AX-E0003
+PASS F1-min-minus-one                   [F1] want AX-E0003 got AX-E0003
+PASS F3-parse-before-names              [F3] want AX-E0002 got AX-E0002
+FAIL F4-float-overflow                  [F4] want AX-E0005 got accept
+PASS F4-float-underflow-ok              [F4] want accept got accept
+FAIL F5-lone-cr                         [F5] want AX-E0001 got AX-E0002
+PASS F5-crlf-ok                         [F5] want accept got accept
+FAIL F5-cr-in-comment                   [F5] want AX-E0001 got accept
+PASS F6-entry-ctor-parses               [F6] want accept got accept
+PASS F6-type-args-parse                 [F6] want accept got accept
+PASS C1-maximal-munch                   [C1] want accept got accept
+FAIL C1-leading-zero                    [C1] want AX-E0001 got AX-E0002
+FAIL C1-upper-underscore                [C1] want AX-E0001 got AX-E0002
+PASS N1-float-pattern                   [N1] want AX-E0002 got AX-E0002
+FAIL F4-bad-escape                      [F4] want AX-E0004 got AX-E0001
+FAIL F4-surrogate                       [F4] want AX-E0004 got accept
+FAIL F2-missing-annotations             [F2] AX-E0501 Fn.ret=None
+FAIL F2-dim-variable                    [F2] AX-E0501 kind TDimVar not in schema
+FAIL F2-dim-named-like-type             [F2] AX-E0501 kind TDimVar not in schema
+PASS F2-int-arg-outside-tensor          [F2] exact round-trip
+PASS F2-lambda-untyped                  [F2] exact round-trip
+FAIL F5-comments-in-graph               [F2] AX-E0501 trailing_comments not in this schema
+PASS F2-example-01_hello                [F2] exact round-trip
+PASS F2-example-02_arithmetic           [F2] exact round-trip
+PASS F2-example-03_recursion            [F2] exact round-trip
+PASS F2-example-04_records              [F2] exact round-trip
+PASS F2-example-05_unions_match         [F2] exact round-trip
+PASS F2-example-06_recursive_union      [F2] exact round-trip
+PASS F2-example-07_result_try           [F2] exact round-trip
+PASS F2-example-08_arrays_hof           [F2] exact round-trip
+PASS F2-example-09_closures             [F2] exact round-trip
+PASS F2-example-10_strings              [F2] exact round-trip
+PASS F2-example-11_stdin_sum            [F2] exact round-trip
+PASS F2-example-12_read_line_loop       [F2] exact round-trip
+PASS F2-example-13_tests_panic          [F2] exact round-trip
+FAIL F2-example-14_tensor_provisional   [F2] AX-E0501 kind TDimVar not in schema
+PASS F2-example-15_word_count           [F2] exact round-trip
+PASS F2-example-16_map_ops              [F2] exact round-trip
+PASS F2-example-17_numbers_edge         [F2] exact round-trip
+FAIL F2-example-18_comments             [F2] AX-E0501 trailing_comments not in this schema
+PASS F2-example-e01_mixed_numeric       [F2] exact round-trip
+PASS F2-example-e02_shadowing           [F2] exact round-trip
+PASS F2-example-e03_non_exhaustive      [F2] exact round-trip
+PASS F2-example-e04_pure_calls_io       [F2] exact round-trip
+PASS F2-example-e05_method_call         [F2] exact round-trip
+FAIL F2-example-e07_missing_annotation  [F2] AX-E0501 Param.type=None
+PASS F2-example-e08_record_field_order  [F2] exact round-trip
+PASS F2-example-e09_non_unit_statement  [F2] exact round-trip
+PASS F2-example-e10_try_mismatch        [F2] exact round-trip
+PASS F2-example-e11_unreachable_arm     [F2] exact round-trip
+PASS F2-example-e12_io_fn_as_value      [F2] exact round-trip
+PASS F2-example-e13_undefined_name      [F2] exact round-trip
+PASS F2-example-e14_tensor_shape        [F2] exact round-trip
+PASS F2-example-e15_div_by_zero_runtime [F2] exact round-trip
+PASS F2-example-e16_overflow_runtime    [F2] exact round-trip
+PASS F2-example-e17_map_float_key       [F2] exact round-trip
+PASS F2-example-e18_map_equality        [F2] exact round-trip
+PASS F2-example-e20_entry_construct     [F2] exact round-trip
+PASS F2-example-e21_type_args           [F2] exact round-trip
+PASS F2-example-e23_map_in_record_eq    [F2] exact round-trip
+PASS F2-example-e25_field_unknown_type  [F2] exact round-trip
+PASS F2-example-e27_abs_min_runtime     [F2] exact round-trip
+PASS F2-canonical-ids-01_hello          [F2] canonical ids match 01_hello.axg
+PASS F2-null-must-be-explicit           [F2] want AX-E0501 got AX-E0501
+FAIL F2-wrong-child-kind                [F2] want AX-E0501 got AX-E0502
+PASS F2-shared-node                     [F2] want AX-E0502 got AX-E0502
+PASS F2-version                         [F2] want AX-E0503 got AX-E0503
+FAIL F2-comments-on-non-anchor          [F2] want AX-E0501 got valid
+PASS F2-dimvar-outside-tensor           [F2] want AX-E0501 got AX-E0501
+FAIL F2-tensor-dim-as-tnamed            [F2] want AX-E0501 got valid
+FAIL F5-tail-after-result               [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-eof                             [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-before-item                     [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-inside-signature                [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-between-match-and-brace         [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-else-gap                        [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-example-18                      [F5] no attachment algorithm in target GRAPH_IR
+FAIL F5-trailing-space-trimmed          [F5] no attachment algorithm in target GRAPH_IR
+FAIL F4-TR-prelude-table                [F4/TR] no prelude rule set to test against in target
+FAIL F1-doc-min-exception               [F1] missing: directly under unary `-`
+FAIL F1-doc-parse_int                   [F1] missing: `"-0"` gives 0
+FAIL F2-doc-dimvar                      [F2] missing: `TDimVar`
+FAIL F2-doc-null-explicit               [F2] missing: it is never omitted
+FAIL F3-doc-exactly-one                 [F3] missing: reports **exactly one** diagnostic
+FAIL F3-doc-phase-order                 [F3] missing: **Phase 6 — tensor shapes:**
+FAIL F3-doc-first-failing-constraint    [F3] missing: **first constraint that fails**
+FAIL F4-doc-sqrt                        [F4] missing: `sqrt(-1.0)` is NaN
+FAIL F4-doc-nonfinite-parse             [F4] missing: or exactly `inf`, `-inf`, `nan`
+FAIL F4-doc-abs-min                     [F4] missing: `abs` of the minimum `Int` is AX-R0001
+FAIL F4-doc-literal-rounding            [F4] missing: a literal that rounds to infinity is AX-E0005
+FAIL F5-doc-cr                          [F5] missing: A CR not followed by LF is AX-E0001
+FAIL F5-doc-attach                      [F5] missing: Attachment algorithm
+FAIL F6-doc-entry                       [F6] missing: Users cannot construct it
+FAIL F6-doc-type-arg-code               [F6] missing: AX-E0213
+FAIL F7-doc-try-not-tail                [F7] missing: is not in tail position
+FAIL F7-doc-with-order                  [F7] missing: In `e with (f: a, g: b)`, `e` first
+FAIL F7-doc-map-key-eq                  [F7] missing: by exact code points with no normalization
+FAIL C1-doc-left-factored               [C1] missing: block_rest
+FAIL C7-doc-inference-order             [C7] missing: may be fixed by a later use
+FAIL N1-doc-float-pattern               [N1] missing: Float literals are not patterns (syntax error, AX-E0002)
+FAIL TR-a-doc-leading-zeros             [TR-a] missing: leading zeros are allowed
+FAIL TR-b-doc-split-empty               [TR-b] missing: `split("", ",")` is `[""]`
+CONFORMANCE 0009 target=spec_v0.5: 54/107 passed, 53 failed

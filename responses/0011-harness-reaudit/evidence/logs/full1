@@ -1,0 +1,11 @@
+run directory: /mnt/data/a11/axiom/audit_out/runs/full_part1_20261231T183639Z_3077
+PASS v07_suite: OK
+PASS v07_test_phase1a: FAILED (failures=5)
+PASS p1a_suite: OK
+PASS p1a_test_phase1b: FAILED (failures=3)
+PASS p1b_suite: OK
+PASS p1b_test_audit0001: FAILED (failures=2)
+PASS p1b1_suite: OK
+checks passed: 7 of 7 expected
+evidence kept in: /mnt/data/a11/axiom/audit_out/runs/full_part1_20261231T183639Z_3077
+ALL EXPECTED RESULTS MATCHED

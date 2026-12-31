@@ -1,0 +1,9 @@
+run directory: /mnt/data/a11/axiom/audit_out/runs/full_part4_20261231T183919Z_15337
+PASS graph differential 1B.1 vs Phase 2 seed 20261230: 0 mismatches
+PASS graph differential 1B.1 vs Phase 2 seed 7: 0 mismatches
+PASS malformed-input differential: 0 mismatches
+PASS text differential 1B.1 vs Phase 2 seed 20261230: 0 mismatches
+PASS text differential 1B.1 vs Phase 2 seed 7: 0 mismatches
+checks passed: 5 of 5 expected
+evidence kept in: /mnt/data/a11/axiom/audit_out/runs/full_part4_20261231T183919Z_15337
+ALL EXPECTED RESULTS MATCHED

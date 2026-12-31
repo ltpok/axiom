@@ -1,0 +1,22 @@
+OK  current:where_node_not_offset: killed (expected killed) stage=1 18.9s killers=['test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value', 'test_phase3.M6Codes.test_finish_path_contradiction_located', 'test_phase3.M6Codes.test_finish_path_location_is_first_creating_node']
+OK  p3claim:v07_min_iterations_removed: survived (expected survived) stage=2 21.5s killers=[]
+OK  current:v07_min_iterations_removed: killed (expected killed) stage=1 23.1s killers=['test_phase3_1.BenchArgs.test_invalid_native_iterations_rejected_without_cc']
+OK  current:op_key_drops_op: killed (expected killed) stage=1 22.5s killers=['test_phase2.GraphSemantics.test_same_operands_different_ops_not_merged']
+OK  p3claim:v07_cell_tokens_status_missing: killed (expected killed) stage=1 17.4s killers=['test_phase3.M3Tokens.test_tokens_unavailable_is_explicit']
+OK  current:memo_noninterned: killed (expected killed) stage=1 18.5s killers=['test_phase1b.FlagMergeOnUnion.test_external_term_folding_to_dim_not_cached_stale']
+OK  current:op_key_drops_right: killed (expected killed) stage=1 14.7s killers=['test_phase1a.SemanticsPreserved.test_repeated_input_runtime']
+OK  current:v07_noise_flag_constant: killed (expected killed) stage=1 17.8s killers=['test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag']
+OK  p3claim:parse_end_not_rstripped: killed (expected killed) stage=1 15.2s killers=['test_phase3.L4ParserLinear.test_no_per_token_slicing', 'test_phase3.M6Codes.test_parse_error_offset']
+OK  current:ai_failed_trials_dropped: killed (expected killed) stage=1 12.7s killers=['test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate', 'test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator']
+OK  current:error_code_default_ignored: killed (expected killed) stage=1 12.0s killers=['test_phase3.F1TreeFirstError.test_malformed_left_semantic_right', 'test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right', 'test_phase3.F1TreeFirstError.test_semantic_left_malformed_right']
+OK  current:parse_end_not_rstripped: killed (expected killed) stage=1 11.4s killers=['test_phase3.L4ParserLinear.test_no_per_token_slicing', 'test_phase3.M6Codes.test_parse_error_offset', 'test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace']
+OK  p3claim:ai_harness_not_excluded: killed (expected killed) stage=1 11.2s killers=['test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator']
+OK  p3claim:structured_surrogate_passes: killed (expected killed) stage=1 9.9s killers=['test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source']
+OK  current:f1_unknown_symbol_at_visit: killed (expected killed) stage=1 9.2s killers=['test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands']
+OK  current:structured_surrogate_passes: killed (expected killed) stage=1 9.4s killers=['test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source']
+OK  p3claim:native_k0_no_zero_fill: killed (expected killed) stage=1 8.9s killers=['test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct']
+OK  current:compact_wrong_op_map: killed (expected killed) stage=1 5.9s killers=['test_compact.CompactTests.test_mul', 'test_compact.CompactTests.test_three_way', 'test_phase2.GraphSemantics.test_compact_equals_json_equals_text_symbolic']
+tree hash verified current: 9c500aaee2619d85... (copy restored byte-identical, target untouched)
+tree hash verified p3claim: f625984db50c0a97... (copy restored byte-identical, target untouched)
+18 units in 260 s -> /mnt/data/a11mut/results_all_shard4of6.json
+ALL EXPECTED RESULTS MATCHED

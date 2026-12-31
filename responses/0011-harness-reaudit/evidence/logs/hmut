@@ -1,0 +1,10 @@
+KILLED  merge_dup_ignored (probes P1): FAIL P1: control rc=0; with duplicate current:no_invalidation: rc=0, matched_line=True | PASS P6: forged current:no_invalidation killed->survived with status_match=True: rc=1
+KILLED  merge_trusts_status_match (probes P6): PASS P1: control rc=0; with duplicate current:no_invalidation: rc=1, matched_line=False | FAIL P6: forged current:no_invalidation killed->survived with status_match=True: rc=0
+KILLED  dif_ignores_exit (probes P2a,P2c): PASS P2a: control rc=0; sabotage exit99: rc=1, PASS lines=0 | PASS P2b: control rc=0; sabotage nojson: rc=1, PASS lines=0 | FAIL P2c: control rc=0; sabotage zerojson99: rc=0, PASS lines=2
+SURVIVED dif_no_delete_and_no_fresh_check (probes P2b): PASS P2a: control rc=0; sabotage exit99: rc=1, PASS lines=0 | PASS P2b: control rc=0; sabotage nojson: rc=1, PASS lines=0 | PASS P2c: control rc=0; sabotage zerojson99: rc=1, PASS lines=0
+KILLED  shared_out_dir (probes P4): FAIL P4: quick rc=0, full rc=0, v07_suite.log copies=1
+KILLED  crash_counts_as_kill (probes P3): FAIL P3: statuses={'current:memo_noninterned': 'killed', 'current:selftest_process_exit': 'killed', 'current:selftest_syntax_error': 'killed'} rc=0
+KILLED  count_not_required_for_kill (probes P3): FAIL P3: statuses={'current:memo_noninterned': 'killed', 'current:selftest_process_exit': 'crashed', 'current:selftest_syntax_error': 'killed'} rc=1
+SURVIVED results_overwrite (probes P5): PASS P5: first rc=0 files=1; second rc=1; first result kept=True
+KILLED  survivor_ignores_exit (probes P7): FAIL P7: control rc=0; sabotaged graph differential: rc=0
+harness mutants killed: 7/9

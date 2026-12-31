@@ -1,0 +1,6 @@
+run directory: /mnt/data/a11/axiom/audit_out/runs/full_part2_20261231T183700Z_4213
+PASS differential v07 vs 1B.1 seed 20261230: 0 mismatches
+PASS differential v07 vs 1B.1 seed 7: 0 mismatches
+checks passed: 2 of 2 expected
+evidence kept in: /mnt/data/a11/axiom/audit_out/runs/full_part2_20261231T183700Z_4213
+ALL EXPECTED RESULTS MATCHED

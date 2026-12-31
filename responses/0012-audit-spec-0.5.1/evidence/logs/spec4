@@ -1,0 +1,29 @@
+PASS A1-two-parse-errors                      want AX-E0002@20 got AX-E0002@20
+PASS A2-parse-before-later-lex                want AX-E0002@20 got AX-E0002@20
+PASS A3-lex-before-later-parse                want AX-E0004@None got AX-E0004@None
+PASS A4-parse-before-later-leading-zero       want AX-E0002@20 got AX-E0002@20
+PASS A5-literal-checks-only-if-parsed         want AX-E0002@58 got AX-E0002@58
+PASS A6-two-literal-errors-float-first        want AX-E0005@None got AX-E0005@None
+PASS A7-two-literal-errors-int-first          want AX-E0003@None got AX-E0003@None
+PASS A8-syntax-beats-names-and-types          want AX-E0002@None got AX-E0002@52
+PASS B1-same-phase-names-preorder             selected AX-E0103 at node 5 (same phase, same code: smaller canonical id (left operand))
+PASS B2-same-phase-position-beats-code        selected AX-E0103 at node 4 (same phase: position decides, not code order (E0101 < E0103 but later))
+PASS B3-cross-phase-names-beat-earlier-type   selected AX-E0103 at node 8 (earlier phase wins even when later in the file)
+PASS B4-types-a-beats-types-b                 selected AX-E0203 at node 9 (declared types (3a) before bodies (3b))
+PASS B5-same-body-two-type-errors             selected AX-E0201 at node 6 (first failing constraint in evaluation order)
+PASS B6-types-beat-effects                    selected AX-E0201 at node 8 (phase 3 before phase 4, although the effect error comes first in text)
+PASS B7-effects-beat-match                    selected AX-E0301 at node 16 (phase 4 before phase 5)
+PASS B8-two-effect-errors                     selected AX-E0301 at node 5 (same phase: first in pre-order)
+PASS B9-two-match-errors-enclosing-first      selected AX-E0401 at node 7 (enclosing node beats a node inside it)
+PASS B10-single-error-control                 selected AX-E0402 at node 12 (single error control case (unreachable arm))
+PASS C1-checklist-covers-spec                 all 14 SPEC sections mapped
+PASS C2-checklist-targets-exist               every referenced P§ exists
+PASS C3-doc-has-Python-3                      Python 3
+PASS C3-doc-has-standard-library-only         standard library only
+PASS C3-doc-has-no-third-party                no third-party
+PASS C3-doc-has-Exit-codes                    Exit codes
+PASS C3-doc-has-Edge-cases                    Edge cases
+PASS D1-many-errors-allowed                   found
+PASS D2-function-of-program                   found
+PASS D3-traversal-rule                        found
+CONFORMANCE CONDITIONS: 28/28 passed, 0 failed

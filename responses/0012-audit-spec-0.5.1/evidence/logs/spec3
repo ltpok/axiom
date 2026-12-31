@@ -1,0 +1,18 @@
+[F1] REPRODUCED — 0.5 parser on `-9223372036854775808` -> AX-E0003; SPEC says "MUST fit in signed 64-bit (AX-E0003). Negative numbers use unary `-`" = True
+[F1b] REPRODUCED — parse_int text defines no behaviour for "-0", "+1", leading zeros independently of §1 (refers to "a literal from §1")
+[F2a] REPRODUCED — `fn f(x) { x }` parses (accept) but GRAPH rows have mandatory children: | `FieldDecl` / `Param` | `name`, → `type` | / | `Fn` | `name`, → `params`, → `ret`, `io` (bool), → `body` |
+[F2b] REPRODUCED — Tensor[N, 3] parses (accept); only dimension node is | `TDim` | `value` (integer) |; no tagged dimension-variable kind
+[F2c] REPRODUCED — nullable fields: some rows say "(or null)", no rule says whether null fields are omitted or written; no child-kind constraints per field
+[F3] REPRODUCED — parse-first gives AX-E0002 (g, line 2); recover-and-sort would give AX-E0103 (f, 1:17 < 2:21). DIAGNOSTICS: "Order: diagnostics are sorted by `span.start`, then by code. A compiler may stop after the first error in a phase but MUST report the first one deterministically."
+[F4a] REPRODUCED — float_to_string emits ['inf', '-inf', 'nan'] but 0.5 parse_float grammar accepts none of them -> print/parse round-trip fails
+[F4b] REPRODUCED — sqrt(-1.0): IEEE-754 gives NaN, Python math.sqrt gives ValueError(math domain error); SPEC gives a bare signature
+[F4c] REPRODUCED — Python float("1e309")=inf, float("1e-9999")=0.0; SPEC states no rounding/overflow/underflow rule for Float literals; -0.0 printing unspecified
+[F4d] REPRODUCED — abs(-2**63) in Python = 9223372036854775808 (> Int max); SPEC does not say abs(MIN) is AX-R0001
+[F5a] REPRODUCED — CR-only file -> AX-E0002, LF file -> accept: GRAMMAR comment = "//" {any except LF} swallows `}`; SPEC says "to end of line" and treats CR as whitespace
+[F5b] REPRODUCED — GRAPH_IR: comments "moved to the nearest enclosing node"; no rule for a comment after the block result, before `}`, or at EOF
+[F6] REPRODUCED — Entry(...) construction parses (accept), legality unstated; Array[Int, String] / Int[1] parse (accept) and no diagnostic code covers wrong type-argument count/kind
+[F7] REPRODUCED — SPEC §4 tail-position rule does not mention `f(x)?`; §7 wording "leave a loop early ... with `?`"; with/record evaluation order and map key equality unstated
+[C1] REPRODUCED — literal EBNF `block = "{" {statement} expr "}"` with `statement = ... | expr ";"`: in { f(a, b, c); () } the statement/result decision comes 9 tokens after "{" (unbounded); parser left-factors instead
+[C7] REPRODUCED — SPEC states local monomorphic inference but no order/algorithm for types fixed by a later use (`let xs = []; push(xs, 1)`); panic unconstrained type unstated
+[N1] REPRODUCED — SPEC/DIAGNOSTICS say a Float literal pattern is AX-E0403, but the grammar has no float in literal_pat, so a parser reports AX-E0002 first
+17/17 reproduced

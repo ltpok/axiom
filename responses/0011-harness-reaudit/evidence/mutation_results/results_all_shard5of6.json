@@ -1,0 +1,417 @@
+{
+ "python": "3.13.5",
+ "results": [
+  {
+   "unit": "p3claim:ai_attempt_check_removed",
+   "status": "killed",
+   "killers": [
+    "test_phase3.H3FailedTrials.test_validation_survives_python_O"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 21.3,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:no_invalidation",
+   "status": "killed",
+   "killers": [
+    "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated",
+    "test_phase1b.TermSemantics.test_memo_contradiction_after_caching",
+    "test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities",
+    "test_phase3.M6Codes.test_finish_path_contradiction_located",
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=5, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 18.5,
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:input_key_not_cached",
+   "status": "survived",
+   "killers": [],
+   "stage": 2,
+   "last_line": "OK",
+   "tests_ran": [
+    172,
+    3
+   ],
+   "exit_code": 0,
+   "seconds": 22.5,
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "survived",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:check_dup_names_allowed@p3",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectNodes.test_bad_names_rejected"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 21.3,
+   "origins": [
+    "phase3_1-port"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:term_repr_left_right_swapped",
+   "status": "killed",
+   "killers": [
+    "test_phase3.PinShallowDump.test_symbolic_dump_matches_repr",
+    "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 17.7,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:f1_unknown_symbol_before_operands",
+   "status": "killed",
+   "killers": [
+    "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 16.3,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:no_flag_on_intern",
+   "status": "killed",
+   "killers": [
+    "test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated",
+    "test_phase1b.TermSemantics.test_memo_contradiction_after_caching",
+    "test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities",
+    "test_phase3.M6Codes.test_finish_path_contradiction_located",
+    "test_phase3.M6Codes.test_finish_path_location_is_first_creating_node"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=5, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 14.9,
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:shape_repr_no_single_comma",
+   "status": "killed",
+   "killers": [
+    "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 14.6,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:f1_unknown_symbol_at_visit",
+   "status": "killed",
+   "killers": [
+    "test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 13.9,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:term_repr_left_right_swapped",
+   "status": "killed",
+   "killers": [
+    "test_phase3.PinShallowDump.test_symbolic_dump_matches_repr",
+    "test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 13.0,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:check_bool_allowed",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectNodes.test_output_bool_rejected"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 10.8,
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:flatten_name_type_unchecked",
+   "status": "killed",
+   "killers": [
+    "test_phase2_1.DirectTree.test_malformed_nodes_clean_error"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 11.3,
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:v07_parity_ignores_dump",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M1DumpNames.test_benchmark_parity_detects_swap"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 11.2,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_v07.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:native_empty_skips_validation",
+   "status": "killed",
+   "killers": [
+    "test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 11.8,
+   "origins": [
+    "phase3"
+   ],
+   "file": "native.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:where_overwrites_inner_location",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 9.6,
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "current:p31_ws_regex_single",
+   "status": "killed",
+   "killers": [
+    "test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace",
+    "test_phase3_1.ParseOffset.test_leading_whitespace",
+    "test_phase3_1.ParseOffset.test_newlines",
+    "test_phase3_1.ParseOffset.test_random_offset_points_at_bad_char",
+    "test_phase3_1.ParseOffset.test_unicode_whitespace"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=5, skipped=3)",
+   "tests_ran": [
+    172,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 9.0,
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:ai_runtime_abi_check_removed",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=1, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 9.1,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  },
+  {
+   "unit": "p3claim:ai_oracle_b_identity",
+   "status": "killed",
+   "killers": [
+    "test_phase3.M2Oracle.test_inputs_non_degenerate",
+    "test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact"
+   ],
+   "stage": 1,
+   "last_line": "FAILED (failures=2, skipped=3)",
+   "tests_ran": [
+    163,
+    null
+   ],
+   "exit_code": 1,
+   "seconds": 8.3,
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "expected": "killed",
+   "status_match": true,
+   "killers_match": true
+  }
+ ],
+ "all_ok": true,
+ "expected_sha256": "5034fde243ba1ac9a9ffc5807bc01b0a5128d49724e90ec7378d7f2fadd97191"
+}

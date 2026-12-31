@@ -1,0 +1,29 @@
+run directory: /mnt/data/a11/axiom/audit_out/runs/quick_partall_20261231T184204Z_25612
+PASS v07_suite: OK
+PASS v07_test_phase1a: FAILED (failures=5)
+PASS p1a_suite: OK
+PASS p1a_test_phase1b: FAILED (failures=3)
+PASS p1b_suite: OK
+PASS p1b_test_audit0001: FAILED (failures=2)
+PASS p1b1_suite: OK
+PASS p2_suite: OK
+PASS p1b1_test_phase2: FAILED (failures=2, skipped=2)
+PASS p21_suite: OK (skipped=3)
+PASS p2_test_phase2_1: FAILED (failures=5, errors=9, skipped=1)
+PASS p3_suite: OK (skipped=3)
+PASS p21_test_phase3: FAILED (failures=8, errors=29)
+PASS graph differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS direct-API differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS text differential 2.1 vs 3 seed 20261230: 0 mismatches
+PASS F1 tree first-error order vs Phase 2 seed 20261230 (undeclared): 0 mismatches
+PASS malformed-input differential 2.1 vs 3: 0 mismatches
+PASS p31_suite: OK (skipped=3)
+PASS p3_test_phase3_1: FAILED (failures=5)
+PASS graph differential 3 vs 3.1 seed 20261230 (named dump): 0 mismatches
+PASS direct-API differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS text differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS parse-offset differential 3 vs 3.1 seed 20261230 (undeclared): 0 mismatches
+PASS malformed-input differential 3 vs 3.1 (incl. M6 codes): 0 mismatches
+checks passed: 25 of 25 expected
+evidence kept in: /mnt/data/a11/axiom/audit_out/runs/quick_partall_20261231T184204Z_25612
+ALL EXPECTED RESULTS MATCHED

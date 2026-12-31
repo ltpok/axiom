@@ -1,0 +1,12 @@
+PASS M-01_hello                 0.5.0 01_hello.axg -> 0.5.1 01_hello.axg
+PASS M-examples-identity        39 example graphs: migrate(downgrade(g)) == g, 0 mismatches
+PASS M-tdimvar                  TNamed N -> TDimVar, TDim 3 -> "3"
+PASS M-int-leading-zeros        "007" -> "7"
+PASS M-float-canonical          "1.50" -> "1.5"
+PASS M-comments                 Fn gets [fn, p, ret, blk]; result keeps [res]
+PASS M-version-0.4              got AX-E0503
+PASS M-invalid-050-same-code    got AX-E0501
+PASS M-raw-050-rejected         got AX-E0503 (never accepted silently)
+PASS M-deterministic            same output twice, input unchanged
+PASS M-doc                      GRAPH_IR §9 present
+GRAPH MIGRATION 0.5.0->0.5.1: 11/11 passed

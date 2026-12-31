@@ -1,0 +1,5 @@
+run directory: /mnt/data/a11/axiom/audit_out/runs/full_part8_20261231T184130Z_25149
+PASS guard order + dump 2.1 vs 3: identical
+checks passed: 1 of 1 expected
+evidence kept in: /mnt/data/a11/axiom/audit_out/runs/full_part8_20261231T184130Z_25149
+ALL EXPECTED RESULTS MATCHED

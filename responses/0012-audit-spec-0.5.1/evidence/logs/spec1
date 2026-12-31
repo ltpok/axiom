@@ -1,0 +1,215 @@
+PASS EXAMPLES/15_word_count.out
+PASS EXAMPLES/16_map_ops.out
+MAP OUTPUT CHECKS PASSED
+PASS EXAMPLES/17_numbers_edge.out
+PASS EXAMPLES/18_comments.out
+0.5.1 OUTPUT CHECKS PASSED
+PASS F1-min-literal                     [F1] want accept got accept
+PASS F1-min-paren                       [F1] want accept got accept
+PASS F1-min-double-neg                  [F1] want accept got accept
+PASS F1-min-pattern                     [F1] want accept got accept
+PASS F1-max-plus-one                    [F1] want AX-E0003 got AX-E0003
+PASS F1-binary-minus                    [F1] want AX-E0003 got AX-E0003
+PASS F1-min-minus-one                   [F1] want AX-E0003 got AX-E0003
+PASS F3-parse-before-names              [F3] want AX-E0002 got AX-E0002
+PASS F4-float-overflow                  [F4] want AX-E0005 got AX-E0005
+PASS F4-float-underflow-ok              [F4] want accept got accept
+PASS F5-lone-cr                         [F5] want AX-E0001 got AX-E0001
+PASS F5-crlf-ok                         [F5] want accept got accept
+PASS F5-cr-in-comment                   [F5] want AX-E0001 got AX-E0001
+PASS F6-entry-ctor-parses               [F6] want accept got accept
+PASS F6-type-args-parse                 [F6] want accept got accept
+PASS C1-maximal-munch                   [C1] want accept got accept
+PASS C1-leading-zero                    [C1] want AX-E0001 got AX-E0001
+PASS C1-upper-underscore                [C1] want AX-E0001 got AX-E0001
+PASS N1-float-pattern                   [N1] want AX-E0002 got AX-E0002
+PASS F4-bad-escape                      [F4] want AX-E0004 got AX-E0004
+PASS F4-surrogate                       [F4] want AX-E0004 got AX-E0004
+PASS F2-missing-annotations             [F2] exact round-trip
+PASS F2-dim-variable                    [F2] exact round-trip
+PASS F2-dim-named-like-type             [F2] exact round-trip
+PASS F2-int-arg-outside-tensor          [F2] exact round-trip
+PASS F2-lambda-untyped                  [F2] exact round-trip
+PASS F5-comments-in-graph               [F2] exact round-trip
+PASS F2-example-01_hello                [F2] exact round-trip
+PASS F2-example-02_arithmetic           [F2] exact round-trip
+PASS F2-example-03_recursion            [F2] exact round-trip
+PASS F2-example-04_records              [F2] exact round-trip
+PASS F2-example-05_unions_match         [F2] exact round-trip
+PASS F2-example-06_recursive_union      [F2] exact round-trip
+PASS F2-example-07_result_try           [F2] exact round-trip
+PASS F2-example-08_arrays_hof           [F2] exact round-trip
+PASS F2-example-09_closures             [F2] exact round-trip
+PASS F2-example-10_strings              [F2] exact round-trip
+PASS F2-example-11_stdin_sum            [F2] exact round-trip
+PASS F2-example-12_read_line_loop       [F2] exact round-trip
+PASS F2-example-13_tests_panic          [F2] exact round-trip
+PASS F2-example-14_tensor_provisional   [F2] exact round-trip
+PASS F2-example-15_word_count           [F2] exact round-trip
+PASS F2-example-16_map_ops              [F2] exact round-trip
+PASS F2-example-17_numbers_edge         [F2] exact round-trip
+PASS F2-example-18_comments             [F2] exact round-trip
+PASS F2-example-e01_mixed_numeric       [F2] exact round-trip
+PASS F2-example-e02_shadowing           [F2] exact round-trip
+PASS F2-example-e03_non_exhaustive      [F2] exact round-trip
+PASS F2-example-e04_pure_calls_io       [F2] exact round-trip
+PASS F2-example-e05_method_call         [F2] exact round-trip
+PASS F2-example-e07_missing_annotation  [F2] exact round-trip
+PASS F2-example-e08_record_field_order  [F2] exact round-trip
+PASS F2-example-e09_non_unit_statement  [F2] exact round-trip
+PASS F2-example-e10_try_mismatch        [F2] exact round-trip
+PASS F2-example-e11_unreachable_arm     [F2] exact round-trip
+PASS F2-example-e12_io_fn_as_value      [F2] exact round-trip
+PASS F2-example-e13_undefined_name      [F2] exact round-trip
+PASS F2-example-e14_tensor_shape        [F2] exact round-trip
+PASS F2-example-e15_div_by_zero_runtime [F2] exact round-trip
+PASS F2-example-e16_overflow_runtime    [F2] exact round-trip
+PASS F2-example-e17_map_float_key       [F2] exact round-trip
+PASS F2-example-e18_map_equality        [F2] exact round-trip
+PASS F2-example-e20_entry_construct     [F2] exact round-trip
+PASS F2-example-e21_type_args           [F2] exact round-trip
+PASS F2-example-e23_map_in_record_eq    [F2] exact round-trip
+PASS F2-example-e25_field_unknown_type  [F2] exact round-trip
+PASS F2-example-e27_abs_min_runtime     [F2] exact round-trip
+PASS F2-canonical-ids-01_hello          [F2] canonical ids match 01_hello.axg
+PASS F2-null-must-be-explicit           [F2] want AX-E0501 got AX-E0501
+PASS F2-wrong-child-kind                [F2] want AX-E0501 got AX-E0501
+PASS F2-shared-node                     [F2] want AX-E0502 got AX-E0502
+PASS F2-version                         [F2] want AX-E0503 got AX-E0503
+PASS F2-comments-on-non-anchor          [F2] want AX-E0501 got AX-E0501
+PASS F2-dimvar-outside-tensor           [F2] want AX-E0501 got AX-E0501
+PASS F2-tensor-dim-as-tnamed            [F2] want AX-E0501 got AX-E0501
+PASS F5-tail-after-result               [F5] attached as specified
+PASS F5-eof                             [F5] attached as specified
+PASS F5-before-item                     [F5] attached as specified
+PASS F5-inside-signature                [F5] attached as specified
+PASS F5-between-match-and-brace         [F5] attached as specified
+PASS F5-else-gap                        [F5] attached as specified
+PASS F5-example-18                      [F5] attached as specified
+PASS F5-trailing-space-trimmed          [F5] attached as specified
+PASS F4-TR-prelude-table                [F4/TR] 33 vectors, fails []
+PASS F1-doc-min-exception               [F1] found
+PASS F1-doc-parse_int                   [F1] found
+PASS F2-doc-dimvar                      [F2] found
+PASS F2-doc-null-explicit               [F2] found
+PASS F3-doc-exactly-one                 [F3] found
+PASS F3-doc-phase-order                 [F3] found
+PASS F3-doc-first-failing-constraint    [F3] found
+PASS F4-doc-sqrt                        [F4] found
+PASS F4-doc-nonfinite-parse             [F4] found
+PASS F4-doc-abs-min                     [F4] found
+PASS F4-doc-literal-rounding            [F4] found
+PASS F5-doc-cr                          [F5] found
+PASS F5-doc-attach                      [F5] found
+PASS F6-doc-entry                       [F6] found
+PASS F6-doc-type-arg-code               [F6] found
+PASS F7-doc-try-not-tail                [F7] found
+PASS F7-doc-with-order                  [F7] found
+PASS F7-doc-map-key-eq                  [F7] found
+PASS C1-doc-left-factored               [C1] found
+PASS C7-doc-inference-order             [C7] found
+PASS N1-doc-float-pattern               [N1] found
+PASS TR-a-doc-leading-zeros             [TR-a] found
+PASS TR-b-doc-split-empty               [TR-b] found
+CONFORMANCE 0009 target=spec_v0.5.1: 107/107 passed, 0 failed
+PASS A1-two-parse-errors                      want AX-E0002@20 got AX-E0002@20
+PASS A2-parse-before-later-lex                want AX-E0002@20 got AX-E0002@20
+PASS A3-lex-before-later-parse                want AX-E0004@None got AX-E0004@None
+PASS A4-parse-before-later-leading-zero       want AX-E0002@20 got AX-E0002@20
+PASS A5-literal-checks-only-if-parsed         want AX-E0002@58 got AX-E0002@58
+PASS A6-two-literal-errors-float-first        want AX-E0005@None got AX-E0005@None
+PASS A7-two-literal-errors-int-first          want AX-E0003@None got AX-E0003@None
+PASS A8-syntax-beats-names-and-types          want AX-E0002@None got AX-E0002@52
+PASS B1-same-phase-names-preorder             selected AX-E0103 at node 5 (same phase, same code: smaller canonical id (left operand))
+PASS B2-same-phase-position-beats-code        selected AX-E0103 at node 4 (same phase: position decides, not code order (E0101 < E0103 but later))
+PASS B3-cross-phase-names-beat-earlier-type   selected AX-E0103 at node 8 (earlier phase wins even when later in the file)
+PASS B4-types-a-beats-types-b                 selected AX-E0203 at node 9 (declared types (3a) before bodies (3b))
+PASS B5-same-body-two-type-errors             selected AX-E0201 at node 6 (first failing constraint in evaluation order)
+PASS B6-types-beat-effects                    selected AX-E0201 at node 8 (phase 3 before phase 4, although the effect error comes first in text)
+PASS B7-effects-beat-match                    selected AX-E0301 at node 16 (phase 4 before phase 5)
+PASS B8-two-effect-errors                     selected AX-E0301 at node 5 (same phase: first in pre-order)
+PASS B9-two-match-errors-enclosing-first      selected AX-E0401 at node 7 (enclosing node beats a node inside it)
+PASS B10-single-error-control                 selected AX-E0402 at node 12 (single error control case (unreachable arm))
+PASS C1-checklist-covers-spec                 all 14 SPEC sections mapped
+PASS C2-checklist-targets-exist               every referenced P§ exists
+PASS C3-doc-has-Python-3                      Python 3
+PASS C3-doc-has-standard-library-only         standard library only
+PASS C3-doc-has-no-third-party                no third-party
+PASS C3-doc-has-Exit-codes                    Exit codes
+PASS C3-doc-has-Edge-cases                    Edge cases
+PASS D1-many-errors-allowed                   found
+PASS D2-function-of-program                   found
+PASS D3-traversal-rule                        found
+CONFORMANCE CONDITIONS: 28/28 passed, 0 failed
+PASS M-01_hello                 0.5.0 01_hello.axg -> 0.5.1 01_hello.axg
+PASS M-examples-identity        39 example graphs: migrate(downgrade(g)) == g, 0 mismatches
+PASS M-tdimvar                  TNamed N -> TDimVar, TDim 3 -> "3"
+PASS M-int-leading-zeros        "007" -> "7"
+PASS M-float-canonical          "1.50" -> "1.5"
+PASS M-comments                 Fn gets [fn, p, ret, blk]; result keeps [res]
+PASS M-version-0.4              got AX-E0503
+PASS M-invalid-050-same-code    got AX-E0501
+PASS M-raw-050-rejected         got AX-E0503 (never accepted silently)
+PASS M-deterministic            same output twice, input unchanged
+PASS M-doc                      GRAPH_IR §9 present
+GRAPH MIGRATION 0.5.0->0.5.1: 11/11 passed
+PASS EXAMPLES/01_hello.ax
+PASS EXAMPLES/02_arithmetic.ax
+PASS EXAMPLES/03_recursion.ax
+PASS EXAMPLES/04_records.ax
+PASS EXAMPLES/05_unions_match.ax
+PASS EXAMPLES/06_recursive_union.ax
+PASS EXAMPLES/07_result_try.ax
+PASS EXAMPLES/08_arrays_hof.ax
+PASS EXAMPLES/09_closures.ax
+PASS EXAMPLES/10_strings.ax
+PASS EXAMPLES/11_stdin_sum.ax
+PASS EXAMPLES/12_read_line_loop.ax
+PASS EXAMPLES/13_tests_panic.ax
+PASS EXAMPLES/14_tensor_provisional.ax
+PASS EXAMPLES/15_word_count.ax
+PASS EXAMPLES/16_map_ops.ax
+PASS EXAMPLES/17_numbers_edge.ax
+PASS EXAMPLES/18_comments.ax
+PASS EXAMPLES/errors/e01_mixed_numeric.ax  (expects AX-E0201, parser: accept)
+PASS EXAMPLES/errors/e02_shadowing.ax  (expects AX-E0102, parser: accept)
+PASS EXAMPLES/errors/e03_non_exhaustive.ax  (expects AX-E0401, parser: accept)
+PASS EXAMPLES/errors/e04_pure_calls_io.ax  (expects AX-E0301, parser: accept)
+PASS EXAMPLES/errors/e05_method_call.ax  (expects AX-E0105, parser: accept)
+PASS EXAMPLES/errors/e06_chained_comparison.ax  (expects AX-E0002, parser: AX-E0002)
+PASS EXAMPLES/errors/e07_missing_annotation.ax  (expects AX-E0203, parser: accept)
+PASS EXAMPLES/errors/e08_record_field_order.ax  (expects AX-E0206, parser: accept)
+PASS EXAMPLES/errors/e09_non_unit_statement.ax  (expects AX-E0207, parser: accept)
+PASS EXAMPLES/errors/e10_try_mismatch.ax  (expects AX-E0209, parser: accept)
+PASS EXAMPLES/errors/e11_unreachable_arm.ax  (expects AX-E0402, parser: accept)
+PASS EXAMPLES/errors/e12_io_fn_as_value.ax  (expects AX-E0302, parser: accept)
+PASS EXAMPLES/errors/e13_undefined_name.ax  (expects AX-E0103, parser: accept)
+PASS EXAMPLES/errors/e14_tensor_shape.ax  (expects AX-E0601, parser: accept)
+PASS EXAMPLES/errors/e15_div_by_zero_runtime.ax  (expects AX-R0002, parser: accept)
+PASS EXAMPLES/errors/e16_overflow_runtime.ax  (expects AX-R0001, parser: accept)
+PASS EXAMPLES/errors/e17_map_float_key.ax  (expects AX-E0212, parser: accept)
+PASS EXAMPLES/errors/e18_map_equality.ax  (expects AX-E0208, parser: accept)
+PASS EXAMPLES/errors/e19_multi_error_phase.ax  (expects AX-E0002, parser: AX-E0002)
+PASS EXAMPLES/errors/e20_entry_construct.ax  (expects AX-E0103, parser: accept)
+PASS EXAMPLES/errors/e21_type_args.ax  (expects AX-E0213, parser: accept)
+PASS EXAMPLES/errors/e22_float_overflow.ax  (expects AX-E0005, parser: AX-E0005)
+PASS EXAMPLES/errors/e23_map_in_record_eq.ax  (expects AX-E0208, parser: accept)
+PASS EXAMPLES/errors/e24_lone_cr.ax  (expects AX-E0001, parser: AX-E0001)
+PASS EXAMPLES/errors/e25_field_unknown_type.ax  (expects AX-E0204, parser: accept)
+PASS EXAMPLES/errors/e26_float_pattern.ax  (expects AX-E0002, parser: AX-E0002)
+PASS EXAMPLES/errors/e27_abs_min_runtime.ax  (expects AX-R0001, parser: accept)
+PASS EXAMPLES/errors/e28_int_literal_range.ax  (expects AX-E0003, parser: AX-E0003)
+PASS rejected: if without else
+PASS rejected: missing semicolon
+PASS rejected: record braces
+PASS rejected: arm without comma
+PASS rejected: block without result
+PASS rejected: leading bar in union
+PASS rejected: index syntax
+PASS rejected: io as a name
+PASS accepted: else if chain
+PASS accepted: minus on next line is binary
+PASS accepted: nested constructor pattern
+PASS accepted: function type returning function
+ALL GRAMMAR CHECKS PASSED
+ALL CHECKS PASSED
