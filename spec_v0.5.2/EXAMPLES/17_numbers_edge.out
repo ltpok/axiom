@@ -1,0 +1,24 @@
+-9223372036854775808
+007 -> 7
+-0 -> 0
++5 -> Err invalid Int
+ 12 -> Err invalid Int
+1_0 -> Err invalid Int
+9223372036854775808 -> Err Int out of range
+-9223372036854775808 -> -9223372036854775808
+ -> Err invalid Int
+2 -> 2.0
+02.50 -> 2.5
+1e-3 -> 0.001
+inf -> inf
+-inf -> -inf
+nan -> nan
+1e309 -> Err Float out of range
+1e-9999 -> 0.0
+-0.0 -> -0.0
+.5 -> Err invalid Float
+nan
+-0.0
+1e+16 1000000000000000.0
+false true
+1 3

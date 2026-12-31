@@ -1,0 +1,3 @@
+fn f() -> Entry[String, Int] {
+  Entry(key: "x", value: 1)
+}

@@ -1,0 +1,30 @@
+fn show_int(r: Result[Int, String]) -> String {
+  match r {
+    Ok(n) => int_to_string(n),
+    Err(e) => "Err " ++ e,
+  }
+}
+
+fn show_float(r: Result[Float, String]) -> String {
+  match r {
+    Ok(x) => float_to_string(x),
+    Err(e) => "Err " ++ e,
+  }
+}
+
+fn main() -> Unit !io {
+  print(int_to_string(-9223372036854775808));
+  let ints = ["007", "-0", "+5", " 12", "1_0", "9223372036854775808", "-9223372036854775808", ""];
+  let _ = for s in ints fold done = () {
+    print(s ++ " -> " ++ show_int(parse_int(s)))
+  };
+  let floats = ["2", "02.50", "1e-3", "inf", "-inf", "nan", "1e309", "1e-9999", "-0.0", ".5"];
+  let _ = for s in floats fold done = () {
+    print(s ++ " -> " ++ show_float(parse_float(s)))
+  };
+  print(float_to_string(sqrt(-1.0)));
+  print(float_to_string(-0.0));
+  print(float_to_string(1.0e16) ++ " " ++ float_to_string(1.0e15));
+  print(bool_to_string(sqrt(-1.0) == sqrt(-1.0)) ++ " " ++ bool_to_string(0.0 == -0.0));
+  print(int_to_string(length(split("", ","))) ++ " " ++ int_to_string(length(split("a,,b", ","))))
+}

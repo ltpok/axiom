@@ -1,0 +1,18 @@
+type IntList = Nil | Cons(head: Int, tail: IntList)
+
+fn sum(xs: IntList) -> Int {
+  match xs {
+    Nil => 0,
+    Cons(h, t) => h + sum(t),
+  }
+}
+
+fn from_array(xs: Array[Int]) -> IntList {
+  for x in reverse(xs) fold acc = Nil {
+    Cons(x, acc)
+  }
+}
+
+fn main() -> Unit !io {
+  print(int_to_string(sum(from_array([1, 2, 3, 4]))))
+}

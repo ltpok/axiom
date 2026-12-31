@@ -1,0 +1,2 @@
+fn f() -> Int { missing + 1 }
+fn g() -> Int { 1 + }

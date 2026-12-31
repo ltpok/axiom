@@ -1,0 +1,14 @@
+fn echo_upper(count: Int) -> Int !io {
+  match read_line() {
+    Some(line) => {
+      print(to_upper(line));
+      echo_upper(count + 1)
+    },
+    None => count,
+  }
+}
+
+fn main() -> Unit !io {
+  let n = echo_upper(0);
+  print("lines: " ++ int_to_string(n))
+}

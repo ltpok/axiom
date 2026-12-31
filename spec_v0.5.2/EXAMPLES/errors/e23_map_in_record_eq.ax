@@ -1,0 +1,5 @@
+type Bag = { m: Map[String, Int] }
+
+fn same(a: Bag, b: Bag) -> Bool {
+  a == b
+}

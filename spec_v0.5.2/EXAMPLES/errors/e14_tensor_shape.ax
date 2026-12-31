@@ -1,0 +1,3 @@
+fn f(a: Tensor[2, 3], b: Tensor[2, 3]) -> Tensor[2, 3] {
+  tensor.matmul(a, b)
+}

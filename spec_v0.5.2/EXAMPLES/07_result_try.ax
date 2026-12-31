@@ -1,0 +1,18 @@
+fn parse_pair(s: String) -> Result[Int, String] {
+  let parts = split(s, ",");
+  let a = parse_int(trim(unwrap_or(get(parts, 0), "")))?;
+  let b = parse_int(trim(unwrap_or(get(parts, 1), "")))?;
+  Ok(a + b)
+}
+
+fn show(r: Result[Int, String]) -> String {
+  match r {
+    Ok(n) => "ok " ++ int_to_string(n),
+    Err(e) => "error: " ++ e,
+  }
+}
+
+fn main() -> Unit !io {
+  print(show(parse_pair("3, 4")));
+  print(show(parse_pair("3, x")))
+}
