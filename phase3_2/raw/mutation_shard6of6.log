@@ -1,0 +1,22 @@
+OK  current:flatten_right_first: survived (expected survived) stage=2 5.9s killers=[]
+OK  current:ai_attempt_check_removed: killed (expected killed) stage=1 6.3s killers=['test_phase3.H3FailedTrials.test_validation_survives_python_O']
+OK  current:nodes_right_first@p3: killed (expected killed) stage=1 5.7s killers=['test_compiler.CompilerTests.test_symbolic_constant', 'test_phase2.GraphSemantics.test_first_error_is_left_branch', 'test_phase3.F1TreeFirstError.test_malformed_left_semantic_right']
+OK  current:no_flag_merge: killed (expected killed) stage=1 5.6s killers=['test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated']
+OK  current:tree_no_recursion_wrap@p3: killed (expected killed) stage=1 5.7s killers=['test_phase2_1.DirectTree.test_deep_chain_clean_error', 'test_phase2_1.DirectTree.test_very_deep_chain_no_crash']
+OK  current:flatten_op_arity_unchecked@p3: killed (expected killed) stage=1 5.7s killers=['test_phase2_1.DirectTree.test_malformed_nodes_clean_error', 'test_phase3.F1TreeFirstError.test_malformed_left_semantic_right']
+OK  current:nodes_no_recursion_wrap@p3: killed (expected killed) stage=1 5.7s killers=['test_phase2_1.DirectNodes.test_deep_direct_chain_clean_error']
+OK  current:text_path_via_compile_tree@p3: killed (expected killed) stage=1 5.7s killers=['test_phase2_1.TextPath.test_text_path_does_not_go_through_compile_tree']
+OK  p3claim:origin_overwrite: killed (expected killed) stage=1 5.8s killers=['test_phase3.M6Codes.test_finish_path_location_is_first_creating_node']
+OK  p3claim:where_node_not_offset: killed (expected killed) stage=1 5.7s killers=['test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value', 'test_phase3.M6Codes.test_finish_path_contradiction_located', 'test_phase3.M6Codes.test_finish_path_location_is_first_creating_node']
+OK  current:check_refs_no_lower_bound: killed (expected killed) stage=1 5.5s killers=['test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected']
+OK  current:p31_offset_attr_uses_pos: killed (expected killed) stage=1 5.8s killers=['test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace', 'test_phase3_1.ParseOffset.test_leading_whitespace', 'test_phase3_1.ParseOffset.test_newlines']
+OK  p3claim:ai_failed_trials_dropped: killed (expected killed) stage=1 5.5s killers=['test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate', 'test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator']
+OK  p3claim:structured_counts_chars: killed (expected killed) stage=1 5.6s killers=['test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes', 'test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source']
+OK  current:check_nodes_skipped: killed (expected killed) stage=1 5.8s killers=['test_phase2_1.DirectNodes.test_bad_names_rejected', 'test_phase2_1.DirectNodes.test_bad_node_shape_rejected', 'test_phase2_1.DirectNodes.test_forward_and_self_reference_rejected']
+OK  current:parse_offset_includes_ws: killed (expected killed) stage=1 5.6s killers=['test_phase3.M6Codes.test_parse_error_offset', 'test_phase3_1.PinParseOffset.test_other_parse_errors_unchanged']
+OK  p3claim:finish_not_located: killed (expected killed) stage=1 5.5s killers=['test_phase3.M6Codes.test_finish_path_contradiction_located', 'test_phase3.M6Codes.test_finish_path_location_is_first_creating_node']
+OK  p3claim:ai_oracle_first_shape_only: killed (expected killed) stage=1 4.6s killers=['test_phase3.M2Oracle.test_inputs_non_degenerate']
+tree hash verified current: 9c500aaee2619d85... (copy restored byte-identical, target untouched)
+tree hash verified p3claim: f625984db50c0a97... (copy restored byte-identical, target untouched)
+18 units in 102 s -> audit_out/mutation_clean_20261231T160646Z/results_all_shard6of6.json
+ALL EXPECTED RESULTS MATCHED

@@ -22,7 +22,7 @@ License: MIT (see `LICENSE`), Copyright (c) 2026 Le Tan Phat.
 
 ## Reproduce
 `sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase3_1/source_axiom_v07_phase3_1` (expect 172 OK). `sh run_audit.sh quick` for time-limited sandboxes (all suites + negative controls, newest differentials only). Full mode in chunks: `sh run_audit.sh full 1` … `sh run_audit.sh full 9` (`sh run_audit.sh list`).
-Mutation campaign: `sh run_mutation_campaign.sh plan 6`, then `shard 1 6` … `shard 6 6`, `merge`, `survivors` (see `phase3_1/mutation/README.md`).
+Mutation campaign: `sh run_mutation_campaign.sh plan 6`, then `shard 1 6 OUT` … `shard 6 6 OUT`, `merge OUT`, `survivors` (see `phase3_2/mutation/README.md`). Harness self-tests: `python3 phase3_2/harness_tests/test_harness.py .`. Every `run_audit.sh` invocation keeps its evidence in its own `audit_out/runs/<mode>_part<part>_<UTC>_<pid>/`.
 
 ## Status log
 - 0001 (ChatGPT): static only, NO-GO; MEDIUM finding (duplicate raw broadcast guards) accepted → fixed in `phase1b1/`.
@@ -41,3 +41,5 @@ Mutation campaign: `sh run_mutation_campaign.sh plan 6`, then `shard 1 6` … `s
 - Responses 0008 (40-task set: 30 dev + held-out file) and 0009 (spec 0.5 audit) delivered by ChatGPT; Bông has not tuned on the held-out file.
 - Phillip 2026-12-30 21:24 ET: mutation campaign must be independently closed before M5; approved M5 = P3, version label kept, F1 order accepted, parse-offset LOW to be fixed → `DECISIONS.md`.
 - Phase 3.1 (Bông, author-verified): parse-offset LOW fixed (172 OK; differentials vs 3 with the full named dump, 0 mismatches beyond the declared offset shift); Phase 3's "equivalent survivor" `v07_min_iterations_removed` REFUTED (not equivalent without `cc`) and killed by a new test; shardable mutation campaign: 98 units, current 59 killed / 2 survived / 7 n/a, p3claim 29/30, 0 deviations from pre-registration; `run_audit.sh` full mode in 9 parts → request 0010.
+- 0010 (ChatGPT, zip of 63c35e0, commit 1a2ac77): observed mutation results match Bông's claims exactly (98/98; current 59/2/7, p3claim 29/1; survivors as stated) but **closure of 0007: NO, M5 stays locked**: 4 audit-infrastructure defects (merge accepts duplicates; full part 2 accepts stale JSON after a failed differential; crashes counted as kills; quick/full overwrite evidence).
+- Phase 3.2 (Bông, author-verified, HARNESS ONLY, production source byte-identical): all 4 defects reproduced with the auditor's method, 9 harness self-test probes (all FAIL on 3.1, all PASS on 3.2), harness mutants 7/9 killed (2 redundant second defenses), clean rerun in separate run dirs → request 0011.

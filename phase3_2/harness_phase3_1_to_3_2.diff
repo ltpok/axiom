@@ -1,0 +1,461 @@
+--- a/run_audit.sh (Phase 3.1)	2026-12-31 16:05:05.554259196 +0000
++++ b/run_audit.sh (Phase 3.2)	2026-12-31 16:05:05.557631724 +0000
+@@ -8,8 +8,16 @@
+ # Phase 3.1: full mode can be run in PARTS (1..9) so a sandbox with a ~2-3 min limit can finish it in chunks:
+ #   sh run_audit.sh full 1 ; sh run_audit.sh full 2 ; ... ; sh run_audit.sh full 9   == sh run_audit.sh full
+ # Each part prints its own PASS/MISMATCH lines and final verdict and exits non-zero on mismatch.
+-# The mutation campaign is separate: see phase3_1/mutation/README.md (sh run_mutation_campaign.sh).
+-set -u; MODE=${1:-full}; PART=${2:-all}; FAIL=0; export OPENBLAS_NUM_THREADS=1; R=$(cd "$(dirname "$0")" && pwd); O="$R/audit_out"; mkdir -p "$O"
++# Phase 3.2 (audit 0010 defects 2 and 4):
++#   - every invocation writes into its OWN run directory audit_out/runs/<mode>_part<part>_<UTC>_<pid>/ (printed first);
++#     quick and full can no longer overwrite each other's evidence. AXIOM_AUDIT_OUT=DIR overrides it, but a
++#     non-empty DIR is refused (exit 2).
++#   - every differential: its result files are deleted BEFORE it runs, it must exit 0, and it must write a fresh
++#     result file; otherwise MISMATCH. Stale JSON from an earlier run can no longer turn into PASS.
++#   - guard-order checks must exit 0 as well as print different=0.
++#   Harness self-tests that prove these refusals: python3 phase3_2/harness_tests/test_harness.py .
++# The mutation campaign is separate: see phase3_2/mutation/README.md (sh run_mutation_campaign.sh).
++set -u; MODE=${1:-full}; PART=${2:-all}; FAIL=0; export OPENBLAS_NUM_THREADS=1; R=$(cd "$(dirname "$0")" && pwd)
+ if [ "$MODE" = list ]; then cat <<'L'
+ part 1  unit suites v07..1B.1 + negative controls (v07, 1A, 1B)          ~3 s
+ part 2  [full only] text differential v07 vs 1B.1, 2 seeds x 3000         ~5 s
+@@ -21,21 +29,40 @@
+ part 8  [full only] guard order + dump 2.1 vs 3                            ~1 s
+ part 9  Phase 3.1 suite + Phase 3 negative control + differentials 3 vs 3.1 full ~33 s, quick ~13 s
+ whole run: full ~4.5 min, quick ~30 s. Each run also checks the NUMBER of PASS lines per part (full 7 2 2 5 2 7 11 1 12, quick 7 0 2 0 2 0 7 0 7).
+-(durations measured on 1.5 shared CPUs; see phase3_1/raw/run_audit_parts_timing.log)
++Phase 3.2 changed only the harness (production source byte-identical to Phase 3.1), so the parts and counts are unchanged.
++(durations measured on 1.5 shared CPUs; see phase3_2/raw/run_audit_parts_timing.log)
+ L
+ exit 0; fi
+ case "$MODE" in full|quick) ;; *) echo "usage: sh run_audit.sh [full|quick] [1-9]  |  sh run_audit.sh list"; exit 2;; esac
+ case "$PART" in all|1|2|3|4|5|6|7|8|9) ;; *) echo "unknown part '$PART' (use 1-9 or omit)"; exit 2;; esac
++O=${AXIOM_AUDIT_OUT:-"$R/audit_out/runs/${MODE}_part${PART}_$(date -u +%Y%m%dT%H%M%SZ)_$$"}
++if [ -e "$O" ] && [ -n "$(ls -A "$O" 2>/dev/null)" ]; then echo "REFUSING to reuse non-empty output directory $O"; exit 2; fi
++mkdir -p "$O" || exit 2; echo "run directory: $O"
+ want() { [ "$PART" = all ] || [ "$PART" = "$1" ]; }
+ # Phase 3.1: every check calls pass() on success; the PASS count per part is compared with EXPECTED_CHECKS below,
+ # so a check that silently does not run (e.g. a missing shell function) can no longer end in ALL EXPECTED RESULTS MATCHED.
+ NPASS=0; pass() { echo "PASS $*"; NPASS=$((NPASS+1)); }
+ # run <name> <expected last line> <dir> [unittest args]; exits non-zero at the end if any line differs (audit 0002 LOW finding)
+-run() { name=$1; want=$2; dir=$3; shift 3; (cd "$dir" && python3 -m unittest "$@" -v) > "$O/$name.log" 2>&1; got=$(tail -1 "$O/$name.log")
++run() { name=$1; want=$2; dir=$3; shift 3; rm -f "$O/$name.log"; (cd "$dir" && python3 -m unittest "$@" -v) > "$O/$name.log" 2>&1; got=$(tail -1 "$O/$name.log")
+   if [ "$got" = "$want" ]; then pass "$name: $got"; else echo "MISMATCH $name: got '$got' want '$want'"; FAIL=1; fi; }
++# Phase 3.2: dif <label> <comma-separated stat keys> <json the script writes> <name to keep it under> <log> <command...>
++# deletes both json names first, runs the command in $O, requires exit 0 and a fresh non-empty json, then sums the keys.
++dif() { label=$1; keys=$2; produced=$3; final=$4; log=$5; shift 5; rm -f "$O/$produced" "$O/$final" "$O/$log"
++  (cd "$O" && "$@" > "$log" 2>&1); rc=$?
++  if [ $rc -ne 0 ]; then echo "MISMATCH $label: differential exited $rc (see $log)"; FAIL=1; return 0; fi
++  if [ ! -s "$O/$produced" ]; then echo "MISMATCH $label: differential exited 0 but wrote no $produced"; FAIL=1; return 0; fi
++  [ "$produced" = "$final" ] || mv "$O/$produced" "$O/$final"
++  bad=$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]))["stats"];print(sum(d[k] for k in sys.argv[2].split(",")))' "$O/$final" "$keys" 2>&1) || bad="unreadable result ($bad)"
++  if [ "$bad" = "0" ]; then pass "$label: 0 mismatches"; else echo "MISMATCH $label: $bad"; FAIL=1; fi; }
++# grd <label> <log> <command...>: guard-order/dump comparison must exit 0 AND print different=0
++grd() { label=$1; log=$2; shift 2; rm -f "$O/$log"; (cd "$O" && "$@" > "$log" 2>&1); rc=$?
++  if [ $rc -eq 0 ] && grep -q "different=0" "$O/$log"; then pass "$label: identical"; else echo "MISMATCH $label: exit $rc, different=0 present: $(grep -c 'different=0' "$O/$log")"; FAIL=1; fi; }
++KT=compile_outcome_mismatch,ir_mismatch,guard_set_mismatch,run_outcome_mismatch_old_new,new_vs_numpy_value_mismatch,new_err_numpy_ok,new_ok_numpy_err
++KG=outcome_mismatch,ir_or_guard_mismatch,json_vs_compact_mismatch,run_mismatch_old_new,new_vs_numpy_value_mismatch,new_err_numpy_ok,new_ok_numpy_err
++KD=nodes_mismatch,tree_mismatch,tree_vs_nodes_mismatch,run_mismatch,numpy_mismatch,new_not_axiomerror
+ T=$(mktemp -d)
+ P2="$R/phase2/source_axiom_v07_phase2"; P21="$R/phase2_1/source_axiom_v07_phase2_1"; P3="$R/phase3/source_axiom_v07_phase3"; S3="$R/phase3/scripts"
+-P31="$R/phase3_1/source_axiom_v07_phase3_1"; S31="$R/phase3_1/scripts"
++P31="$R/phase3_1/source_axiom_v07_phase3_1"; S31="$R/phase3_1/scripts"; S1B="$R/phase1b/scripts"; S2="$R/phase2/scripts"; S21="$R/phase2_1/scripts"
+ [ "$MODE" = quick ] && export AXIOM_AUDIT_QUICK=1   # Phase 3.1: set once up front so any single part behaves as in a full run
+ v07copy() { [ -d "$T/v07" ] || { cp -r "$R/baseline" "$T/v07"; rm -f "$T/v07/AXIOM_PHASE0_AUDIT.md"; }; }
+ if want 1; then v07copy
+@@ -48,30 +75,28 @@
+ run p1b1_suite "OK" "$R/phase1b1/source_axiom_v07_phase1b1"                   # expect 86 OK
+ fi
+ if [ "$MODE" != quick ] && want 2; then v07copy  # older differentials: full mode only (Phase 3)
+-for sd in 20261230 7; do (cd "$O" && python3 "$R/phase1b/scripts/differential_old_vs_new.py" "$T/v07" "$R/phase1b1/source_axiom_v07_phase1b1" 3000 $sd > diff_seed$sd.log 2>&1 && mv differential_result.json diff_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "differential v07 vs 1B.1 seed $sd: 0 mismatches"; else echo "MISMATCH differential seed $sd: $bad"; FAIL=1; fi; done
++for sd in 20261230 7; do
++  dif "differential v07 vs 1B.1 seed $sd" $KT differential_result.json diff_seed$sd.json diff_seed$sd.log python3 "$S1B/differential_old_vs_new.py" "$T/v07" "$R/phase1b1/source_axiom_v07_phase1b1" 3000 $sd
++done
+ fi
+ # ---- Phase 2 (H2: graph frontends lowered by node ID) ----
+ if want 3; then
+-run p2_suite "OK" "$R/phase2/source_axiom_v07_phase2"                          # expect 100 OK
++run p2_suite "OK" "$P2"                                                       # expect 100 OK
+ cp -r "$R/phase1b1/source_axiom_v07_phase1b1" "$T/p1b1"
+-if [ "$MODE" = quick ]; then cp "$R/phase2_1/source_axiom_v07_phase2_1/test_phase2.py" "$T/p1b1/"   # same tests + quick skip
++if [ "$MODE" = quick ]; then cp "$P21/test_phase2.py" "$T/p1b1/"   # same tests + quick skip
+   run p1b1_test_phase2 "FAILED (failures=2, skipped=2)" "$T/p1b1" test_phase2   # quick: 2 FrontendPath failures, Scale skipped
+-else cp "$R/phase2/source_axiom_v07_phase2/test_phase2.py" "$T/p1b1/"
++else cp "$P2/test_phase2.py" "$T/p1b1/"
+   run p1b1_test_phase2 "FAILED (failures=4)" "$T/p1b1" test_phase2               # expect 4 failures (~2 min: two 60 s harness budgets)
+ fi
+ fi
+ if [ "$MODE" != quick ] && want 4; then  # older differentials: full mode only (Phase 3)
+-for sd in 20261230 7; do (cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_graph.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 $sd > diff_graph_seed$sd.log 2>&1)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff_graph_seed$sd.json'))['stats'];print(sum(d[k] for k in ('outcome_mismatch','ir_or_guard_mismatch','json_vs_compact_mismatch','run_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "graph differential 1B.1 vs Phase 2 seed $sd: 0 mismatches"; else echo "MISMATCH graph differential seed $sd: $bad"; FAIL=1; fi; done
+-(cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_malformed.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 5 > diff_malformed.log 2>&1)
+-bad=$(python3 -c "import json;print(json.load(open('$O/diff_malformed.json'))['stats']['mismatch'])")
+-if [ "$bad" = "0" ]; then pass "malformed-input differential: 0 mismatches"; else echo "MISMATCH malformed differential: $bad"; FAIL=1; fi
+-for sd in 20261230 7; do (cd "$O" && python3 -W ignore "$R/phase1b/scripts/differential_old_vs_new.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$R/phase2/source_axiom_v07_phase2" 3000 $sd > diff_text_p2_seed$sd.log 2>&1 && mv differential_result.json diff_text_p2_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff_text_p2_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "text differential 1B.1 vs Phase 2 seed $sd: 0 mismatches"; else echo "MISMATCH text differential seed $sd: $bad"; FAIL=1; fi; done
++for sd in 20261230 7; do
++  dif "graph differential 1B.1 vs Phase 2 seed $sd" $KG diff_graph_seed$sd.json diff_graph_seed$sd.json diff_graph_seed$sd.log python3 -W ignore "$S2/differential_graph.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$P2" 3000 $sd
++done
++dif "malformed-input differential" mismatch diff_malformed.json diff_malformed.json diff_malformed.log python3 -W ignore "$S2/differential_malformed.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$P2" 3000 5
++for sd in 20261230 7; do
++  dif "text differential 1B.1 vs Phase 2 seed $sd" $KT differential_result.json diff_text_p2_seed$sd.json diff_text_p2_seed$sd.log python3 -W ignore "$S1B/differential_old_vs_new.py" "$R/phase1b1/source_axiom_v07_phase1b1" "$P2" 3000 $sd
++done
+ fi
+ # ---- Phase 2.1 (audit 0005 + 0004 fixes) ----
+ if want 5; then
+@@ -81,18 +106,12 @@
+ else run p2_test_phase2_1 "FAILED (failures=6, errors=9)" "$T/p2" test_phase2_1; fi                           # 15 expected failures (~30 s budget in full)
+ fi
+ if [ "$MODE" != quick ] && want 6; then  # older differentials: full mode only (Phase 3)
+-for sd in 20261230 7; do (cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_graph.py" "$P2" "$P21" 3000 $sd > diff21_graph_seed$sd.log 2>&1 && mv diff_graph_seed$sd.json diff21_graph_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff21_graph_seed$sd.json'))['stats'];print(sum(d[k] for k in ('outcome_mismatch','ir_or_guard_mismatch','json_vs_compact_mismatch','run_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "graph differential Phase 2 vs 2.1 seed $sd: 0 mismatches"; else echo "MISMATCH graph differential 2.1 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$R/phase2_1/scripts/differential_direct_api.py" "$P2" "$P21" 3000 $sd > diff21_direct_seed$sd.log 2>&1)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff_direct_api_seed$sd.json'))['stats'];print(sum(d[k] for k in ('nodes_mismatch','tree_mismatch','tree_vs_nodes_mismatch','run_mismatch','numpy_mismatch','new_not_axiomerror')))")
+-  if [ "$bad" = "0" ]; then pass "direct-API differential Phase 2 vs 2.1 seed $sd: 0 mismatches, 0 non-AxiomError"; else echo "MISMATCH direct-API seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$R/phase1b/scripts/differential_old_vs_new.py" "$P2" "$P21" 3000 $sd > diff21_text_seed$sd.log 2>&1 && mv differential_result.json diff21_text_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff21_text_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "text differential Phase 2 vs 2.1 seed $sd: 0 mismatches"; else echo "MISMATCH text 2.1 seed $sd: $bad"; FAIL=1; fi; done
+-(cd "$O" && python3 -W ignore "$R/phase2/scripts/differential_malformed.py" "$P2" "$P21" 3000 5 > diff21_malformed.log 2>&1 && mv diff_malformed.json diff21_malformed.json)
+-bad=$(python3 -c "import json;print(json.load(open('$O/diff21_malformed.json'))['stats']['mismatch'])")
+-if [ "$bad" = "0" ]; then pass "malformed-input differential Phase 2 vs 2.1: 0 mismatches"; else echo "MISMATCH malformed 2.1: $bad"; FAIL=1; fi
++for sd in 20261230 7; do
++  dif "graph differential Phase 2 vs 2.1 seed $sd" $KG diff_graph_seed$sd.json diff21_graph_seed$sd.json diff21_graph_seed$sd.log python3 -W ignore "$S2/differential_graph.py" "$P2" "$P21" 3000 $sd
++  dif "direct-API differential Phase 2 vs 2.1 seed $sd" $KD diff_direct_api_seed$sd.json diff21_direct_seed$sd.json diff21_direct_seed$sd.log python3 -W ignore "$S21/differential_direct_api.py" "$P2" "$P21" 3000 $sd
++  dif "text differential Phase 2 vs 2.1 seed $sd" $KT differential_result.json diff21_text_seed$sd.json diff21_text_seed$sd.log python3 -W ignore "$S1B/differential_old_vs_new.py" "$P2" "$P21" 3000 $sd
++done
++dif "malformed-input differential Phase 2 vs 2.1" mismatch diff_malformed.json diff21_malformed.json diff21_malformed.log python3 -W ignore "$S2/differential_malformed.py" "$P2" "$P21" 3000 5
+ fi
+ # ---- Phase 3 (audit backlog H3, M1-M4, M6, R4, L1-L6 + audit 0006 F1) ----
+ if want 7; then
+@@ -101,25 +120,14 @@
+ run p21_test_phase3 "FAILED (failures=8, errors=29)" "$T/p21" test_phase3   # 37 non-Pin tests fail on 2.1, 3 Pin* pass
+ if [ "$MODE" = quick ]; then SEEDS=20261230; K=1000; else SEEDS="20261230 7"; K=3000; fi
+ for sd in $SEEDS; do
+-  (cd "$O" && python3 -W ignore "$S3/differential_graph.py" "$P21" "$P3" $K $sd > diff3_graph_seed$sd.log 2>&1 && mv diff_graph_seed$sd.json diff3_graph_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff3_graph_seed$sd.json'))['stats'];print(sum(d[k] for k in ('outcome_mismatch','ir_or_guard_mismatch','json_vs_compact_mismatch','run_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "graph differential 2.1 vs 3 seed $sd: 0 mismatches"; else echo "MISMATCH graph differential 3 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$S3/differential_direct_api.py" "$P21" "$P3" $K $sd > diff3_direct_seed$sd.log 2>&1 && mv diff_direct_api_seed$sd.json diff3_direct_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff3_direct_seed$sd.json'))['stats'];print(sum(d[k] for k in ('nodes_mismatch','tree_mismatch','tree_vs_nodes_mismatch','run_mismatch','numpy_mismatch','new_not_axiomerror')))")
+-  if [ "$bad" = "0" ]; then pass "direct-API differential 2.1 vs 3 seed $sd: 0 mismatches"; else echo "MISMATCH direct-API 3 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$S3/differential_old_vs_new.py" "$P21" "$P3" $K $sd > diff3_text_seed$sd.log 2>&1 && mv differential_result.json diff3_text_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff3_text_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "text differential 2.1 vs 3 seed $sd: 0 mismatches"; else echo "MISMATCH text 3 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 "$S3/f1_tree_first_error.py" "$P2" "$P21" "$P3" $K $sd > diff3_f1_seed$sd.log 2>&1 && mv f1_tree_first_error.json diff3_f1_seed$sd.json)
+-  bad=$(python3 -c "import json;print(json.load(open('$O/diff3_f1_seed$sd.json'))['stats']['mismatch_other'])")
+-  if [ "$bad" = "0" ]; then pass "F1 tree first-error order vs Phase 2 seed $sd: 0 undeclared mismatches"; else echo "MISMATCH F1 seed $sd: $bad"; FAIL=1; fi
+-done
+-(cd "$O" && python3 -W ignore "$S3/differential_malformed.py" "$P21" "$P3" $K 5 > diff3_malformed.log 2>&1 && mv diff_malformed.json diff3_malformed.json)
+-bad=$(python3 -c "import json;print(json.load(open('$O/diff3_malformed.json'))['stats']['mismatch'])")
+-if [ "$bad" = "0" ]; then pass "malformed-input differential 2.1 vs 3: 0 mismatches"; else echo "MISMATCH malformed 3: $bad"; FAIL=1; fi
++  dif "graph differential 2.1 vs 3 seed $sd" $KG diff_graph_seed$sd.json diff3_graph_seed$sd.json diff3_graph_seed$sd.log python3 -W ignore "$S3/differential_graph.py" "$P21" "$P3" $K $sd
++  dif "direct-API differential 2.1 vs 3 seed $sd" $KD diff_direct_api_seed$sd.json diff3_direct_seed$sd.json diff3_direct_seed$sd.log python3 -W ignore "$S3/differential_direct_api.py" "$P21" "$P3" $K $sd
++  dif "text differential 2.1 vs 3 seed $sd" $KT differential_result.json diff3_text_seed$sd.json diff3_text_seed$sd.log python3 -W ignore "$S3/differential_old_vs_new.py" "$P21" "$P3" $K $sd
++  dif "F1 tree first-error order vs Phase 2 seed $sd (undeclared)" mismatch_other f1_tree_first_error.json diff3_f1_seed$sd.json diff3_f1_seed$sd.log python3 "$S3/f1_tree_first_error.py" "$P2" "$P21" "$P3" $K $sd
++done
++dif "malformed-input differential 2.1 vs 3" mismatch diff_malformed.json diff3_malformed.json diff3_malformed.log python3 -W ignore "$S3/differential_malformed.py" "$P21" "$P3" $K 5
+ fi
+-if [ "$MODE" != quick ] && want 8; then (cd "$O" && python3 "$S3/guard_order_and_dump.py" "$P21" "$P3" > diff3_guard_order.log 2>&1)
+-  if grep -q "different=0" "$O/diff3_guard_order.log"; then pass "guard order + dump 2.1 vs 3: identical"; else echo "MISMATCH guard order 3"; FAIL=1; fi; fi
++if [ "$MODE" != quick ] && want 8; then grd "guard order + dump 2.1 vs 3" diff3_guard_order.log python3 "$S3/guard_order_and_dump.py" "$P21" "$P3"; fi
+ # ---- Phase 3.1 (parse-offset LOW fix; Addendum 1 benchmark arg test; scripts compare the full NAMED dump) ----
+ if want 9; then
+ if [ "$MODE" = quick ]; then run p31_suite "OK (skipped=3)" "$P31"; else run p31_suite "OK" "$P31"; fi          # 172 tests
+@@ -127,24 +135,13 @@
+ run p3_test_phase3_1 "FAILED (failures=5)" "$T/p3" test_phase3_1   # 5 ParseOffset fail on Phase 3; 3 Pin + BenchArgs pass
+ if [ "$MODE" = quick ]; then SEEDS=20261230; K=1000; KP=5000; else SEEDS="20261230 7"; K=3000; KP=20000; fi
+ for sd in $SEEDS; do
+-  (cd "$O" && python3 -W ignore "$S31/differential_graph.py" "$P3" "$P31" $K $sd > diff31_graph_seed$sd.log 2>&1 && mv diff_graph_seed$sd.json diff31_graph_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff31_graph_seed$sd.json'))['stats'];print(sum(d[k] for k in ('outcome_mismatch','ir_or_guard_mismatch','json_vs_compact_mismatch','run_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "graph differential 3 vs 3.1 seed $sd: 0 mismatches (named dump)"; else echo "MISMATCH graph differential 3.1 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$S31/differential_direct_api.py" "$P3" "$P31" $K $sd > diff31_direct_seed$sd.log 2>&1 && mv diff_direct_api_seed$sd.json diff31_direct_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff31_direct_seed$sd.json'))['stats'];print(sum(d[k] for k in ('nodes_mismatch','tree_mismatch','tree_vs_nodes_mismatch','run_mismatch','numpy_mismatch','new_not_axiomerror')))")
+-  if [ "$bad" = "0" ]; then pass "direct-API differential 3 vs 3.1 seed $sd: 0 mismatches"; else echo "MISMATCH direct-API 3.1 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 -W ignore "$S31/differential_old_vs_new.py" "$P3" "$P31" $K $sd > diff31_text_seed$sd.log 2>&1 && mv differential_result.json diff31_text_seed$sd.json)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/diff31_text_seed$sd.json'))['stats'];print(sum(d[k] for k in ('compile_outcome_mismatch','ir_mismatch','guard_set_mismatch','run_outcome_mismatch_old_new','new_vs_numpy_value_mismatch','new_err_numpy_ok','new_ok_numpy_err')))")
+-  if [ "$bad" = "0" ]; then pass "text differential 3 vs 3.1 seed $sd: 0 mismatches"; else echo "MISMATCH text 3.1 seed $sd: $bad"; FAIL=1; fi
+-  (cd "$O" && python3 "$S31/differential_parse_offset.py" "$P3" "$P31" $KP $sd > diff31_parse_offset_seed$sd.log 2>&1)
+-  bad=$(python3 -c "import json;d=json.load(open('$O/parse_offset_diff_seed$sd.json'))['stats'];print(d['mismatch']+d['ws_class_disagree'])")
+-  if [ "$bad" = "0" ]; then pass "parse-offset differential 3 vs 3.1 seed $sd: 0 undeclared mismatches"; else echo "MISMATCH parse-offset seed $sd: $bad"; FAIL=1; fi
+-done
+-(cd "$O" && python3 -W ignore "$S31/differential_malformed.py" "$P3" "$P31" $K 5 > diff31_malformed.log 2>&1 && mv diff_malformed.json diff31_malformed.json)
+-bad=$(python3 -c "import json;print(json.load(open('$O/diff31_malformed.json'))['stats']['mismatch'])")
+-if [ "$bad" = "0" ]; then pass "malformed-input differential 3 vs 3.1: 0 mismatches (incl. M6 codes)"; else echo "MISMATCH malformed 3.1: $bad"; FAIL=1; fi
+-if [ "$MODE" != quick ]; then (cd "$O" && python3 "$S31/guard_order_and_dump.py" "$P3" "$P31" > diff31_guard_order.log 2>&1)
+-  if grep -q "different=0" "$O/diff31_guard_order.log"; then pass "guard order + named dump 3 vs 3.1: identical"; else echo "MISMATCH guard order 3.1"; FAIL=1; fi; fi
++  dif "graph differential 3 vs 3.1 seed $sd (named dump)" $KG diff_graph_seed$sd.json diff31_graph_seed$sd.json diff31_graph_seed$sd.log python3 -W ignore "$S31/differential_graph.py" "$P3" "$P31" $K $sd
++  dif "direct-API differential 3 vs 3.1 seed $sd" $KD diff_direct_api_seed$sd.json diff31_direct_seed$sd.json diff31_direct_seed$sd.log python3 -W ignore "$S31/differential_direct_api.py" "$P3" "$P31" $K $sd
++  dif "text differential 3 vs 3.1 seed $sd" $KT differential_result.json diff31_text_seed$sd.json diff31_text_seed$sd.log python3 -W ignore "$S31/differential_old_vs_new.py" "$P3" "$P31" $K $sd
++  dif "parse-offset differential 3 vs 3.1 seed $sd (undeclared)" mismatch,ws_class_disagree parse_offset_diff_seed$sd.json parse_offset_diff_seed$sd.json diff31_parse_offset_seed$sd.log python3 "$S31/differential_parse_offset.py" "$P3" "$P31" $KP $sd
++done
++dif "malformed-input differential 3 vs 3.1 (incl. M6 codes)" mismatch diff_malformed.json diff31_malformed.json diff31_malformed.log python3 -W ignore "$S31/differential_malformed.py" "$P3" "$P31" $K 5
++if [ "$MODE" != quick ]; then grd "guard order + named dump 3 vs 3.1" diff31_guard_order.log python3 "$S31/guard_order_and_dump.py" "$P3" "$P31"; fi
+ fi
+ # expected PASS counts per part 1..9 (full / quick); measured with the run() fix and cross-checked against the Phase 3 harness output
+ EXPECTED_FULL="7 2 2 5 2 7 11 1 12"; EXPECTED_QUICK="7 0 2 0 2 0 7 0 7"
+@@ -152,4 +149,5 @@
+   if [ "$MODE" = quick ]; then c=$(echo $EXPECTED_QUICK | cut -d' ' -f$i); else c=$(echo $EXPECTED_FULL | cut -d' ' -f$i); fi; WANT=$((WANT+c)); fi; done
+ if [ "$NPASS" -eq "$WANT" ]; then echo "checks passed: $NPASS of $WANT expected"; else echo "MISMATCH number of passed checks: got $NPASS want $WANT"; FAIL=1; fi
+ find "$R" -name __pycache__ -exec rm -rf {} + 2>/dev/null; rm -rf "$T"
++echo "evidence kept in: $O"
+ [ $FAIL -eq 0 ] && echo "ALL EXPECTED RESULTS MATCHED" || echo "SOME RESULTS DID NOT MATCH"; exit $FAIL
+--- /tmp/ax_head/run_mutation_campaign.sh	2026-12-31 15:58:02.227932021 +0000
++++ run_mutation_campaign.sh	2026-12-31 16:05:05.560932255 +0000
+@@ -1,19 +1,22 @@
+ #!/bin/sh
+-# Axiom mutation campaign (Phase 3.1). Needs python3 + numpy only. Details: phase3_1/mutation/README.md
++# Axiom mutation campaign (Phase 3.2 runner). Needs python3 + numpy only. Details: phase3_2/mutation/README.md
+ # Usage:
+-#   sh run_mutation_campaign.sh plan N          # shard plan for N shards (estimated seconds per shard)
+-#   sh run_mutation_campaign.sh shard I N       # run shard I of N (1-based)
+-#   sh run_mutation_campaign.sh only ID[,ID]    # run selected mutants (ID or set:ID)
+-#   sh run_mutation_campaign.sh merge           # merge all shard results in audit_out/mutation and check coverage
+-#   sh run_mutation_campaign.sh survivors       # standalone equivalence / non-equivalence evidence for survivors
+-#   sh run_mutation_campaign.sh all             # everything in one go (~10 min on 1.5 shared CPUs)
+-set -u; R=$(cd "$(dirname "$0")" && pwd); C="python3 $R/phase3_1/mutation/campaign.py"; export OPENBLAS_NUM_THREADS=1
++#   sh run_mutation_campaign.sh plan N              # shard plan for N shards (estimated seconds per shard)
++#   sh run_mutation_campaign.sh shard I N [OUT]     # run shard I of N (1-based) into OUT (default audit_out/mutation)
++#   sh run_mutation_campaign.sh only ID[,ID] [OUT]  # run selected mutants (ID or set:ID)
++#   sh run_mutation_campaign.sh merge [OUT]         # merge all shard results in OUT and check coverage
++#   sh run_mutation_campaign.sh survivors           # standalone equivalence / non-equivalence evidence for survivors
++#   sh run_mutation_campaign.sh all                 # everything in one go into a fresh dir (~10 min on 1.5 shared CPUs)
++# Phase 3.2: result files are never overwritten (rerun into a new OUT); merge rejects duplicates, unknown or crashed
++# units and recomputes every status against expected.json; a process crash is 'crashed', never 'killed'.
++set -u; R=$(cd "$(dirname "$0")" && pwd); C="python3 $R/phase3_2/mutation/campaign.py"; export OPENBLAS_NUM_THREADS=1
++D="$R/audit_out/mutation"
+ case "${1:-}" in
+   plan) $C --plan "$2" ;;
+-  shard) $C --shard "$2/$3" ;;
+-  only) $C --only "$2" ;;
+-  merge) $C --merge ;;
+-  survivors) python3 "$R/phase3_1/mutation/survivor_evidence.py" ;;
+-  all) rm -rf "$R/audit_out/mutation"; $C --shard 1/1 && $C --merge ;;
+-  *) sed -n '2,10p' "$0"; exit 2 ;;
++  shard) $C --shard "$2/$3" --out "${4:-$D}" ;;
++  only) $C --only "$2" --out "${3:-$D}" ;;
++  merge) $C --merge --out "${2:-$D}" ;;
++  survivors) python3 "$R/phase3_2/mutation/survivor_evidence.py" ;;
++  all) O="$R/audit_out/mutation_all_$(date -u +%Y%m%dT%H%M%SZ)_$$"; $C --shard 1/1 --out "$O" && $C --merge --out "$O" ;;
++  *) sed -n '2,12p' "$0"; exit 2 ;;
+ esac
+--- phase3_1/mutation/campaign.py	2026-12-31 03:02:25.094012649 +0000
++++ phase3_2/mutation/campaign.py	2026-12-31 16:03:11.444497571 +0000
+@@ -1,4 +1,4 @@
+-"""Axiom mutation campaign (Phase 3.1). Reproducible, shardable, auditor-sandbox friendly. Needs python3 + numpy only.
++"""Axiom mutation campaign (Phase 3.2; Phase 3.1 runner + audit 0010 false-positive fixes). Reproducible, shardable, auditor-sandbox friendly. Needs python3 + numpy only.
+ 
+ Usage (from the repo root, or anywhere):
+   python3 phase3_1/mutation/campaign.py --plan N            # show the shard plan for N shards with estimated seconds
+@@ -17,8 +17,17 @@
+            AXIOM_AUDIT_QUICK, failfast. Stage 1 + stage 2 together = the full suite.
+ then restore the file and verify its SHA-256 equals the original. At the end of the run the temp copy's tree hash must
+ equal the target's pinned tree hash (expected.json) and the target directory itself must be unchanged.
+-killed = some test failed/errored (or the suite crashed). Status compared strictly with expected.json; the killing-test
+-list is recorded and compared as information only (a different killer does not fail the run).
++Classification (Phase 3.2, audit 0010 defect 3):
++  killed   = unittest itself reported >=1 NAMED failing/erroring test, printed its normal summary ("FAILED (...)"), exited 1,
++             AND stage 1 ran the COMPLETE suite (exact test count). A stage-2 kill additionally needs stage 1 complete;
++             stage 2 keeps failfast (documented: only after a named budgeted-test failure, to keep shards under ~2 min).
++  survived = stage 1 complete and OK, stage 2 ran all budgeted tests and OK.
++  crashed  = anything else with a nonzero exit: process killed/exited abnormally, no summary, import failure that shrinks
++             the discovered suite, wrong exit code. Never counted as killed; never expected -> always a mismatch.
++Status compared strictly with expected.json; the killing-test list is informational.
++Output (defect 4): results files are never overwritten; rerunning into a dir that already holds the same results file
++exits 2. Merge (defects 1, 6): rejects duplicate units, unknown units, missing units, any crashed/restore error, any file
++written against a different expected.json, and RECOMPUTES every status against expected.json (stored status_match ignored).
+ Exit code: 0 iff every unit ran, matched its expected status and all hash checks passed.
+ No timeouts are added: budgeted tests carry their own documented 60 s / 30 s budgets."""
+ import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+@@ -30,6 +39,7 @@
+ BUDGETED_TESTS = {'current': BUDGETED, 'p3claim': BUDGETED}  # 3 test methods in both targets
+ BUDGETED_N = 3
+ DEFAULT_EST = 7.0
++EXP_SHA = None
+ 
+ def tree_hash(d):
+     h = hashlib.sha256()
+@@ -65,9 +75,16 @@
+         log.seek(0); text = log.read()
+     killers = sorted({m.group(1) for m in re.finditer(r'^(?:FAIL|ERROR): \S+ \(([^)]+)\)', text, re.M)})
+     last = [l for l in text.splitlines() if l.startswith(('OK', 'FAILED'))]
+-    if r.returncode != 0 and not killers: killers = ['<suite crashed: ' + (text.strip().splitlines() or ['no output'])[-1][:120] + '>']
+     ran = [int(m.group(1)) for m in re.finditer(r'^Ran (\d+) tests? in', text, re.M)]
+-    return r.returncode != 0, killers, (last[-1] if last else '?'), (ran[-1] if ran else 0)
++    tail = (text.strip().splitlines() or ['no output'])[-1][:160]
++    return r.returncode, killers, (last[-1] if last else '?'), (ran[-1] if ran else 0), tail
++
++def classify(rc, killers, last, ran, want_ran, exact):
++    """-> 'ok' | 'killed' | 'crashed:<reason>' for one unittest invocation (Phase 3.2)."""
++    count_ok = (ran == want_ran) if exact else (1 <= ran <= want_ran)
++    if rc == 0 and last.startswith('OK') and ran == want_ran: return 'ok'
++    if rc == 1 and last.startswith('FAILED') and killers and count_ok: return 'killed'
++    return f'crashed:rc={rc} ran={ran}/{want_ran} last={last!r} named_failures={len(killers)}'
+ 
+ def run_units(us, exp, out_path):
+     copies = {}; res = []; ok = True
+@@ -84,14 +101,16 @@
+         else:
+             open(p, 'w').write(base.replace(m['old'], m['new']))
+             try:
+-                k, killers, last, ran1 = run_tests(dst, [], True); stage = 1; ran2 = None
+-                if not k: k, killers, last, ran2 = run_tests(dst, ['-f'] + BUDGETED, False); stage = 2
++                rc, killers, last, ran1, tail = run_tests(dst, [], True); stage = 1; ran2 = None
++                c = classify(rc, killers, last, ran1, SUITE_TESTS[s], True)
++                if c == 'ok':  # stage 1 complete and green -> stage 2 (budgeted tests, failfast)
++                    rc, killers, last, ran2, tail = run_tests(dst, ['-f'] + BUDGETED, False); stage = 2
++                    c = classify(rc, killers, last, ran2, BUDGETED_N, False)
+             finally:
+                 open(p, 'w').write(base)
+-            r = {'unit': uid, 'status': 'killed' if k else 'survived', 'killers': killers, 'stage': stage, 'last_line': last, 'tests_ran': [ran1, ran2]}
+-            # a survivor only counts if stage 1 ran the whole suite and stage 2 ran every budgeted test (no silent shrink)
+-            if not k and (ran1 != SUITE_TESTS[s] or ran2 != BUDGETED_N):
+-                r['status'] = 'incomplete_run'; r['reason'] = f'ran {ran1}/{SUITE_TESTS[s]} + {ran2}/{BUDGETED_N}'
++            status = {'ok': 'survived', 'killed': 'killed'}.get(c, 'crashed')
++            r = {'unit': uid, 'status': status, 'killers': killers, 'stage': stage, 'last_line': last, 'tests_ran': [ran1, ran2], 'exit_code': rc}
++            if status == 'crashed': r['reason'] = c[len('crashed:'):] + f' tail={tail!r}'
+             if sha(p) != h0: r['restore_error'] = True; ok = False
+         r['seconds'] = round(time.time() - t0, 1); r['origins'] = m['origins']; r['file'] = m['file']
+         r['expected'] = e.get('status'); r['status_match'] = r['status'] == e.get('status')
+@@ -104,37 +123,49 @@
+         if after_copy != th or after_src != th: print(f'TREE HASH CHANGED {s}: copy={after_copy == th} target={after_src == th}'); ok = False
+         else: print(f'tree hash verified {s}: {th[:16]}... (copy restored byte-identical, target untouched)')
+         shutil.rmtree(tmp, ignore_errors=True)
+-    json.dump({'python': sys.version.split()[0], 'results': res, 'all_ok': ok}, open(out_path, 'w'), indent=1)
++    json.dump({'python': sys.version.split()[0], 'results': res, 'all_ok': ok, 'expected_sha256': EXP_SHA}, open(out_path, 'x'), indent=1)
+     return ok
+ 
+ def main():
+     a = argparse.ArgumentParser(); a.add_argument('--set', default='all', choices=['current', 'p3claim', 'all'])
+     a.add_argument('--shard'); a.add_argument('--plan', type=int); a.add_argument('--only'); a.add_argument('--merge', action='store_true')
+     a.add_argument('--out', default=os.path.join(ROOT, 'audit_out', 'mutation')); a = a.parse_args()
+-    exp = json.load(open(os.path.join(HERE, 'expected.json'))) if os.path.exists(os.path.join(HERE, 'expected.json')) else {}
++    global EXP_SHA
++    ep = os.path.join(HERE, 'expected.json'); exp = json.load(open(ep)); EXP_SHA = sha(ep)
+     us = units(a.set); os.makedirs(a.out, exist_ok=True)
+     if a.plan:
+         shards, load = plan(us, a.plan, exp)
+         for i, (sh, l) in enumerate(zip(shards, load), 1): print(f'shard {i}/{a.plan}: {len(sh)} units, est {l:.0f} s')
+         return 0
+     if a.merge:
+-        rows = {}
+-        for f in sorted(glob.glob(os.path.join(a.out, 'results_*.json'))):
+-            for r in json.load(open(f))['results']: rows.setdefault(r['unit'], []).append(r)
+-        want = {f'{s}:{m["id"]}' for s, m in us}; missing = sorted(want - set(rows)); dup = sorted(k for k, v in rows.items() if len(v) > 1)
+-        bad = sorted(k for k, v in rows.items() if k in want and not all(r['status_match'] and not r.get('restore_error') for r in v))
++        rows = {}; files = sorted(glob.glob(os.path.join(a.out, 'results_*.json'))); file_problems = []
++        for f in files:
++            d = json.load(open(f))
++            if d.get('expected_sha256') != EXP_SHA: file_problems.append(f'{os.path.basename(f)}: written against a different expected.json')
++            if d.get('all_ok') is not True: file_problems.append(f'{os.path.basename(f)}: run reported all_ok={d.get("all_ok")}')
++            for r in d['results']: rows.setdefault(r['unit'], []).append(r)
++        want = {f'{s}:{m["id"]}' for s, m in us}; missing = sorted(want - set(rows)); unknown = sorted(set(rows) - want)
++        dup = sorted(k for k, v in rows.items() if len(v) > 1)
++        # recompute: never trust a stored status_match (audit 0010 defect 1 follow-up)
++        bad = sorted(k for k, v in rows.items() if k in want and not all(r.get('status') == exp.get(k, {}).get('status') and not r.get('restore_error') for r in v))
++        crashed = sorted(k for k, v in rows.items() if any(r.get('status') == 'crashed' for r in v))
+         summ = {}
+         for k in want & set(rows):
+             s = k.split(':')[0]; summ.setdefault(s, {}); st = rows[k][0]['status']; summ[s][st] = summ[s].get(st, 0) + 1
+-        print(json.dumps({'units_expected': len(want), 'units_run': len(want & set(rows)), 'missing': missing, 'run_more_than_once': dup, 'status_mismatch': bad, 'summary': summ}, indent=1))
+-        ok = not missing and not bad
++        print(json.dumps({'result_files': len(files), 'units_expected': len(want), 'units_run': len(want & set(rows)), 'missing': missing,
++                          'unknown_units': unknown, 'run_more_than_once': dup, 'status_mismatch': bad, 'crashed': crashed,
++                          'file_problems': file_problems, 'summary': summ}, indent=1))
++        ok = bool(files) and not (missing or unknown or dup or bad or crashed or file_problems)
+         print('ALL MUTATION RESULTS MATCHED' if ok else 'MUTATION CAMPAIGN INCOMPLETE OR MISMATCHED'); return 0 if ok else 1
+     if a.only:
+         sel = set(a.only.split(',')); us = [u for u in us if u[1]['id'] in sel or f'{u[0]}:{u[1]["id"]}' in sel]; tag = 'only_' + hashlib.sha1(a.only.encode()).hexdigest()[:8]
+     elif a.shard:
+         i, n = map(int, a.shard.split('/')); us = plan(us, n, exp)[0][i - 1]; tag = f'{a.set}_shard{i}of{n}'
+     else: tag = f'{a.set}_all'
+-    t0 = time.time(); ok = run_units(us, exp, os.path.join(a.out, f'results_{tag}.json'))
++    outp = os.path.join(a.out, f'results_{tag}.json')
++    if os.path.exists(outp):  # audit 0010 defect 4: never overwrite earlier evidence
++        print(f'REFUSING to overwrite existing {outp}; use a new --out directory'); return 2
++    t0 = time.time(); ok = run_units(us, exp, outp)
+     print(f'{len(us)} units in {time.time() - t0:.0f} s -> {os.path.join(a.out, "results_" + tag + ".json")}')
+     print('ALL EXPECTED RESULTS MATCHED' if ok else 'SOME RESULTS DID NOT MATCH'); return 0 if ok else 1
+ 
+--- phase3_1/mutation/survivor_evidence.py	2026-12-31 02:38:16.078569011 +0000
++++ phase3_2/mutation/survivor_evidence.py	2026-12-31 16:03:52.684505155 +0000
+@@ -1,13 +1,16 @@
+ """Standalone evidence for every mutant that SURVIVES the campaign (or whose survival claim was withdrawn).
+-Usage: python3 phase3_1/mutation/survivor_evidence.py [ID ...] [--n 3000] [--seeds 20261230,7]
++Usage: python3 phase3_2/mutation/survivor_evidence.py [ID ...] [--n 3000] [--seeds 20261230,7]
+   no ID = all documented survivors. Builds the mutant in a temp copy of its target, then:
+    - kind 'differential': mutant vs unmutated target through the Phase 3.1 differential scripts (graph JSON+compact,
+      direct API, text, guard order + named dump). Verdict EQUIVALENT-IN-SAMPLE iff every mismatch counter is 0.
+      (Random sampling is evidence, not a proof of equivalence.)
+    - kind 'probe': runs scripts/probe_min_iterations.py on both and compares the printed behaviour.
+      Verdict NOT-EQUIVALENT iff the outputs differ.
+-Exit 0 iff every verdict equals the documented one in DOC below."""
+-import json, os, shutil, subprocess, sys, tempfile
++Exit 0 iff every verdict equals the documented one in DOC below.
++Phase 3.2 (audit 0010 defects 2/4 class): every evidence subprocess must exit 0 and write a FRESH result file (deleted
++before each call, per-seed names), otherwise the verdict is EVIDENCE-RUN-FAILED (a mismatch). Each run writes a new
++audit_out/survivors/survivor_evidence_<UTC>_<pid>.json and never overwrites an earlier one."""
++import json, os, shutil, subprocess, sys, tempfile, time
+ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); S = os.path.join(ROOT, 'phase3_1', 'scripts')
+ T = {'current': 'phase3_1/source_axiom_v07_phase3_1', 'p3claim': 'phase3/source_axiom_v07_phase3'}
+ DOC = {  # unit -> (kind, documented verdict, why)
+@@ -33,23 +36,34 @@
+         s, mid = u.split(':'); kind, doc, why = DOC[u]; m = cat[mid]; tmp = tempfile.mkdtemp(prefix='axsurv_')
+         orig = os.path.join(ROOT, T[s]); mut = os.path.join(tmp, 'mutant'); shutil.copytree(orig, mut, ignore=shutil.ignore_patterns('__pycache__'))
+         p = os.path.join(mut, m['file']); src = open(p).read(); assert src.count(m['old']) == 1, u; open(p, 'w').write(src.replace(m['old'], m['new']))
+-        detail = {}
++        detail = {}; failures = []
++        def step(script, produced, keys, label, *args):  # Phase 3.2: delete output first, require exit 0 + fresh file
++            out = os.path.join(tmp, produced)
++            if os.path.exists(out): os.remove(out)
++            r = sh([sys.executable, '-W', 'ignore', f'{S}/{script}', *args], tmp)
++            if r.returncode != 0: failures.append(f'{label}: {script} exited {r.returncode}'); return
++            if not os.path.exists(out): failures.append(f'{label}: {script} wrote no {produced}'); return
++            st = json.load(open(out))['stats']; detail[label] = sum(st[k] for k in keys); os.remove(out)
+         if kind == 'differential':
+             for sd in seeds:
+-                sh([sys.executable, '-W', 'ignore', f'{S}/differential_graph.py', orig, mut, str(n), sd], tmp)
+-                sh([sys.executable, '-W', 'ignore', f'{S}/differential_direct_api.py', orig, mut, str(n), sd], tmp)
+-                sh([sys.executable, '-W', 'ignore', f'{S}/differential_old_vs_new.py', orig, mut, str(n), sd], tmp)
+-                for f, keys in (('diff_graph_seed%s.json' % sd, KEYS['diff_graph']), ('diff_direct_api_seed%s.json' % sd, KEYS['diff_direct_api']), ('differential_result.json', KEYS['differential_result'])):
+-                    st = json.load(open(os.path.join(tmp, f)))['stats']; detail[f.replace('.json', '') + (f'_seed{sd}' if 'seed' not in f else '')] = sum(st[k] for k in keys)
+-            g = sh([sys.executable, f'{S}/guard_order_and_dump.py', orig, mut], tmp).stdout
+-            detail['guard_order_and_named_dump_different'] = int(g.split('different=')[1].split()[0]) if 'different=' in g else -1
+-            verdict = 'EQUIVALENT-IN-SAMPLE' if all(v == 0 for v in detail.values()) else 'DIFFERENCE-FOUND'
++                step('differential_graph.py', 'diff_graph_seed%s.json' % sd, KEYS['diff_graph'], f'diff_graph_seed{sd}', orig, mut, str(n), sd)
++                step('differential_direct_api.py', 'diff_direct_api_seed%s.json' % sd, KEYS['diff_direct_api'], f'diff_direct_api_seed{sd}', orig, mut, str(n), sd)
++                step('differential_old_vs_new.py', 'differential_result.json', KEYS['differential_result'], f'differential_result_seed{sd}', orig, mut, str(n), sd)
++            g = sh([sys.executable, f'{S}/guard_order_and_dump.py', orig, mut], tmp)
++            if g.returncode != 0 or 'different=' not in g.stdout: failures.append(f'guard_order_and_dump.py exited {g.returncode}')
++            else: detail['guard_order_and_named_dump_different'] = int(g.stdout.split('different=')[1].split()[0])
++            verdict = 'EVIDENCE-RUN-FAILED' if failures else ('EQUIVALENT-IN-SAMPLE' if all(v == 0 for v in detail.values()) else 'DIFFERENCE-FOUND')
+         else:
+-            a = sh([sys.executable, f'{S}/probe_min_iterations.py', orig], tmp).stdout; b = sh([sys.executable, f'{S}/probe_min_iterations.py', mut], tmp).stdout
+-            detail = {'original': a.splitlines(), 'mutant': b.splitlines()}; verdict = 'NOT-EQUIVALENT' if a != b else 'SAME-OUTPUT'
++            a = sh([sys.executable, f'{S}/probe_min_iterations.py', orig], tmp); b = sh([sys.executable, f'{S}/probe_min_iterations.py', mut], tmp)
++            if a.returncode != 0 or b.returncode != 0: failures.append(f'probe exited original={a.returncode} mutant={b.returncode}')
++            detail = {'original': a.stdout.splitlines(), 'mutant': b.stdout.splitlines()}
++            verdict = 'EVIDENCE-RUN-FAILED' if failures else ('NOT-EQUIVALENT' if a.stdout != b.stdout else 'SAME-OUTPUT')
++        if failures: detail['failures'] = failures
+         shutil.rmtree(tmp, ignore_errors=True); ok = verdict == doc; allok &= ok
+         report[u] = {'kind': kind, 'verdict': verdict, 'documented': doc, 'match': ok, 'why': why, 'detail': detail, 'n': n, 'seeds': seeds}
+         print(f'{"OK " if ok else "MISMATCH"} {u}: {verdict} (documented {doc}) {json.dumps(detail) if kind == "differential" else ""}', flush=True)
+-    out = os.path.join(ROOT, 'audit_out', 'mutation'); os.makedirs(out, exist_ok=True); json.dump(report, open(os.path.join(out, 'survivor_evidence.json'), 'w'), indent=1)
++    out = os.path.join(ROOT, 'audit_out', 'survivors'); os.makedirs(out, exist_ok=True)  # Phase 3.2: one new file per run
++    path = os.path.join(out, time.strftime('survivor_evidence_%Y%m%dT%H%M%SZ', time.gmtime()) + f'_{os.getpid()}.json')
++    json.dump(report, open(path, 'x'), indent=1); print(f'evidence written to {path}')
+     print('ALL SURVIVOR EVIDENCE MATCHED' if allok else 'SURVIVOR EVIDENCE MISMATCH'); return 0 if allok else 1
+ if __name__ == '__main__': sys.exit(main(sys.argv[1:]))
+--- phase3_1/mutation/expected.json	2026-12-31 02:47:53.709587088 +0000
++++ phase3_2/mutation/expected.json	2026-12-31 16:02:44.981455552 +0000
+@@ -812,5 +812,5 @@
+   "current": "9c500aaee2619d8502c77c0fea667b1c3a05f57f80ac6348b1c7a14569e4cb6e",
+   "p3claim": "f625984db50c0a97cb588762fb9a429ddb6c280648ac10f0e593de091d302251"
+  },
+- "_note": "Expected results: statuses equal the pre-registration in phase3_1/raw/mutation_preregistration.json (0 deviations); killers/seconds recorded from the author run 2026-12-30 (python 3.12.3); killers informational."
++ "_note": "Phase 3.2: identical expected statuses/killers/seconds/tree hashes to Phase 3.1 (production source unchanged); only the runner changed. Expected results: statuses equal the pre-registration in phase3_1/raw/mutation_preregistration.json (0 deviations); killers/seconds recorded from the author run 2026-12-30 (python 3.12.3); killers informational."
+ }
+\ No newline at end of file

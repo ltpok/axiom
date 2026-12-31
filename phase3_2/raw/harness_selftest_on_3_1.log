@@ -1,0 +1,11 @@
+FAIL P1: control rc=0; with duplicate current:no_invalidation: rc=0, matched_line=True
+FAIL P6: forged current:no_invalidation killed->survived with status_match=True: rc=0
+FAIL P2a: control rc=0; sabotage exit99: rc=0, PASS lines=2
+FAIL P2b: control rc=0; sabotage nojson: rc=0, PASS lines=2
+FAIL P2c: control rc=0; sabotage zerojson99: rc=0, PASS lines=2
+FAIL P4: quick rc=0, full rc=0, v07_suite.log copies=1
+FAIL P5: first rc=0 files=1; second rc=0; first result kept=True
+FAIL P7: control rc=0; sabotaged graph differential: rc=0
+FAIL P3: statuses={'current:memo_noninterned': 'killed', 'current:selftest_process_exit': 'killed', 'current:selftest_syntax_error': 'killed'} rc=0
+harness self-tests: 0 of 9 passed; FAILED: P1,P6,P2a,P2b,P2c,P4,P5,P7,P3
+HARNESS SELF-TESTS FAILED

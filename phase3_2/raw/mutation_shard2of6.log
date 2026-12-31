@@ -1,0 +1,17 @@
+OK  current:flatten_no_id_memo: killed (expected killed) stage=2 36.3s killers=['test_phase2_1.SlowDirectTree.test_compile_tree_on_load_graph_doubling_512']
+OK  current:p31_message_uses_pos: killed (expected killed) stage=1 5.8s killers=['test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace', 'test_phase3_1.ParseOffset.test_leading_whitespace', 'test_phase3_1.ParseOffset.test_newlines']
+OK  p3claim:f1_bad_raises_in_flatten: killed (expected killed) stage=1 5.5s killers=['test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right']
+OK  p3claim:shape_repr_no_single_comma: killed (expected killed) stage=1 6.2s killers=['test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain']
+OK  current:ai_runtime_abi_check_removed: killed (expected killed) stage=1 5.6s killers=['test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi']
+OK  current:finish_not_located: killed (expected killed) stage=1 5.7s killers=['test_phase3.M6Codes.test_finish_path_contradiction_located', 'test_phase3.M6Codes.test_finish_path_location_is_first_creating_node']
+OK  current:surrogate_not_caught: killed (expected killed) stage=1 5.5s killers=['test_phase2_1.Surrogate.test_compile_compact_surrogate_after_valid_tokens', 'test_phase2_1.Surrogate.test_load_compact_lone_high_surrogate', 'test_phase2_1.Surrogate.test_load_compact_lone_low_surrogate']
+OK  p3claim:error_code_default_ignored: killed (expected killed) stage=1 5.5s killers=['test_phase3.F1TreeFirstError.test_malformed_left_semantic_right', 'test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right', 'test_phase3.F1TreeFirstError.test_semantic_left_malformed_right']
+OK  p3claim:v07_parity_ignores_dump: killed (expected killed) stage=1 5.7s killers=['test_phase3.M1DumpNames.test_benchmark_parity_detects_swap']
+OK  current:native_no_void_line: killed (expected killed) stage=1 5.4s killers=['test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct']
+OK  current:where_ignores_graph_flag: killed (expected killed) stage=1 5.6s killers=['test_phase3.M6Codes.test_text_semantic_error_code_without_location']
+OK  current:ai_oracle_b_identity: killed (expected killed) stage=1 4.7s killers=['test_phase3.M2Oracle.test_inputs_non_degenerate', 'test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact']
+OK  current:structured_count_not_incremented: killed (expected killed) stage=1 3.9s killers=['test_compact.CompactTests.test_three_way', 'test_phase2.FrontendPath.test_json_does_not_use_tree_path', 'test_phase2.GraphSemantics.test_compact_equals_json_equals_text_symbolic']
+tree hash verified current: 9c500aaee2619d85... (copy restored byte-identical, target untouched)
+tree hash verified p3claim: f625984db50c0a97... (copy restored byte-identical, target untouched)
+13 units in 102 s -> audit_out/mutation_clean_20261231T160646Z/results_all_shard2of6.json
+ALL EXPECTED RESULTS MATCHED

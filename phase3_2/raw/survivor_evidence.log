@@ -1,0 +1,5 @@
+OK  current:input_key_not_cached: EQUIVALENT-IN-SAMPLE (documented EQUIVALENT-IN-SAMPLE) {"diff_graph_seed20261230": 0, "diff_direct_api_seed20261230": 0, "differential_result_seed20261230": 0, "diff_graph_seed7": 0, "diff_direct_api_seed7": 0, "differential_result_seed7": 0, "guard_order_and_named_dump_different": 0}
+OK  current:flatten_right_first: EQUIVALENT-IN-SAMPLE (documented EQUIVALENT-IN-SAMPLE) {"diff_graph_seed20261230": 0, "diff_direct_api_seed20261230": 0, "differential_result_seed20261230": 0, "diff_graph_seed7": 0, "diff_direct_api_seed7": 0, "differential_result_seed7": 0, "guard_order_and_named_dump_different": 0}
+OK  p3claim:v07_min_iterations_removed: NOT-EQUIVALENT (documented NOT-EQUIVALENT) 
+evidence written to /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/survivors/survivor_evidence_20261231T161737Z_23564.json
+ALL SURVIVOR EVIDENCE MATCHED

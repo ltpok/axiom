@@ -8,3 +8,4 @@ Language-design decisions for Axiom 0.5 live in `rfc_general/` (D1–D10) and `s
 | 2026-12-30 21:24 | Package version label stays `0.7.0+audit.p3`, separate from the new language's 0.5.0. | same |
 | 2026-12-30 21:24 | F1 error-order contract accepted as in Phase 3, including `('name', <non-str>)` → `INVALID_TREE`. | same |
 | 2026-12-30 21:24 | Fix the parse-offset LOW: "Unexpected character at N" points at the offending character. Done in Phase 3.1. | same |
+| 2026-12-31 | Audit 0010 kept 0007 open (closure NO); **M5 remains BLOCKED** until ChatGPT answers YES on request 0011 (Phase 3.2 harness fixes + clean rerun). No owner decision changed. | responses/0010-mutation-campaign |

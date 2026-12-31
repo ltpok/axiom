@@ -1,0 +1,16 @@
+run directory: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part9_20261231T162134Z_24573
+PASS p31_suite: OK
+PASS p3_test_phase3_1: FAILED (failures=5)
+PASS graph differential 3 vs 3.1 seed 20261230 (named dump): 0 mismatches
+PASS direct-API differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS text differential 3 vs 3.1 seed 20261230: 0 mismatches
+PASS parse-offset differential 3 vs 3.1 seed 20261230 (undeclared): 0 mismatches
+PASS graph differential 3 vs 3.1 seed 7 (named dump): 0 mismatches
+PASS direct-API differential 3 vs 3.1 seed 7: 0 mismatches
+PASS text differential 3 vs 3.1 seed 7: 0 mismatches
+PASS parse-offset differential 3 vs 3.1 seed 7 (undeclared): 0 mismatches
+PASS malformed-input differential 3 vs 3.1 (incl. M6 codes): 0 mismatches
+PASS guard order + named dump 3 vs 3.1: identical
+checks passed: 12 of 12 expected
+evidence kept in: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part9_20261231T162134Z_24573
+ALL EXPECTED RESULTS MATCHED

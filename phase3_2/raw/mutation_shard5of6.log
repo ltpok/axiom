@@ -1,0 +1,22 @@
+OK  p3claim:ai_attempt_check_removed: killed (expected killed) stage=1 6.1s killers=['test_phase3.H3FailedTrials.test_validation_survives_python_O']
+OK  current:no_invalidation: killed (expected killed) stage=1 5.7s killers=['test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated', 'test_phase1b.TermSemantics.test_memo_contradiction_after_caching', 'test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities']
+OK  current:input_key_not_cached: survived (expected survived) stage=2 6.1s killers=[]
+OK  current:check_dup_names_allowed@p3: killed (expected killed) stage=1 6.7s killers=['test_phase2_1.DirectNodes.test_bad_names_rejected']
+OK  current:term_repr_left_right_swapped: killed (expected killed) stage=1 5.8s killers=['test_phase3.PinShallowDump.test_symbolic_dump_matches_repr', 'test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain']
+OK  current:f1_unknown_symbol_before_operands: killed (expected killed) stage=1 5.7s killers=['test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands']
+OK  current:no_flag_on_intern: killed (expected killed) stage=1 6.3s killers=['test_phase1b.FlagMergeOnUnion.test_memoized_value_without_term_still_invalidated', 'test_phase1b.TermSemantics.test_memo_contradiction_after_caching', 'test_phase1b.TermSemantics.test_memo_invalidated_by_relevant_equalities']
+OK  current:shape_repr_no_single_comma: killed (expected killed) stage=1 5.6s killers=['test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain']
+OK  p3claim:f1_unknown_symbol_at_visit: killed (expected killed) stage=1 5.6s killers=['test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands']
+OK  p3claim:term_repr_left_right_swapped: killed (expected killed) stage=1 5.7s killers=['test_phase3.PinShallowDump.test_symbolic_dump_matches_repr', 'test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain']
+OK  current:check_bool_allowed: killed (expected killed) stage=1 5.8s killers=['test_phase2_1.DirectNodes.test_output_bool_rejected']
+OK  current:flatten_name_type_unchecked: killed (expected killed) stage=1 5.7s killers=['test_phase2_1.DirectTree.test_malformed_nodes_clean_error']
+OK  current:v07_parity_ignores_dump: killed (expected killed) stage=1 5.9s killers=['test_phase3.M1DumpNames.test_benchmark_parity_detects_swap']
+OK  p3claim:native_empty_skips_validation: killed (expected killed) stage=1 5.6s killers=['test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected']
+OK  p3claim:where_overwrites_inner_location: killed (expected killed) stage=1 5.5s killers=['test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value']
+OK  current:p31_ws_regex_single: killed (expected killed) stage=1 5.7s killers=['test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace', 'test_phase3_1.ParseOffset.test_leading_whitespace', 'test_phase3_1.ParseOffset.test_newlines']
+OK  p3claim:ai_runtime_abi_check_removed: killed (expected killed) stage=1 5.7s killers=['test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi']
+OK  p3claim:ai_oracle_b_identity: killed (expected killed) stage=1 4.6s killers=['test_phase3.M2Oracle.test_inputs_non_degenerate', 'test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact']
+tree hash verified current: 9c500aaee2619d85... (copy restored byte-identical, target untouched)
+tree hash verified p3claim: f625984db50c0a97... (copy restored byte-identical, target untouched)
+18 units in 104 s -> audit_out/mutation_clean_20261231T160646Z/results_all_shard5of6.json
+ALL EXPECTED RESULTS MATCHED

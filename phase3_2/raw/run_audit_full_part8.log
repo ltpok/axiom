@@ -1,0 +1,5 @@
+run directory: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part8_20261231T162133Z_24556
+PASS guard order + dump 2.1 vs 3: identical
+checks passed: 1 of 1 expected
+evidence kept in: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part8_20261231T162133Z_24556
+ALL EXPECTED RESULTS MATCHED

@@ -1,0 +1,634 @@
+{
+ "note": "Mutant catalog: every mutant from phase1b/phase2/phase2_1/phase3 mutation_check.py scripts (extracted verbatim by AST) + Phase 3.1 item-4 mutants. Duplicate ids across scripts were asserted identical and merged (origins lists all scripts). Entries with id \"<x>@p3\" are Phase 3.1 ports of older mutants whose exact spot no longer exists after the Phase 3 rewrite (same semantic fault, current code).",
+ "mutants": [
+  {
+   "id": "no_invalidation",
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "old": "        if self._in_term.get(r): self._memo.clear()",
+   "new": "        pass"
+  },
+  {
+   "id": "no_flag_merge",
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "old": "            if self._in_term.pop(rb,False): self._in_term[ra]=True\n",
+   "new": ""
+  },
+  {
+   "id": "no_flag_on_intern",
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "old": "                if isinstance(leaf,Dim): self._in_term[self.root(leaf)]=True",
+   "new": "                pass"
+  },
+  {
+   "id": "memo_noninterned",
+   "origins": [
+    "phase1b"
+   ],
+   "file": "compiler.py",
+   "old": "interned=self._terms.get((d.left,d.right)) is d",
+   "new": "interned=True"
+  },
+  {
+   "id": "no_runtime_memo_store",
+   "origins": [
+    "phase1b",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "memo[d]=b if a==1 else a; return memo[d]",
+   "new": "return b if a==1 else a"
+  },
+  {
+   "id": "op_key_drops_right",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "key=(sym,a.id,b.id)",
+   "new": "key=(sym,a.id)"
+  },
+  {
+   "id": "op_key_drops_op",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "key=(sym,a.id,b.id)",
+   "new": "key=(a.id,b.id)"
+  },
+  {
+   "id": "input_key_not_cached",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "        key=('name',name)\n        if key in self.cache: return self.cache[key]",
+   "new": "        key=('name',name,len(self.code))"
+  },
+  {
+   "id": "nodes_memo_removed",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "            if v in memo: return memo[v]\n            if v<n",
+   "new": "            if v<n"
+  },
+  {
+   "id": "nodes_right_first",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "op,a,b=nodes[v-n]; x=lower(a); y=lower(b)",
+   "new": "op,a,b=nodes[v-n]; y=lower(b); x=lower(a)"
+  },
+  {
+   "id": "nodes_operands_swapped",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "ins=low.op(op,x,y)",
+   "new": "ins=low.op(op,y,x)"
+  },
+  {
+   "id": "structured_ref_bound_off_by_one",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "structured.py",
+   "old": "r>=count for r in node[1:]",
+   "new": "r>count for r in node[1:]"
+  },
+  {
+   "id": "structured_count_not_incremented",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "structured.py",
+   "old": "ops.append((OPS[node[0]], node[1], node[2])); count += 1",
+   "new": "ops.append((OPS[node[0]], node[1], node[2]))"
+  },
+  {
+   "id": "compact_wrong_op_map",
+   "origins": [
+    "phase2",
+    "phase2_1"
+   ],
+   "file": "compact.py",
+   "old": "ops=[(GRAPH_OPS[op],a,b)",
+   "new": "ops=[('+',a,b)"
+  },
+  {
+   "id": "surrogate_not_caught",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compact.py",
+   "old": "except UnicodeEncodeError: size=None",
+   "new": "except KeyError: size=None"
+  },
+  {
+   "id": "check_output_no_lower_bound",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "not 0<=output<count",
+   "new": "not output<count"
+  },
+  {
+   "id": "check_refs_no_lower_bound",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "_is_index(r) and 0<=r<count",
+   "new": "_is_index(r) and r<count"
+  },
+  {
+   "id": "check_bool_allowed",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "def _is_index(v): return type(v) is int",
+   "new": "def _is_index(v): return isinstance(v,int)"
+  },
+  {
+   "id": "check_nodes_skipped",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "        _check_nodes(names,nodes,output)\n",
+   "new": ""
+  },
+  {
+   "id": "check_dup_names_allowed",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "    if len(set(names))!=len(names): raise AxiomError('compile_nodes: duplicate input name')\n",
+   "new": ""
+  },
+  {
+   "id": "tree_no_recursion_wrap",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "        names,nodes,output=_flatten_tree(tree)\n        try: return self._compile_nodes(names,nodes,output)\n        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e",
+   "new": "        names,nodes,output=_flatten_tree(tree)\n        return self._compile_nodes(names,nodes,output)"
+  },
+  {
+   "id": "nodes_no_recursion_wrap",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "        _check_nodes(names,nodes,output)\n        try: return self._compile_nodes(names,nodes,output)\n        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e",
+   "new": "        _check_nodes(names,nodes,output)\n        return self._compile_nodes(names,nodes,output)"
+  },
+  {
+   "id": "flatten_no_id_memo",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "        if id(t) in vid: continue\n",
+   "new": ""
+  },
+  {
+   "id": "flatten_right_first",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "stack.append((t[2],False)); stack.append((t[1],False))",
+   "new": "stack.append((t[1],False)); stack.append((t[2],False))"
+  },
+  {
+   "id": "flatten_name_type_unchecked",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "if len(t)!=2 or type(t[1]) is not str: raise",
+   "new": "if len(t)!=2: raise"
+  },
+  {
+   "id": "flatten_op_arity_unchecked",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "if t[0] in _SYMS and len(t)==3: return False",
+   "new": "if t[0] in _SYMS: return False"
+  },
+  {
+   "id": "text_path_via_compile_tree",
+   "origins": [
+    "phase2_1"
+   ],
+   "file": "compiler.py",
+   "old": "return self._compile_nodes(*_flatten_tree(parse(source)))",
+   "new": "return self.compile_tree(parse(source))"
+  },
+  {
+   "id": "dump_names_ignored",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "repr(i.name) if names and i.op==\"input\" else i.args",
+   "new": "i.args"
+  },
+  {
+   "id": "term_repr_left_right_swapped",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "f'Broadcast(left={cache[id(t.left)]}, right={cache[id(t.right)]})'",
+   "new": "f'Broadcast(left={cache[id(t.right)]}, right={cache[id(t.left)]})'"
+  },
+  {
+   "id": "shape_repr_no_single_comma",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "(',' if len(parts)==1 else '')",
+   "new": "''"
+  },
+  {
+   "id": "where_node_not_offset",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "e.node=v-n if v>=n else None",
+   "new": "e.node=v"
+  },
+  {
+   "id": "where_ignores_graph_flag",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "if graph and e.value is None",
+   "new": "if e.value is None"
+  },
+  {
+   "id": "where_overwrites_inner_location",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "if graph and e.value is None: e.value=v",
+   "new": "if graph: e.value=v"
+  },
+  {
+   "id": "finish_not_located",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "            if e.value is None and getattr(e,'_instruction',None) is not None: where(e,low.origin[e._instruction])\n",
+   "new": ""
+  },
+  {
+   "id": "origin_overwrite",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "low.origin.setdefault(ins.id,v)",
+   "new": "low.origin.__setitem__(ins.id,v)"
+  },
+  {
+   "id": "error_code_default_ignored",
+   "origins": [
+    "phase3"
+   ],
+   "file": "axiom.py",
+   "old": "        if code is not None: self.code = code\n",
+   "new": ""
+  },
+  {
+   "id": "parse_offset_includes_ws",
+   "origins": [
+    "phase3"
+   ],
+   "file": "axiom.py",
+   "old": "starts.append(m.start(1))",
+   "new": "starts.append(m.start())"
+  },
+  {
+   "id": "f1_bad_raises_in_flatten",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "        except AxiomError:\n            nodes.append((_BAD,None,None)); vid[id(t)]=('o',len(nodes)-1); keep.append(t); continue\n",
+   "new": "        except AxiomError: raise\n"
+  },
+  {
+   "id": "f1_unknown_symbol_at_visit",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "        if len(t)==3 and t[0]!='name' and _hashable(t[0]): return False",
+   "new": "        if len(t)==3 and t[0] in _SYMS: return False"
+  },
+  {
+   "id": "f1_unknown_symbol_before_operands",
+   "origins": [
+    "phase3"
+   ],
+   "file": "compiler.py",
+   "old": "                    x=lower(a); y=lower(b)\n                    if op not in _SYMS: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')  # after operands, as Phase 2\n",
+   "new": "                    if op not in _SYMS: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')\n                    x=lower(a); y=lower(b)\n"
+  },
+  {
+   "id": "parse_end_not_rstripped",
+   "origins": [
+    "phase3"
+   ],
+   "file": "axiom.py",
+   "old": "end=len(source.rstrip())",
+   "new": "end=len(source)"
+  },
+  {
+   "id": "native_k0_no_zero_fill",
+   "origins": [
+    "phase3"
+   ],
+   "file": "native.py",
+   "old": "            if k==0:  # L1: empty inner dimension, result is all zeros\n                lines.append(f'  for(size_t q=0;q<{n*m};q++) v[{i.id}][q]=0;'); continue\n",
+   "new": ""
+  },
+  {
+   "id": "native_no_void_line",
+   "origins": [
+    "phase3"
+   ],
+   "file": "native.py",
+   "old": "    if any(i.shape[0]*i.shape[1]==0 for i in p.code): lines.append('  (void)in; (void)v;')",
+   "new": "    pass"
+  },
+  {
+   "id": "native_empty_skips_validation",
+   "origins": [
+    "phase3"
+   ],
+   "file": "native.py",
+   "old": "            if i.op in ('add','mul'):\n                a,b=(p.code[j] for j in i.args)\n                if a.shape!=i.shape or b.shape!=i.shape: raise AxiomError('Native elementwise broadcasting unsupported', code='NATIVE_UNSUPPORTED')\n            lines.append(f'  /* %{i.id} {i.op}: empty ({n}x{m}) */'); continue",
+   "new": "            lines.append(f'  /* %{i.id} {i.op}: empty ({n}x{m}) */'); continue"
+  },
+  {
+   "id": "structured_counts_chars",
+   "origins": [
+    "phase3"
+   ],
+   "file": "structured.py",
+   "old": "size = len(source.encode('utf-8'))",
+   "new": "size = len(source)"
+  },
+  {
+   "id": "structured_surrogate_passes",
+   "origins": [
+    "phase3"
+   ],
+   "file": "structured.py",
+   "old": "except UnicodeEncodeError: size = None",
+   "new": "except UnicodeEncodeError: size = 0"
+  },
+  {
+   "id": "ai_harness_not_excluded",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "valid = [t for t in ts if not t['harness_error']]",
+   "new": "valid = ts"
+  },
+  {
+   "id": "ai_failed_trials_dropped",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "    trials = [summarize_trial(k, g) for k, g in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0])))]\n",
+   "new": "    trials = [t for t in (summarize_trial(k, g) for k, g in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0])))) if t['success']]\n"
+  },
+  {
+   "id": "ai_attempt_check_removed",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "    if r['attempt'] < 1: raise ValueError(f'line {lineno}: attempt must be >= 1')\n",
+   "new": ""
+  },
+  {
+   "id": "ai_oracle_first_shape_only",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "    for shapes in SHAPES[case]:",
+   "new": "    for shapes in SHAPES[case][:1]:"
+  },
+  {
+   "id": "ai_oracle_b_identity",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "            vals = {n: rng.uniform(-3, 3, size=s).round(3) + 0.5 for n, s in zip('xwb', shapes)}",
+   "new": "            vals = {n: (np.eye(s[0]) if n == 'b' and s[0] == s[1] else rng.uniform(-3, 3, size=s).round(3) + 0.5) for n, s in zip('xwb', shapes)}"
+  },
+  {
+   "id": "ai_runtime_abi_check_removed",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "                if {i.name for i in p.code if i.op == 'input'} != set(specs):\n                    raise AxiomError('Standalone ABI requires every declared input to be used', code='NATIVE_ABI_UNUSED_INPUT')\n",
+   "new": ""
+  },
+  {
+   "id": "ai_tokens_status_missing",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_ai.py",
+   "old": "        row['tokens_status'] = 'unavailable'; row['tokens_unavailable_reason'] = TOKENS_UNAVAILABLE",
+   "new": "        pass"
+  },
+  {
+   "id": "v07_parity_ignores_dump",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_v07.py",
+   "old": "(p.dump(), p.output, p.input_order) != (base.dump(), base.output, base.input_order)",
+   "new": "(p.output,) != (base.output,)"
+  },
+  {
+   "id": "v07_noise_flag_constant",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_v07.py",
+   "old": "'effect_below_noise': diff < cc_iqr,",
+   "new": "'effect_below_noise': False,"
+  },
+  {
+   "id": "v07_min_iterations_removed",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_v07.py",
+   "old": "    if iterations < 2 or native_iterations < 0 or native_iterations == 1: raise ValueError('iterations >= 2; native_iterations 0 (skip) or >= 2')\n",
+   "new": ""
+  },
+  {
+   "id": "v07_cell_tokens_status_missing",
+   "origins": [
+    "phase3"
+   ],
+   "file": "benchmark_v07.py",
+   "old": "                          'tokens_status': 'measured' if tok else 'unavailable'}",
+   "new": "                          }"
+  },
+  {
+   "id": "p31_ws_not_skipped",
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "old": "bad=WS.match(source,pos).end()",
+   "new": "bad=pos"
+  },
+  {
+   "id": "p31_message_uses_pos",
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "old": "raise AxiomError(f'Unexpected character at {bad}: {source[bad]!r}'",
+   "new": "raise AxiomError(f'Unexpected character at {pos}: {source[bad]!r}'"
+  },
+  {
+   "id": "p31_offset_attr_uses_pos",
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "old": "code='PARSE_ERROR', offset=bad)",
+   "new": "code='PARSE_ERROR', offset=pos)"
+  },
+  {
+   "id": "p31_ws_regex_single",
+   "origins": [
+    "phase3_1"
+   ],
+   "file": "axiom.py",
+   "old": "WS=re.compile(r'\\s*')",
+   "new": "WS=re.compile(r'\\s?')"
+  },
+  {
+   "id": "nodes_memo_removed@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "nodes_memo_removed",
+   "file": "compiler.py",
+   "old": "            if v in memo: return memo[v]\n            try:",
+   "new": "            try:"
+  },
+  {
+   "id": "nodes_right_first@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "nodes_right_first",
+   "file": "compiler.py",
+   "old": "x=lower(a); y=lower(b)",
+   "new": "y=lower(b); x=lower(a)"
+  },
+  {
+   "id": "check_dup_names_allowed@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "check_dup_names_allowed",
+   "file": "compiler.py",
+   "old": "    if len(set(names))!=len(names): raise AxiomError('compile_nodes: duplicate input name', code='INVALID_ARGUMENT')\n",
+   "new": ""
+  },
+  {
+   "id": "tree_no_recursion_wrap@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "tree_no_recursion_wrap",
+   "file": "compiler.py",
+   "old": "        try: return self._compile_nodes(names,nodes,output,graph=False)\n        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e\n    def compile_nodes",
+   "new": "        return self._compile_nodes(names,nodes,output,graph=False)\n    def compile_nodes"
+  },
+  {
+   "id": "nodes_no_recursion_wrap@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "nodes_no_recursion_wrap",
+   "file": "compiler.py",
+   "old": "        try: return self._compile_nodes(names,nodes,output)\n        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e\n    def _compile_nodes",
+   "new": "        return self._compile_nodes(names,nodes,output)\n    def _compile_nodes"
+  },
+  {
+   "id": "flatten_op_arity_unchecked@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "flatten_op_arity_unchecked",
+   "file": "compiler.py",
+   "old": "if len(t)==3 and t[0]!='name' and _hashable(t[0]): return False",
+   "new": "if t[0]!='name' and _hashable(t[0]): return False"
+  },
+  {
+   "id": "text_path_via_compile_tree@p3",
+   "origins": [
+    "phase3_1-port"
+   ],
+   "port_of": "text_path_via_compile_tree",
+   "file": "compiler.py",
+   "old": "return self._compile_nodes(*_flatten_tree(parse(source)),graph=False)",
+   "new": "return self.compile_tree(parse(source))"
+  }
+ ]
+}

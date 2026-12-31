@@ -1,0 +1,17 @@
+OK  current:nodes_memo_removed@p3: killed (expected killed) stage=2 66.1s killers=['test_phase2.Scale.test_compact_doubling_dag_512_nodes']
+OK  p3claim:f1_unknown_symbol_before_operands: killed (expected killed) stage=1 5.6s killers=['test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands']
+OK  p3claim:where_ignores_graph_flag: killed (expected killed) stage=1 5.7s killers=['test_phase3.M6Codes.test_text_semantic_error_code_without_location']
+OK  current:p31_ws_not_skipped: killed (expected killed) stage=1 5.6s killers=['test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace', 'test_phase3_1.ParseOffset.test_leading_whitespace', 'test_phase3_1.ParseOffset.test_newlines']
+OK  current:where_overwrites_inner_location: killed (expected killed) stage=1 5.7s killers=['test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value']
+OK  current:ai_oracle_first_shape_only: killed (expected killed) stage=1 4.8s killers=['test_phase3.M2Oracle.test_inputs_non_degenerate']
+OK  current:check_dup_names_allowed: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:flatten_op_arity_unchecked: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:nodes_memo_removed: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:nodes_no_recursion_wrap: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:nodes_right_first: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:text_path_via_compile_tree: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+OK  current:tree_no_recursion_wrap: not_applicable (expected not_applicable) stage=None 0.0s killers=[]
+tree hash verified current: 9c500aaee2619d85... (copy restored byte-identical, target untouched)
+tree hash verified p3claim: f625984db50c0a97... (copy restored byte-identical, target untouched)
+13 units in 93 s -> audit_out/mutation_clean_20261231T160646Z/results_all_shard1of6.json
+ALL EXPECTED RESULTS MATCHED

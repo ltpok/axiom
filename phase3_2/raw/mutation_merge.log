@@ -1,0 +1,23 @@
+{
+ "result_files": 6,
+ "units_expected": 98,
+ "units_run": 98,
+ "missing": [],
+ "unknown_units": [],
+ "run_more_than_once": [],
+ "status_mismatch": [],
+ "crashed": [],
+ "file_problems": [],
+ "summary": {
+  "current": {
+   "killed": 59,
+   "not_applicable": 7,
+   "survived": 2
+  },
+  "p3claim": {
+   "killed": 29,
+   "survived": 1
+  }
+ }
+}
+ALL MUTATION RESULTS MATCHED

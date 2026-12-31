@@ -1,0 +1,6 @@
+run directory: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part2_20261231T161740Z_23766
+PASS differential v07 vs 1B.1 seed 20261230: 0 mismatches
+PASS differential v07 vs 1B.1 seed 7: 0 mismatches
+checks passed: 2 of 2 expected
+evidence kept in: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part2_20261231T161740Z_23766
+ALL EXPECTED RESULTS MATCHED

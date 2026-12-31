@@ -1,0 +1,16 @@
+Phase 3.2 pre-registration (written 2026-12-31T16:02:08Z, before running test_harness.py anywhere)
+Target harness A: Phase 3.1 (repo at 1a2ac77 = 63c35e0 + ChatGPT response 0010; harness files unchanged since 63c35e0)
+Target harness B: Phase 3.2 (this phase)
+Probe  expected on A (3.1)                       expected on B (3.2)
+P1     FAIL (merge exits 0 despite duplicate)    PASS
+P6     FAIL (merge trusts stored status_match)   PASS
+P2a    FAIL (stale JSON read -> PASS lines)      PASS
+P2b    FAIL (stale JSON read -> PASS lines)      PASS
+P2c    FAIL (mv skipped, stale JSON read)        PASS
+P3     FAIL (os._exit and SyntaxError counted killed; control killed)   PASS (crash/import error -> 'crashed'; control killed)
+P4     FAIL (one v07_suite.log, overwritten)      PASS
+P5     FAIL (second run overwrites, exit 0)       PASS
+P7     FAIL (survivor evidence ignores exit 99)   PASS
+Overall: A exit 1 "HARNESS SELF-TESTS FAILED" with 0 of 9 passed; B exit 0 "ALL HARNESS SELF-TESTS PASSED".
+Production source (phase3_1/source_axiom_v07_phase3_1, phase3/source_axiom_v07_phase3) must remain byte-identical:
+ tree hashes 9c500aae...e4cb6e / f625984d...302251.

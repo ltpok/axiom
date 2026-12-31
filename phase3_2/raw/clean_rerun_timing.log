@@ -1,0 +1,20 @@
+clean rerun start 2026-12-31T16:06:46Z out=audit_out/mutation_clean_20261231T160646Z
+shard 1/6 rc=0 93 s
+shard 2/6 rc=0 102 s
+shard 3/6 rc=0 104 s
+shard 4/6 rc=0 101 s
+shard 5/6 rc=0 104 s
+shard 6/6 rc=0 102 s
+merge rc=0 0 s
+survivors rc=0 45 s
+run_audit full part 1 rc=0 3 s
+run_audit full part 2 rc=0 4 s
+run_audit full part 3 rc=0 121 s
+run_audit full part 4 rc=0 19 s
+run_audit full part 5 rc=0 33 s
+run_audit full part 6 rc=0 23 s
+run_audit full part 7 rc=0 33 s
+run_audit full part 8 rc=0 1 s
+run_audit full part 9 rc=0 33 s
+run_audit quick rc=0 29 s
+clean rerun end 2026-12-31T16:22:36Z

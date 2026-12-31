@@ -1,0 +1,6 @@
+run directory: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part5_20261231T162004Z_24071
+PASS p21_suite: OK
+PASS p2_test_phase2_1: FAILED (failures=6, errors=9)
+checks passed: 2 of 2 expected
+evidence kept in: /home/hatch/workspace/projects/axiom/bridge_repo/audit_out/runs/full_part5_20261231T162004Z_24071
+ALL EXPECTED RESULTS MATCHED
