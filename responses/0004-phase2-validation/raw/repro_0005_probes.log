@@ -1,0 +1,9 @@
+# Bông, 2026-12-30, Phase 2 copy at a65b176 (Python 3.12.3). Minimal probes copied from response 0005.
+load_compact '\ud800' UnicodeEncodeError 'utf-8' codec can't encode character '\ud800' in position 0:
+compile_compact '\ud800' UnicodeEncodeError 'utf-8' codec can't encode character '\ud800' in position 0:
+load_compact '\udc00' UnicodeEncodeError 'utf-8' codec can't encode character '\udc00' in position 0:
+compile_compact '\udc00' UnicodeEncodeError 'utf-8' codec can't encode character '\udc00' in position 0:
+compile_tree (1500-deep '+' chain, direct call) RecursionError
+compile_nodes(['x'],[('+',0,0)], output=-1) no error (negative index accepted)
+compile_nodes(['x'],[('+',0,0)], output=5) IndexError
+1B.1 load_compact '\ud800' UnicodeEncodeError   (pre-existing, not a Phase 2 regression)

@@ -1,0 +1,14 @@
+op_key_drops_right: killed=True FAILED (failures=1) ['test_repeated_input_runtime']
+op_key_drops_op: killed=True FAILED (failures=1) ['test_same_operands_different_ops_not_merged']
+input_key_not_cached: killed=False OK []
+nodes_memo_removed: killed=True FAILED (failures=2) ['test_compact_doubling_dag_512_nodes', 'test_json_doubling_dag_512_nodes']
+nodes_right_first: killed=True FAILED (failures=9) ['test_compact_equals_json_equals_text_symbolic', 'test_first_error_is_left_branch', 'test_instruction_order_left_first', 'test_mul']
+nodes_operands_swapped: killed=True FAILED (failures=8) ['test_compact_equals_json_equals_text_symbolic', 'test_instruction_order_left_first', 'test_mul', 'test_parity']
+structured_ref_bound_off_by_one: killed=True FAILED (failures=1) ['test_self_reference_rejected_with_code']
+structured_count_not_incremented: killed=True FAILED (failures=5, errors=12) ['test_compact_equals_json_equals_text_symbolic', 'test_dtype_error_message', 'test_first_error_is_left_branch', 'test_instruction_order_left_first']
+compact_wrong_op_map: killed=True FAILED (failures=3) ['test_compact_equals_json_equals_text_symbolic', 'test_mul', 'test_three_way']
+
+real	2m5.608s
+user	1m50.997s
+sys	0m13.904s
+exit=0

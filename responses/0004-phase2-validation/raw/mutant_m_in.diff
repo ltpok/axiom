@@ -1,0 +1,5 @@
+138,139c138
+<         key=('name',name)
+<         if key in self.cache: return self.cache[key]
+---
+>         key=('name',name,len(self.code))

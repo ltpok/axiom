@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+import sys, os, subprocess, time, resource, json
+t=time.time(); r=subprocess.run(['/usr/bin/python3']+sys.argv[1:])
+ru=resource.getrusage(resource.RUSAGE_CHILDREN)
+with open(os.environ.get('SHIM_LOG','/tmp/shim.log'),'a') as f:
+    f.write(json.dumps({'cwd':os.getcwd()[-60:],'argv':' '.join(sys.argv[1:])[-200:],'rc':r.returncode,'wall_s':round(time.time()-t,2),'peak_rss_mib':round(ru.ru_maxrss/1024,1),'user_s':round(ru.ru_utime,1),'sys_s':round(ru.ru_stime,1)})+'\n')
+sys.exit(r.returncode)

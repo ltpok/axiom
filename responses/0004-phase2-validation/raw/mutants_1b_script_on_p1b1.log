@@ -1,0 +1,6 @@
+no_invalidation: failures=3 errors=0 killed=True ['test_memoized_value_without_term_still_invalidated', 'test_memo_contradiction_after_caching', 'test_memo_invalidated_by_relevant_equalities']
+no_flag_merge: failures=1 errors=0 killed=True ['test_memoized_value_without_term_still_invalidated']
+no_flag_on_intern: failures=3 errors=0 killed=True ['test_memoized_value_without_term_still_invalidated', 'test_memo_contradiction_after_caching', 'test_memo_invalidated_by_relevant_equalities']
+memo_noninterned: failures=1 errors=0 killed=True ['test_external_term_folding_to_dim_not_cached_stale']
+no_runtime_memo_store: failures=0 errors=0 killed=False []
+exit=0

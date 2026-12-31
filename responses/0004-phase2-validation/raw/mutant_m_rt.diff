@@ -1,0 +1,4 @@
+187c187
+<             memo[d]=b if a==1 else a; return memo[d]
+---
+>             return b if a==1 else a
