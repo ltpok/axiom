@@ -5,7 +5,7 @@
       "category": "strings/parsing",
       "difficulty": 1,
       "prompt": "Count ASCII vowels in a line, ignoring case.",
-      "input_spec": "One text line.",
+      "input_spec": "One text line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -27,7 +27,7 @@
       "category": "strings/parsing",
       "difficulty": 1,
       "prompt": "Reverse the order of words separated by single spaces.",
-      "input_spec": "One line; no leading or trailing spaces.",
+      "input_spec": "One line; no leading or trailing spaces. Each line has at most 256 ASCII characters. The empty line is allowed.",
       "output_spec": "Print the reversed word sequence. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -49,7 +49,7 @@
       "category": "strings/parsing",
       "difficulty": 1,
       "prompt": "Check whether a line is a palindrome after removing ASCII spaces and ignoring ASCII case.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print YES or NO. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -71,7 +71,7 @@
       "category": "strings/parsing",
       "difficulty": 2,
       "prompt": "Replace each run of one or more ASCII spaces with a single hyphen and remove leading and trailing spaces.",
-      "input_spec": "One line containing ASCII letters and spaces.",
+      "input_spec": "One line containing ASCII letters and spaces. Each line has at most 256 ASCII characters.",
       "output_spec": "Print the transformed line. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -93,7 +93,7 @@
       "category": "strings/parsing",
       "difficulty": 2,
       "prompt": "Decode a run-length encoded line. Each run is an ASCII letter followed by one or more decimal digits giving its positive count.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print the decoded text, or ERROR for malformed input. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -115,7 +115,7 @@
       "category": "strings/parsing",
       "difficulty": 2,
       "prompt": "Find the first zero-based position of a substring.",
-      "input_spec": "First line text, second line nonempty pattern.",
+      "input_spec": "First line text, second line nonempty pattern. Each line has at most 256 ASCII characters.",
       "output_spec": "Print the index or -1. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -137,7 +137,7 @@
       "category": "strings/parsing",
       "difficulty": 3,
       "prompt": "Check whether a line has balanced parentheses. Ignore all characters other than parentheses.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Each line has at most 256 ASCII characters.",
       "output_spec": "Print YES or NO. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -159,7 +159,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 1,
       "prompt": "Compute the sum of integers from 1 through n.",
-      "input_spec": "One nonnegative integer n.",
+      "input_spec": "One nonnegative integer n. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the sum. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -181,7 +181,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 1,
       "prompt": "Compute the greatest common divisor of two nonnegative integers. Define gcd(0,0)=0.",
-      "input_spec": "Two integers separated by one space.",
+      "input_spec": "Two integers separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the gcd. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -203,7 +203,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 2,
       "prompt": "Find the second largest distinct integer in a list.",
-      "input_spec": "First line n, second line n integers.",
+      "input_spec": "First line n, second line n integers. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the second largest distinct value, or NONE if fewer than two distinct values. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -225,7 +225,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 2,
       "prompt": "Rotate a list left by k positions.",
-      "input_spec": "First line n and k, second line n integers. k is nonnegative; n may be zero.",
+      "input_spec": "First line n and k, second line n integers. k is nonnegative; n may be zero. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print space-separated integers, or an empty line if n=0. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -247,7 +247,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 2,
       "prompt": "Compute the length of the longest contiguous strictly increasing run.",
-      "input_spec": "First line n, second line n integers.",
+      "input_spec": "First line n, second line n integers. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the length; an empty list has length 0. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -269,7 +269,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 3,
       "prompt": "Count pairs of indices i<j whose values sum to a target.",
-      "input_spec": "First line n and target, second line n integers.",
+      "input_spec": "First line n and target, second line n integers. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -291,7 +291,7 @@
       "category": "arithmetic/algorithms",
       "difficulty": 3,
       "prompt": "Compute the lower median of a nonempty list after sorting.",
-      "input_spec": "First line n, second line n integers; n>=1.",
+      "input_spec": "First line n, second line n integers; n>=1. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the element at index floor((n-1)/2). Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -313,7 +313,7 @@
       "category": "structured data with records/unions",
       "difficulty": 1,
       "prompt": "Read a record with integer fields x and y and print their sum.",
-      "input_spec": "One line with x and y separated by one space.",
+      "input_spec": "One line with x and y separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -335,7 +335,7 @@
       "category": "structured data with records/unions",
       "difficulty": 1,
       "prompt": "Read records with an integer field amount and sum all amounts.",
-      "input_spec": "First line n, followed by n lines each containing one integer amount.",
+      "input_spec": "First line n, followed by n lines each containing one integer amount. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -357,7 +357,7 @@
       "category": "structured data with records/unions",
       "difficulty": 2,
       "prompt": "Read records with a string field name. Print the names in reverse input order, one per line. For an empty list print a single empty line.",
-      "input_spec": "First line n, followed by n nonempty name lines.",
+      "input_spec": "First line n, followed by n nonempty name lines. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print names separated by LF. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -380,7 +380,7 @@
       "category": "structured data with records/unions",
       "difficulty": 2,
       "prompt": "Read tagged events. A credit event adds its amount; a debit event subtracts its amount. Starting from zero, apply events in order.",
-      "input_spec": "First line n, followed by n lines of kind and nonnegative amount separated by one space. Kinds are credit or debit.",
+      "input_spec": "First line n, followed by n lines of kind and nonnegative amount separated by one space. Kinds are credit or debit. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the final balance. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -402,7 +402,7 @@
       "category": "structured data with records/unions",
       "difficulty": 2,
       "prompt": "Group records by their string field category and sum their integer field value. Print groups in order of first appearance.",
-      "input_spec": "First line n, followed by n lines of category and integer value separated by one space.",
+      "input_spec": "First line n, followed by n lines of category and integer value separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print category:sum on separate lines, or an empty line for no groups. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -425,7 +425,7 @@
       "category": "structured data with records/unions",
       "difficulty": 2,
       "prompt": "Select the record with the highest integer score; ties go to the earliest record.",
-      "input_spec": "First line n>=1, followed by n lines of name and score.",
+      "input_spec": "First line n>=1, followed by n lines of name and score. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print the winning name. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -447,7 +447,7 @@
       "category": "structured data with records/unions",
       "difficulty": 3,
       "prompt": "Merge two lists of records by integer id. The second list replaces records with the same id; retain first-list order and append new second-list ids in their order. IDs are unique within each list.",
-      "input_spec": "First line n m, followed by n records then m records; each record is id and name separated by one space.",
+      "input_spec": "First line n m, followed by n records then m records; each record is id and name separated by one space. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print id:name lines, or an empty line if both lists are empty. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -470,7 +470,7 @@
       "category": "structured data with records/unions",
       "difficulty": 3,
       "prompt": "Count transitions between adjacent status values in a list of records.",
-      "input_spec": "First line n, followed by n lines each containing one status string.",
+      "input_spec": "First line n, followed by n lines each containing one status string. All integer values are signed 32-bit; counts are at most 1000; all intermediate arithmetic fits signed 64-bit.",
       "output_spec": "Print one integer. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -492,7 +492,7 @@
       "category": "tensor",
       "difficulty": 1,
       "prompt": "Add two integer matrices of equal dimensions.",
-      "input_spec": "First line rows and columns, followed by rows lines for each matrix. Dimensions are positive.",
+      "input_spec": "First line rows and columns, followed by rows lines for each matrix. Dimensions are positive. All dimensions are at most 20; entries are signed 32-bit integers; all intermediate sums/products fit signed 64-bit.",
       "output_spec": "Print the sum matrix as space-separated rows. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -514,7 +514,7 @@
       "category": "tensor",
       "difficulty": 2,
       "prompt": "Multiply two integer matrices.",
-      "input_spec": "First line m k n, then m rows of k integers, then k rows of n integers. Dimensions are positive.",
+      "input_spec": "First line m k n, then m rows of k integers, then k rows of n integers. Dimensions are positive. All dimensions are at most 20; entries are signed 32-bit integers; all intermediate sums/products fit signed 64-bit.",
       "output_spec": "Print the product as space-separated rows. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -536,7 +536,7 @@
       "category": "tensor",
       "difficulty": 2,
       "prompt": "Compute the sum of each row of an integer matrix.",
-      "input_spec": "First line rows and columns, followed by matrix rows. Dimensions are positive.",
+      "input_spec": "First line rows and columns, followed by matrix rows. Dimensions are positive. All dimensions are at most 20; entries are signed 32-bit integers; all intermediate sums/products fit signed 64-bit.",
       "output_spec": "Print row sums separated by spaces. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -558,7 +558,7 @@
       "category": "tensor",
       "difficulty": 3,
       "prompt": "Apply a 2 by 2 sum window to every adjacent 2 by 2 block of an integer matrix, with stride one and no padding.",
-      "input_spec": "First line rows and columns, each at least 2, followed by matrix rows.",
+      "input_spec": "First line rows and columns, each at least 2, followed by matrix rows. All dimensions are at most 20; entries are signed 32-bit integers; all intermediate sums/products fit signed 64-bit.",
       "output_spec": "Print the resulting matrix. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -602,7 +602,7 @@
       "category": "error handling / bad input",
       "difficulty": 1,
       "prompt": "Divide two signed integers using truncation toward zero. Reject division by zero.",
-      "input_spec": "One line with two signed integers separated by one space.",
+      "input_spec": "One line with two signed integers separated by one space. Both inputs are signed 32-bit integers.",
       "output_spec": "Print quotient or ERROR. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -624,7 +624,7 @@
       "category": "error handling / bad input",
       "difficulty": 2,
       "prompt": "Read a date in YYYY-MM-DD form and validate the Gregorian month and day, including leap years.",
-      "input_spec": "One line.",
+      "input_spec": "One line. Year is 0001 through 9999; all fields have exactly the displayed digit widths.",
       "output_spec": "Print VALID or ERROR. Output ends with exactly one LF; no other text.",
       "tests": [
         {
@@ -646,8 +646,8 @@
       "category": "error handling / bad input",
       "difficulty": 3,
       "prompt": "Read a sequence of stack operations. PUSH n adds an integer; POP removes and prints the top; invalid operation or POP on empty stack stops and prints ERROR. If no POP output occurs, print an empty line.",
-      "input_spec": "First line operation count, followed by that many operation lines.",
-      "output_spec": "Print each popped value on its own line, or ERROR at the first failure. Prior outputs remain. Output ends with exactly one LF; no other text.",
+      "input_spec": "First line operation count, followed by that many operation lines. Valid integer values are signed 32-bit; counts are at most 1000.",
+      "output_spec": "Print each popped value on its own line, or ERROR at the first failure. Prior outputs remain. If no output occurs at all, print an empty line. Output ends with exactly one LF; no other text.",
       "tests": [
         {
           "stdin": "3\nPUSH 1\nPUSH 2\nPOP\n",
