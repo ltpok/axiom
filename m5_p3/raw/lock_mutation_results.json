@@ -1,0 +1,163 @@
+{
+ "summary": {
+  "source_tree_hash_before": "3cf74468de6526c3c424fa90a5b1adcb423576c1a724942cf0f6876e3a675a75",
+  "source_tree_hash_after": "3cf74468de6526c3c424fa90a5b1adcb423576c1a724942cf0f6876e3a675a75",
+  "unchanged": true,
+  "mutants": 8,
+  "lock_killed": 8,
+  "test_m5p3_killed": 8,
+  "old_suite_killed": 6,
+  "all_killed_by_lock": true
+ },
+ "results": [
+  {
+   "mutant": "g_bcast_one_left",
+   "file": "axiom.py",
+   "lock_killed": true,
+   "lock_mismatches": 134,
+   "lock_detail": {
+    "compile_accept_mismatch": 93,
+    "compile_code_undeclared": 41
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=3)"
+   ],
+   "old_suite_killed": false,
+   "old_suite_tail": [
+    "OK (skipped=3)"
+   ]
+  },
+  {
+   "mutant": "g_equal_no_conflict",
+   "file": "axiom.py",
+   "lock_killed": true,
+   "lock_mismatches": 1,
+   "lock_detail": {
+    "compile_code_undeclared": 1
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=1)"
+   ],
+   "old_suite_killed": false,
+   "old_suite_tail": [
+    "OK (skipped=3)"
+   ]
+  },
+  {
+   "mutant": "g_evaldim_accept",
+   "file": "axiom.py",
+   "lock_killed": true,
+   "lock_mismatches": 12060,
+   "lock_detail": {
+    "run_code_undeclared": 1096,
+    "crash": 10964
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=1)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (errors=3, skipped=3)"
+   ]
+  },
+  {
+   "mutant": "g_matmul_wrong_dim",
+   "file": "axiom.py",
+   "lock_killed": true,
+   "lock_mismatches": 4222,
+   "lock_detail": {
+    "compile_accept_mismatch": 50,
+    "compile_code_undeclared": 10,
+    "run_accept_mismatch": 499,
+    "run_code_undeclared": 337,
+    "crash": 3326
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=6)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (errors=13, skipped=3)"
+   ]
+  },
+  {
+   "mutant": "c_fold_one_right",
+   "file": "compiler.py",
+   "lock_killed": true,
+   "lock_mismatches": 86,
+   "lock_detail": {
+    "compile_accept_mismatch": 80,
+    "run_code_undeclared": 6
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=1)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (failures=2, errors=3, skipped=3)"
+   ]
+  },
+  {
+   "mutant": "c_equal_drop_guard",
+   "file": "compiler.py",
+   "lock_killed": true,
+   "lock_mismatches": 871,
+   "lock_detail": {
+    "run_code_undeclared": 146,
+    "crash": 725
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=1)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (errors=1, skipped=3)"
+   ]
+  },
+  {
+   "mutant": "c_runtime_accept",
+   "file": "compiler.py",
+   "lock_killed": true,
+   "lock_mismatches": 5353,
+   "lock_detail": {
+    "run_code_undeclared": 168,
+    "crash": 5185
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=1)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (errors=4, skipped=3)"
+   ]
+  },
+  {
+   "mutant": "c_matmul_wrong_dim",
+   "file": "compiler.py",
+   "lock_killed": true,
+   "lock_mismatches": 4796,
+   "lock_detail": {
+    "compile_accept_mismatch": 46,
+    "compile_code_undeclared": 5,
+    "run_accept_mismatch": 499,
+    "run_code_undeclared": 910,
+    "crash": 3336
+   },
+   "test_m5p3_killed": true,
+   "test_m5p3_tail": [
+    "FAILED (failures=6)"
+   ],
+   "old_suite_killed": true,
+   "old_suite_tail": [
+    "FAILED (failures=11, errors=7, skipped=3)"
+   ]
+  }
+ ]
+}

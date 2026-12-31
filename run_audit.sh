@@ -28,13 +28,16 @@ part 6  [full only] Phase 2.1 differentials vs Phase 2                     ~23 s
 part 7  Phase 3 suite + 2.1 negative control + differentials 2.1 vs 3      full ~32 s, quick ~12 s
 part 8  [full only] guard order + dump 2.1 vs 3                            ~1 s
 part 9  Phase 3.1 suite + Phase 3 negative control + differentials 3 vs 3.1 full ~33 s, quick ~13 s
-whole run: full ~4.5 min, quick ~30 s. Each run also checks the NUMBER of PASS lines per part (full 7 2 2 5 2 7 11 1 12, quick 7 0 2 0 2 0 7 0 7).
+part 10 M5-P3 suite (179) + cross-solver lock Graph vs Compiler            full ~50 s (3 seeds x 10000), quick ~10 s
+whole run: full ~4.5 min, quick ~30 s. Each run also checks the NUMBER of PASS lines per part (full 7 2 2 5 2 7 11 1 12 4, quick 7 0 2 0 2 0 7 0 7 2).
 Phase 3.2 changed only the harness (production source byte-identical to Phase 3.1), so the parts and counts are unchanged.
+M5-P3 added part 10 (production source still byte-identical to Phase 3.1; only tests + cross_solver_lock.py added).
+The lock's own mutation check is separate: python3 m5_p3/scripts/lock_mutation_check.py m5_p3/source_axiom_v07_m5p3
 (durations measured on 1.5 shared CPUs; see phase3_2/raw/clean_rerun_timing.log)
 L
 exit 0; fi
-case "$MODE" in full|quick) ;; *) echo "usage: sh run_audit.sh [full|quick] [1-9]  |  sh run_audit.sh list"; exit 2;; esac
-case "$PART" in all|1|2|3|4|5|6|7|8|9) ;; *) echo "unknown part '$PART' (use 1-9 or omit)"; exit 2;; esac
+case "$MODE" in full|quick) ;; *) echo "usage: sh run_audit.sh [full|quick] [1-10]  |  sh run_audit.sh list"; exit 2;; esac
+case "$PART" in all|1|2|3|4|5|6|7|8|9|10) ;; *) echo "unknown part '$PART' (use 1-10 or omit)"; exit 2;; esac
 O=${AXIOM_AUDIT_OUT:-"$R/audit_out/runs/${MODE}_part${PART}_$(date -u +%Y%m%dT%H%M%SZ)_$$"}
 if [ -e "$O" ] && [ -n "$(ls -A "$O" 2>/dev/null)" ]; then echo "REFUSING to reuse non-empty output directory $O"; exit 2; fi
 mkdir -p "$O" || exit 2; echo "run directory: $O"
@@ -143,9 +146,18 @@ done
 dif "malformed-input differential 3 vs 3.1 (incl. M6 codes)" mismatch diff_malformed.json diff31_malformed.json diff31_malformed.log python3 -W ignore "$S31/differential_malformed.py" "$P3" "$P31" $K 5
 if [ "$MODE" != quick ]; then grd "guard order + named dump 3 vs 3.1" diff31_guard_order.log python3 "$S31/guard_order_and_dump.py" "$P3" "$P31"; fi
 fi
-# expected PASS counts per part 1..9 (full / quick); measured with the run() fix and cross-checked against the Phase 3 harness output
-EXPECTED_FULL="7 2 2 5 2 7 11 1 12"; EXPECTED_QUICK="7 0 2 0 2 0 7 0 7"
-WANT=0; i=0; for k in 1 2 3 4 5 6 7 8 9; do i=$((i+1)); if want $k; then
+# ---- M5-P3 (Phillip: keep both solvers, lock them with a permanent differential; no merge) ----
+PM5="$R/m5_p3/source_axiom_v07_m5p3"
+if want 10; then
+if [ "$MODE" = quick ]; then run m5p3_suite "OK (skipped=3)" "$PM5"; else run m5p3_suite "OK" "$PM5"; fi        # 179 tests
+if [ "$MODE" = quick ]; then SEEDS=20261231; K=2000; else SEEDS="101 202 303"; K=10000; fi
+for sd in $SEEDS; do
+  dif "cross-solver lock Graph vs Compiler seed $sd" total_mismatches cross_solver_lock.json m5p3_lock_seed$sd.json m5p3_lock_seed$sd.log python3 -W ignore "$PM5/cross_solver_lock.py" "$PM5" $K $sd
+done
+fi
+# expected PASS counts per part 1..10 (full / quick); measured with the run() fix and cross-checked against the Phase 3 harness output
+EXPECTED_FULL="7 2 2 5 2 7 11 1 12 4"; EXPECTED_QUICK="7 0 2 0 2 0 7 0 7 2"
+WANT=0; i=0; for k in 1 2 3 4 5 6 7 8 9 10; do i=$((i+1)); if want $k; then
   if [ "$MODE" = quick ]; then c=$(echo $EXPECTED_QUICK | cut -d' ' -f$i); else c=$(echo $EXPECTED_FULL | cut -d' ' -f$i); fi; WANT=$((WANT+c)); fi; done
 if [ "$NPASS" -eq "$WANT" ]; then echo "checks passed: $NPASS of $WANT expected"; else echo "MISMATCH number of passed checks: got $NPASS want $WANT"; FAIL=1; fi
 find "$R" -name __pycache__ -exec rm -rf {} + 2>/dev/null; rm -rf "$T"

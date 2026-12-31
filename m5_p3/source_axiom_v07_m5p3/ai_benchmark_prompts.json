@@ -1,0 +1,47 @@
+[
+  {
+    "case": "linear",
+    "format": "text",
+    "prompt": "Compute x @ w + b. Return only a text expression using x, w, b and operators @ + *."
+  },
+  {
+    "case": "linear",
+    "format": "json",
+    "prompt": "Compute x @ w + b. Return only JSON with inputs [\"x\",\"w\",\"b\"], nodes as [op,left,right], and output. Ops: matmul, add, mul. References start with inputs."
+  },
+  {
+    "case": "linear",
+    "format": "compact",
+    "prompt": "Compute x @ w + b. Return only compact graph. Inputs x,w,b are references 0,1,2. M=matmul, A=add, P=elementwise multiply. Each operation creates the next reference. Single digits or {10} for larger references. Last operation is output unless O<ref> is supplied."
+  },
+  {
+    "case": "mixed",
+    "format": "text",
+    "prompt": "Compute (x @ w + b) * x. Return only a text expression using x, w, b and operators @ + *."
+  },
+  {
+    "case": "mixed",
+    "format": "json",
+    "prompt": "Compute (x @ w + b) * x. Return only JSON with inputs [\"x\",\"w\",\"b\"], nodes as [op,left,right], and output. Ops: matmul, add, mul. References start with inputs."
+  },
+  {
+    "case": "mixed",
+    "format": "compact",
+    "prompt": "Compute (x @ w + b) * x. Return only compact graph. Inputs x,w,b are references 0,1,2. M=matmul, A=add, P=elementwise multiply. Each operation creates the next reference. Single digits or {10} for larger references. Last operation is output unless O<ref> is supplied."
+  },
+  {
+    "case": "branch",
+    "format": "text",
+    "prompt": "Compute (x @ w) + (x * b). Return only a text expression using x, w, b and operators @ + *."
+  },
+  {
+    "case": "branch",
+    "format": "json",
+    "prompt": "Compute (x @ w) + (x * b). Return only JSON with inputs [\"x\",\"w\",\"b\"], nodes as [op,left,right], and output. Ops: matmul, add, mul. References start with inputs."
+  },
+  {
+    "case": "branch",
+    "format": "compact",
+    "prompt": "Compute (x @ w) + (x * b). Return only compact graph. Inputs x,w,b are references 0,1,2. M=matmul, A=add, P=elementwise multiply. Each operation creates the next reference. Single digits or {10} for larger references. Last operation is output unless O<ref> is supplied."
+  }
+]

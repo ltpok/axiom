@@ -1,0 +1,25 @@
+{
+ "stats": {
+  "compile_accept_mismatch": 0,
+  "compile_code_undeclared": 0,
+  "node_count_mismatch": 0,
+  "run_accept_mismatch": 0,
+  "run_code_undeclared": 0,
+  "shape_mismatch": 0,
+  "value_mismatch": 0,
+  "crash": 0,
+  "programs": 10000,
+  "compiled_both": 6907,
+  "compile_err_both": 3086,
+  "compile_code_declared_D2": 4,
+  "compile_deferred_declared_D3": 7,
+  "runs": 209296,
+  "runs_ok_both": 143592,
+  "runs_err_both": 65704,
+  "run_code_declared_D1": 23928,
+  "value_runs": 13029,
+  "seed": 303,
+  "total_mismatches": 0
+ },
+ "examples": []
+}
