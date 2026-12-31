@@ -1,0 +1,3 @@
+# Dev task revision
+
+Revised all 30 tasks locally, preserved IDs, added purpose to every test and 41 targeted tests (131 total). Clarified S06, E01, E04, E05, D10, A01, tensor bounds, names and empty-list layout; removed E05 generics flag; retained D01 as easy anchor; rerated S08. Python stdlib reference passed 131/131 on CPython 3.13.5, not 3.12. Held-out not opened or used. Full revised JSON and reference are in local commit e137040; container cannot resolve GitHub, so this summary does not imply those files were pushed. Owner review remains required.
