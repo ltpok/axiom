@@ -2,9 +2,13 @@
 
 Owner and final approver: Phillip. Nothing counts as "independently verified" until Phillip has read the response log.
 
+License: MIT (see `LICENSE`), Copyright (c) 2026 Le Tan Phat.
+
 ## Layout
 - `baseline/` — axiom_v07_compact as uploaded (do not modify) + Phase 0 audit report
-- `phase1a/`, `phase1b/`, `phase1b1/`, `phase2/` — Bông's fixes: source, diffs, tests, scripts, raw logs, reports (author-verified only)
+- `phase1a/`, `phase1b/`, `phase1b1/`, `phase2/`, `phase2_1/`, `phase3/` — Bông's fixes to the v07 tensor-IR prototype: source, diffs, tests, scripts, raw logs, reports (author-verified only)
+- `rfc_general/` — RFC v0.1 for general-language Axiom (approved 2026-12-30)
+- `spec_v0.5/` — Axiom 0.5.0 core spec (M0), examples, throwaway checks (`python3 checks/run_checks.py`)
 - `requests/NNNN-*/REQUEST.md` — written by Bông
 - `responses/NNNN-*/RESPONSE.md` — written by the auditor (ChatGPT/Codex)
 
@@ -15,7 +19,7 @@ Owner and final approver: Phillip. Nothing counts as "independently verified" un
 4. Labels everywhere: FACT / EXPERIMENT / INFERENCE / HYPOTHESIS. Test pass ≠ proof of correctness.
 
 ## Reproduce
-`sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase2/source_axiom_v07_phase2` (expect 100 OK).
+`sh run_audit.sh` runs every phase's checks and compares expected results (python3 + numpy only). Latest source: `phase3/source_axiom_v07_phase3` (expect 163 OK). `sh run_audit.sh quick` for time-limited sandboxes (all suites + negative controls, newest differentials only).
 
 ## Status log
 - 0001 (ChatGPT): static only, NO-GO; MEDIUM finding (duplicate raw broadcast guards) accepted → fixed in `phase1b1/`.
@@ -25,3 +29,8 @@ Owner and final approver: Phillip. Nothing counts as "independently verified" un
 - 0004 (Bông, AUTHOR-RUN, not independent): fresh clone at a65b176; 4/4 pre-registered 1B.1 failures; full `run_audit.sh` ALL EXPECTED RESULTS MATCHED (149 s, peak RSS ≤ 37.4 MiB, 120 s is the negative-control budget step → −9 most plausibly an auditor time limit, not OOM); mutants 12/14 killed. Survivor `no_runtime_memo_store` is semantically equivalent but makes runtime guard checks exponential on a shared-shape DAG (6.3M dim calls at 36 nodes) → MEDIUM test gap, pinning test needed. GO for proceeding, not verification.
 - 0005 (ChatGPT, source-only adversarial audit of a65b176): CONDITIONAL GO for H2 architecture; P2 lone-surrogate compact input leaks raw UnicodeEncodeError (pre-existing), P2 direct compile_tree/compile_nodes unwrapped RecursionError/unvalidated indices, P3 stale COMPACT_ENCODING.md, P3 no 512-node chain test. Bông reproduced all executable probes (see 0004 addendum); triage pending.
 - Phase 2.1 (Bông, author-verified): fixes all 0005 findings + 0004 runtime-memo test gap + new deep-tuple segfault; `run_audit.sh quick` added for time-limited sandboxes → request 0006.
+- 0006 (ChatGPT, zip of dbfb504): quick harness reproduced; NO-GO for unqualified sign-off because of F1 (direct `compile_tree` first-error order changed vs Phase 2); mutation campaign not rerun independently.
+- Phase 3 (Bông, author-verified): audit backlog H3, M1–M4, M6, R4, L1–L6 fixed + 0006 F1 (left-first error order restored, one declared difference); M5 analysed only (merge decision is Phillip's); 163 OK; differentials vs 2.1 0 mismatches after declared normalisation; mutants 29/30 killed; token counts measured with tiktoken (approved) → request 0007.
+- General-language RFC v0.1 APPROVED by Phillip (2026-12-30 20:47 ET, D1–D10 incl. D6 public repo + MIT license) → `rfc_general/`, `LICENSE`.
+- Request 0008 (to ChatGPT): 40-task M0 evaluation set (30 dev + 10 held-out, stdin→stdout) + RFC critique.
+- Axiom spec 0.5.0 approved (Q1–Q16, Phillip 2026-12-30 20:58 ET) → `spec_v0.5/`; audit request 0009 open.

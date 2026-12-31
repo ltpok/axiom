@@ -1,0 +1,26 @@
+H3 | rc=0 trial_rows=1 (2 trials in input) failed_trial_reported=False summary=None
+L5 | python -O with attempt=0 row: rc=0 stdout_rows=1 stderr_tail=[]
+M1 | dump(x@w)==dump(w@x): True  first line: '%0 = input () : float64(2, 2)'
+M2 | linear: candidates=2703 false_accepts=4 ['((b*b)+(x@w))', '((b@b)+(x@w))', '((x@w)+(b*b))', '((x@w)+(b@b))'] true_equivalents=2 rejected_equivalents=0 []
+M2 | mixed: candidates=2703 false_accepts=0 [] true_equivalents=0 rejected_equivalents=0 []
+M2 | branch: candidates=2703 false_accepts=0 [] true_equivalents=4 rejected_equivalents=0 []
+M3 | {"tokens": null, "tokens_status": "<absent>", "tokens_unavailable_reason": "<absent>"} {"tokenizer_error": "ModuleNotFoundError: No module named 'tiktoken'", "tokenizer_status": null}
+M4 | ['cc_O2_only', 'frontend', 'frontend_to_executable_O2', 'source_bytes', 'tokens'] || ['median_us', 'p25_us', 'p75_us'] || null
+M6 | AxiomError: Shape contradiction: 2 != 3 | code=None node=None value=None
+M6 | compact AxiomError: Shape contradiction: 2 != 3 | code=None node=None value=None
+M6 | text Unexpected character at 3: ' ' | code=None offset=None
+R4 | dump RecursionError
+R4 | shallow dump: '%0 = input () : float64(x0,)\n%1 = input () : float64(x1,)\n%2 = add (0, 1) : float64(Broadcast(left=x0, right=x1),)\n%3 = input () : float64(x2,)\n%4 = add (2, 3) : float64(Broadcast(left=Broadcast(left=x0, right=x1), right=x2),)'
+L1 | zero_k: build FAIL [-Werror=type-limits]
+L1 | zero_n: build FAIL [-Werror=type-limits]
+L1 | zero_add: build FAIL [-Werror=type-limits]
+L2 | structured str 600k chars / 1.2MB UTF-8: INVALID_SCHEMA
+L2 | structured bytes 1.2MB: INVALID_SOURCE
+L2 | compact 1,000,001 bytes: INVALID_SOURCE
+L3 | O0 accepted: '%0 = input () : float64(2, 2)'
+L3 | doc mentions O0/zero-operation output: False
+L4 | parse 20005 chars: 14.2 ms
+L4 | parse 40005 chars: 31.1 ms
+L4 | parse 80005 chars: 87.7 ms
+L4 | parse 160005 chars: 256.5 ms
+L6 | {"axiom.__version__": null, "axiom docstring": "Axiom 0.4", "DESIGN.md": "# Axiom 0.4.1 — Correctness patch", "COMPACT_ENCODING.md": "# Compact Structured Encoding v0.1", "STRUCTURED_IR.md": "# Axiom Structured IR v0.1"}

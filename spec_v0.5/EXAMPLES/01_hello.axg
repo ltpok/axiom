@@ -1,0 +1,52 @@
+{
+ "axiom_graph": "0.5.0",
+ "root": 0,
+ "nodes": [
+  {
+   "id": 0,
+   "kind": "Program",
+   "items": [
+    1
+   ]
+  },
+  {
+   "id": 1,
+   "kind": "Fn",
+   "name": "main",
+   "params": [],
+   "ret": 2,
+   "io": true,
+   "body": 3
+  },
+  {
+   "id": 2,
+   "kind": "TNamed",
+   "name": "Unit",
+   "args": []
+  },
+  {
+   "id": 3,
+   "kind": "Block",
+   "stmts": [],
+   "result": 4
+  },
+  {
+   "id": 4,
+   "kind": "Call",
+   "callee": 5,
+   "args": [
+    6
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "Var",
+   "name": "print"
+  },
+  {
+   "id": 6,
+   "kind": "String",
+   "value": "Hello, Axiom!"
+  }
+ ]
+}

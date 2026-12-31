@@ -1,0 +1,8 @@
+fn main() -> Result[Unit, String] !io {
+  let lines = read_lines();
+  let total = for line in lines fold acc = 0 {
+    acc + parse_int(trim(line))?
+  };
+  print("sum = " ++ int_to_string(total));
+  Ok(())
+}

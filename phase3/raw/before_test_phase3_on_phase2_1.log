@@ -1,0 +1,418 @@
+test_malformed_left_semantic_right (test_phase3.F1TreeFirstError.test_malformed_left_semantic_right) ... ERROR
+test_op_error_after_malformed_child_right (test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right) ... ERROR
+test_semantic_left_malformed_right (test_phase3.F1TreeFirstError.test_semantic_left_malformed_right) ... ERROR
+test_shape_error_left_malformed_right (test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right) ... ERROR
+test_unknown_symbol_rejected_after_operands (test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands) ... ERROR
+test_failed_trial_is_reported_with_success_rate (test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate) ... ERROR
+test_harness_errors_excluded_from_denominator (test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator) ... ERROR
+test_validation_survives_python_O (test_phase3.H3FailedTrials.test_validation_survives_python_O) ... FAIL
+test_empty_broadcast_still_rejected (test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected) ... ERROR
+test_zero_dims_warning_clean_and_correct (test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct) ... FAIL
+test_structured_counts_utf8_bytes (test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes) ... FAIL
+test_structured_lone_surrogate_invalid_source (test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source) ... FAIL
+test_o0_documented (test_phase3.L3CompactO0.test_o0_documented) ... FAIL
+test_no_per_token_slicing (test_phase3.L4ParserLinear.test_no_per_token_slicing) ... FAIL
+test_single_version_string (test_phase3.L6Version.test_single_version_string) ... ERROR
+test_benchmark_parity_detects_swap (test_phase3.M1DumpNames.test_benchmark_parity_detects_swap) ... ERROR
+test_names_false_is_the_legacy_text (test_phase3.M1DumpNames.test_names_false_is_the_legacy_text) ... ERROR
+test_operand_swap_visible_in_dump (test_phase3.M1DumpNames.test_operand_swap_visible_in_dump) ... FAIL
+test_former_false_accepts_rejected (test_phase3.M2Oracle.test_former_false_accepts_rejected) ... ERROR
+test_inputs_non_degenerate (test_phase3.M2Oracle.test_inputs_non_degenerate) ... ERROR
+test_native_oracle_rejects_false_accept_and_accepts_json_compact (test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact) ... ERROR
+test_runtime_oracle_applies_native_abi (test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi) ... ERROR
+test_true_equivalents_accepted (test_phase3.M2Oracle.test_true_equivalents_accepted) ... ERROR
+test_replay_source_tokens_with_tokenizer (test_phase3.M3Tokens.test_replay_source_tokens_with_tokenizer) ... ERROR
+test_replay_tokens_from_logs_or_unavailable (test_phase3.M3Tokens.test_replay_tokens_from_logs_or_unavailable) ... ERROR
+test_tokens_unavailable_is_explicit (test_phase3.M3Tokens.test_tokens_unavailable_is_explicit) ... ERROR
+test_stage_breakdown_spread_and_noise_flag (test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag) ... ERROR
+test_too_few_samples_rejected (test_phase3.M4Method.test_too_few_samples_rejected) ... ERROR
+test_compact_semantic_error_has_code_and_value (test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value) ... ERROR
+test_every_raise_site_has_a_code (test_phase3.M6Codes.test_every_raise_site_has_a_code) ... FAIL
+test_finish_path_contradiction_located (test_phase3.M6Codes.test_finish_path_contradiction_located) ... ERROR
+test_finish_path_location_is_first_creating_node (test_phase3.M6Codes.test_finish_path_location_is_first_creating_node) ... ERROR
+test_json_semantic_error_has_code_and_node (test_phase3.M6Codes.test_json_semantic_error_has_code_and_node) ... ERROR
+test_parse_error_offset (test_phase3.M6Codes.test_parse_error_offset) ... ERROR
+test_runtime_errors_have_codes (test_phase3.M6Codes.test_runtime_errors_have_codes) ... ERROR
+test_text_semantic_error_code_without_location (test_phase3.M6Codes.test_text_semantic_error_code_without_location) ... ERROR
+test_messages_unchanged (test_phase3.PinMessages.test_messages_unchanged) ... ok
+test_tokenizer_equivalent_on_random_whitespace (test_phase3.PinParser.test_tokenizer_equivalent_on_random_whitespace) ... ok
+test_symbolic_dump_matches_repr (test_phase3.PinShallowDump.test_symbolic_dump_matches_repr) ... ok
+test_dump_512_deep_symbolic_chain (test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain) ... ERROR
+
+======================================================================
+ERROR: test_malformed_left_semantic_right (test_phase3.F1TreeFirstError.test_malformed_left_semantic_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 268, in test_malformed_left_semantic_right
+    self.assertEqual(self.msg(('+', ('-', ('name', 'x')), ('name', 'missing'))), ('Invalid expression tree node', 'INVALID_TREE'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p21t/test_phase3.py", line 264, in msg
+    return str(c.exception), c.exception.code
+                             ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_op_error_after_malformed_child_right (test_phase3.F1TreeFirstError.test_op_error_after_malformed_child_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 274, in test_op_error_after_malformed_child_right
+    self.assertEqual(self.msg(('@', ('name', 'x'), ('+', ('name', 'w'), 7)), X), ('Invalid expression tree node', 'INVALID_TREE'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p21t/test_phase3.py", line 264, in msg
+    return str(c.exception), c.exception.code
+                             ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_semantic_left_malformed_right (test_phase3.F1TreeFirstError.test_semantic_left_malformed_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 266, in test_semantic_left_malformed_right
+    self.assertEqual(self.msg(('+', ('name', 'missing'), ('-', ('name', 'x'), ('name', 'y')))), ('Unknown input: missing', 'UNKNOWN_INPUT'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p21t/test_phase3.py", line 264, in msg
+    return str(c.exception), c.exception.code
+                             ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_shape_error_left_malformed_right (test_phase3.F1TreeFirstError.test_shape_error_left_malformed_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 271, in test_shape_error_left_malformed_right
+    self.assertEqual(self.msg(('+', ('@', ('name', 'x'), ('name', 'w')), ['bad']), X), ('Shape contradiction: 2 != 3', 'SHAPE_CONTRADICTION'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p21t/test_phase3.py", line 264, in msg
+    return str(c.exception), c.exception.code
+                             ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_unknown_symbol_rejected_after_operands (test_phase3.F1TreeFirstError.test_unknown_symbol_rejected_after_operands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 278, in test_unknown_symbol_rejected_after_operands
+    self.assertEqual(self.msg(('-', ('name', 'x'), ('name', 'y')), X), ('Unknown input: y', 'UNKNOWN_INPUT'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/p21t/test_phase3.py", line 264, in msg
+    return str(c.exception), c.exception.code
+                             ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_failed_trial_is_reported_with_success_rate (test_phase3.H3FailedTrials.test_failed_trial_is_reported_with_success_rate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 33, in test_failed_trial_is_reported_with_success_rate
+    self.assertEqual([t['success'] for t in trials], [True, False])
+                      ~^^^^^^^^^^^
+KeyError: 'success'
+
+======================================================================
+ERROR: test_harness_errors_excluded_from_denominator (test_phase3.H3FailedTrials.test_harness_errors_excluded_from_denominator)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 44, in test_harness_errors_excluded_from_denominator
+    trials, groups = B.replay(rows, lambda c, f, s: {'verdict': verdict[s], 'detail': ''})
+                     ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'replay'
+
+======================================================================
+ERROR: test_empty_broadcast_still_rejected (test_phase3.L1ZeroSizeC.test_empty_broadcast_still_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 220, in test_empty_broadcast_still_rejected
+    self.assertEqual(c.exception.code, 'NATIVE_UNSUPPORTED')
+                     ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_single_version_string (test_phase3.L6Version.test_single_version_string)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 247, in test_single_version_string
+    self.assertRegex(axiom.__version__, r'^\d+\.\d+\.\d+')
+                     ^^^^^^^^^^^^^^^^^
+AttributeError: module 'axiom' has no attribute '__version__'
+
+======================================================================
+ERROR: test_benchmark_parity_detects_swap (test_phase3.M1DumpNames.test_benchmark_parity_detects_swap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 65, in test_benchmark_parity_detects_swap
+    B.parity(good)
+    ^^^^^^^^
+AttributeError: module 'benchmark_v07' has no attribute 'parity'
+
+======================================================================
+ERROR: test_names_false_is_the_legacy_text (test_phase3.M1DumpNames.test_names_false_is_the_legacy_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 60, in test_names_false_is_the_legacy_text
+    self.assertEqual(p.dump(names=False), legacy)
+                     ^^^^^^^^^^^^^^^^^^^
+TypeError: Program.dump() got an unexpected keyword argument 'names'
+
+======================================================================
+ERROR: test_former_false_accepts_rejected (test_phase3.M2Oracle.test_former_false_accepts_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 74, in test_former_false_accepts_rejected
+    self.assertNotEqual(B.oracle('linear', 'text', e, backend='runtime')['verdict'], 'correct', e)
+                        ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'oracle'
+
+======================================================================
+ERROR: test_inputs_non_degenerate (test_phase3.M2Oracle.test_inputs_non_degenerate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 91, in test_inputs_non_degenerate
+    sets = B.input_sets('linear')
+           ^^^^^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'input_sets'
+
+======================================================================
+ERROR: test_native_oracle_rejects_false_accept_and_accepts_json_compact (test_phase3.M2Oracle.test_native_oracle_rejects_false_accept_and_accepts_json_compact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 82, in test_native_oracle_rejects_false_accept_and_accepts_json_compact
+    self.assertEqual(B.oracle('linear', 'text', '((x@w)+(b@b))')['verdict'], 'incorrect')
+                     ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'oracle'
+
+======================================================================
+ERROR: test_runtime_oracle_applies_native_abi (test_phase3.M2Oracle.test_runtime_oracle_applies_native_abi)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 87, in test_runtime_oracle_applies_native_abi
+    r = B.oracle('linear', 'text', 'x @ w', backend='runtime')
+        ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'oracle'
+
+======================================================================
+ERROR: test_true_equivalents_accepted (test_phase3.M2Oracle.test_true_equivalents_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 78, in test_true_equivalents_accepted
+    self.assertEqual(B.oracle(case, 'text', e, backend='runtime')['verdict'], 'correct', e)
+                     ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'oracle'
+
+======================================================================
+ERROR: test_replay_source_tokens_with_tokenizer (test_phase3.M3Tokens.test_replay_source_tokens_with_tokenizer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 120, in test_replay_source_tokens_with_tokenizer
+    trials, _ = B.replay(rows, lambda c, f, s: {'verdict': 'correct', 'detail': ''}, tokenizer=Fake())
+                ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'replay'
+
+======================================================================
+ERROR: test_replay_tokens_from_logs_or_unavailable (test_phase3.M3Tokens.test_replay_tokens_from_logs_or_unavailable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 111, in test_replay_tokens_from_logs_or_unavailable
+    trials, _ = B.replay(rows, lambda c, f, s: {'verdict': 'correct', 'detail': ''})
+                ^^^^^^^^
+AttributeError: module 'benchmark_ai' has no attribute 'replay'
+
+======================================================================
+ERROR: test_tokens_unavailable_is_explicit (test_phase3.M3Tokens.test_tokens_unavailable_is_explicit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 101, in test_tokens_unavailable_is_explicit
+    r = B.run(2, 0, 'o200k_base', cases=['linear'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run() got an unexpected keyword argument 'cases'
+
+======================================================================
+ERROR: test_stage_breakdown_spread_and_noise_flag (test_phase3.M4Method.test_stage_breakdown_spread_and_noise_flag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 129, in test_stage_breakdown_spread_and_noise_flag
+    r = B.run(3, 2, 'o200k_base', cases=['linear'])  # smoke run, descriptive, not a benchmark
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run() got an unexpected keyword argument 'cases'
+
+======================================================================
+ERROR: test_too_few_samples_rejected (test_phase3.M4Method.test_too_few_samples_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 138, in test_too_few_samples_rejected
+    with self.assertRaises(ValueError): B.run(1, 0, 'o200k_base', cases=['linear'])
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run() got an unexpected keyword argument 'cases'
+
+======================================================================
+ERROR: test_compact_semantic_error_has_code_and_value (test_phase3.M6Codes.test_compact_semantic_error_has_code_and_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 149, in test_compact_semantic_error_has_code_and_value
+    self.assertEqual((e.code, e.node, e.value), ('DTYPE_MISMATCH', 0, 2))
+                      ^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_finish_path_contradiction_located (test_phase3.M6Codes.test_finish_path_contradiction_located)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 160, in test_finish_path_contradiction_located
+    self.assertEqual((e.code, e.node, e.value, str(e)), ('INCOMPATIBLE_BROADCAST', 0, 9, 'Incompatible broadcast: 3, 2'))
+                      ^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_finish_path_location_is_first_creating_node (test_phase3.M6Codes.test_finish_path_location_is_first_creating_node)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 170, in test_finish_path_location_is_first_creating_node
+    self.assertEqual((c.exception.code, c.exception.node, c.exception.value), ('INCOMPATIBLE_BROADCAST', 0, 9))
+                      ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_json_semantic_error_has_code_and_node (test_phase3.M6Codes.test_json_semantic_error_has_code_and_node)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 145, in test_json_semantic_error_has_code_and_node
+    self.assertEqual((e.code, e.node, e.value, str(e)), ('SHAPE_CONTRADICTION', 1, 3, 'Shape contradiction: 2 != 3'))
+                      ^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_parse_error_offset (test_phase3.M6Codes.test_parse_error_offset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 173, in test_parse_error_offset
+    self.assertEqual((c.exception.code, c.exception.offset), ('PARSE_ERROR', 9))
+                      ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_runtime_errors_have_codes (test_phase3.M6Codes.test_runtime_errors_have_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 182, in test_runtime_errors_have_codes
+    self.assertEqual(c.exception.code, 'BROADCAST_GUARD_FAILED')
+                     ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_text_semantic_error_code_without_location (test_phase3.M6Codes.test_text_semantic_error_code_without_location)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 178, in test_text_semantic_error_code_without_location
+    self.assertEqual((c.exception.code, c.exception.node, c.exception.value), ('SHAPE_CONTRADICTION', None, None))
+                      ^^^^^^^^^^^^^^^^
+AttributeError: 'AxiomError' object has no attribute 'code'
+
+======================================================================
+ERROR: test_dump_512_deep_symbolic_chain (test_phase3.R4DeepDump.test_dump_512_deep_symbolic_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 199, in test_dump_512_deep_symbolic_chain
+    s = p.dump(names=False)
+        ^^^^^^^^^^^^^^^^^^^
+TypeError: Program.dump() got an unexpected keyword argument 'names'
+
+======================================================================
+FAIL: test_validation_survives_python_O (test_phase3.H3FailedTrials.test_validation_survives_python_O)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 51, in test_validation_survives_python_O
+    self.assertNotEqual(r.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_zero_dims_warning_clean_and_correct (test_phase3.L1ZeroSizeC.test_zero_dims_warning_clean_and_correct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 210, in test_zero_dims_warning_clean_and_correct
+    self.assertEqual(b.returncode, 0, b.stderr)
+AssertionError: 1 != 0 : /tmp/tmprbm_xyyw/p.c: In function ‘axiom_run’:
+/tmp/tmprbm_xyyw/p.c:4:19: error: comparison of unsigned expression in ‘< 0’ is always false [-Werror=type-limits]
+    4 |   for(size_t q=0;q<0;q++) v[0][q]=in[0][q];
+      |                   ^
+/tmp/tmprbm_xyyw/p.c:5:19: error: comparison of unsigned expression in ‘< 0’ is always false [-Werror=type-limits]
+    5 |   for(size_t q=0;q<0;q++) v[1][q]=in[1][q];
+      |                   ^
+/tmp/tmprbm_xyyw/p.c:6:81: error: comparison of unsigned expression in ‘< 0’ is always false [-Werror=type-limits]
+    6 |   for(size_t r=0;r<2;r++) for(size_t c=0;c<3;c++) { double s=0; for(size_t k=0;k<0;k++) s+=v[0][r*0+k]*v[1][k*3+c]; v[2][r*3+c]=s; }
+      |                                                                                 ^
+cc1: all warnings being treated as errors
+
+
+======================================================================
+FAIL: test_structured_counts_utf8_bytes (test_phase3.L2SizeUnits.test_structured_counts_utf8_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 226, in test_structured_counts_utf8_bytes
+    self.assertEqual(c.exception.code, 'INVALID_SOURCE')
+AssertionError: 'INVALID_SCHEMA' != 'INVALID_SOURCE'
+- INVALID_SCHEMA
+?           - --
++ INVALID_SOURCE
+?          +++
+
+
+======================================================================
+FAIL: test_structured_lone_surrogate_invalid_source (test_phase3.L2SizeUnits.test_structured_lone_surrogate_invalid_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 229, in test_structured_lone_surrogate_invalid_source
+    self.assertEqual(c.exception.code, 'INVALID_SOURCE')
+AssertionError: 'INVALID_JSON' != 'INVALID_SOURCE'
+- INVALID_JSON
+?         -  ^
++ INVALID_SOURCE
+?           ^^^^
+
+
+======================================================================
+FAIL: test_o0_documented (test_phase3.L3CompactO0.test_o0_documented)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 233, in test_o0_documented
+    self.assertIn('`O0` alone (zero operations) is accepted', (HERE / 'COMPACT_ENCODING.md').read_text())
+AssertionError: '`O0` alone (zero operations) is accepted' not found in "# Compact Structured Encoding v0.1\n\nInputs are externally declared in insertion order. `M`=matmul, `A`=add, `P`=elementwise multiply, `O`=explicit output. Each operation appends one reference. `M01 A32` means `(x @ w)+b` for inputs x,w,b. Output defaults to the last operation. References 0–9 use one digit, 10 and higher use `{10}`, `{11}`, etc. Whitespace is optional. Empty programs, forward references, invalid opcodes, trailing data after output and over 512 nodes are rejected. Explicit output may select an earlier value. The canonical compiler eliminates unreachable nodes, so canonical instruction IDs can differ from source reference IDs.\n\nAll frontends use the same typed IR and native C emitter. Compact lowering validates the postfix program and lowers its nodes by value index through the compiler's node path (`Compiler._compile_nodes`, shared with the JSON frontend); it neither serializes through JSON nor builds a nested tree. Source that is not encodable as UTF-8 (for example a lone surrogate) is rejected with `INVALID_SOURCE`; the size limit counts UTF-8 bytes. This isolates the new encoding without changing backend semantics. Native backend remains limited to static rank-2 float64 and supported operations; standalone ABI requires all declared inputs to be used.\n\n## Benchmark\n\n`python benchmark_v07.py --encoding o200k_base` runs 3 fixed cases, checks IR parity, measures source bytes, frontend, C compiler only, and end-to-end frontend-to-executable with cc -O2. It uses real tiktoken when installed; no byte/character proxy for token count. 1000 frontend iterations and 15 native iterations by default. Native timings are noisy and should not be treated as significant differences.\n\n`python benchmark_ai.py --prompts` exports the 9 task/format prompts. Capture responses from the same model with identical generation settings and balanced repeated trials. Save JSONL with fields `case`, `format`, `trial`, `attempt`, `model`, `source`, `generation_ms`. Run `python benchmark_ai.py responses.jsonl`. It compiles to native executable and checks numeric output against independent NumPy expressions. The measured verified time is cumulative recorded generation plus actual local verification through first correct result. No AI inference latency is available without a model runner or recorded responses. Prompt token accounting and network latency are not included.\n\n## Current findings\n\nSee `benchmark_v07_results.json`. Compact wins on source bytes and frontend median for all three small cases in this environment. End-to-end differences are dominated by C compilation and are not established as meaningful. Real tokenizer counts and AI generation benchmark are unavailable in this environment; tiktoken installation failed due to DNS/network access. This does not establish AI superiority.\n"
+
+======================================================================
+FAIL: test_no_per_token_slicing (test_phase3.L4ParserLinear.test_no_per_token_slicing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 243, in test_no_per_token_slicing
+    self.assertEqual(slices, [])
+AssertionError: Lists differ: [slice(0, None, None), slice(1, None, None[9496 chars]one)] != []
+
+First list contains 400 additional elements.
+First extra element 0:
+slice(0, None, None)
+
+Diff is 10748 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_operand_swap_visible_in_dump (test_phase3.M1DumpNames.test_operand_swap_visible_in_dump)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 56, in test_operand_swap_visible_in_dump
+    self.assertNotEqual(Compiler(S2).compile('x @ w').dump(), Compiler(S2).compile('w @ x').dump())
+AssertionError: '%0 = input () : float64(2, 2)\n%1 = input () : float64(2, 2)\n%2 = matmul (0, 1) : float64(2, 2)' == '%0 = input () : float64(2, 2)\n%1 = input () : float64(2, 2)\n%2 = matmul (0, 1) : float64(2, 2)'
+
+======================================================================
+FAIL: test_every_raise_site_has_a_code (test_phase3.M6Codes.test_every_raise_site_has_a_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/p21t/test_phase3.py", line 192, in test_every_raise_site_has_a_code
+    self.assertEqual(missing, [])
+AssertionError: Lists differ: ['axiom:92', 'axiom:119', 'axiom:14', 'axi[810 chars]:29'] != []
+
+First list contains 61 additional elements.
+First extra element 0:
+'axiom:92'
+
+Diff is 1045 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.798s
+
+FAILED (failures=8, errors=29)

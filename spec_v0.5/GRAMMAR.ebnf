@@ -1,0 +1,102 @@
+(* Axiom 0.5.0 grammar — owner-approved 2026-12-30, awaiting M0 audit.
+   Notation (ISO 14977 style): rule = ... ;   "x" terminal   [ a ] optional
+   { a } zero or more   ( a ) group   a | b alternative.
+   Whitespace (space, tab, CR, LF) and comments separate tokens and are
+   otherwise ignored: the grammar has no significant newlines or indentation.
+   The token level uses longest match; keywords are reserved and are never
+   lower_name. Parsing is LL(2): the only two-token decision is
+   `lower_name ":"` inside a call's argument list (named argument). *)
+
+(* ---------- tokens ---------- *)
+lower_name   = ( lower | "_" ) , { letter | digit | "_" } ;   (* except "_" alone and keywords *)
+upper_name   = upper , { letter | digit } ;
+wildcard     = "_" ;
+int_lit      = "0" | nonzero , { digit } ;
+float_lit    = digits , "." , digits , [ exponent ] | digits , exponent ;
+exponent     = ( "e" | "E" ) , [ "+" | "-" ] , digits ;
+digits       = digit , { digit } ;
+string_lit   = '"' , { str_char | escape } , '"' ;
+str_char     = ? any Unicode scalar except '"', '\', CR, LF ? ;
+escape       = '\' , ( '"' | '\' | "n" | "t" | "r" | "u{" , hex , [ hex ] , [ hex ] , [ hex ] , [ hex ] , [ hex ] , "}" ) ;
+comment      = "//" , { ? any character except LF ? } ;
+keyword      = "fn" | "type" | "let" | "if" | "else" | "match" | "for" | "in"
+             | "fold" | "test" | "true" | "false" | "with" | "io" ;
+
+(* ---------- program ---------- *)
+program      = { item } ;
+item         = type_decl | fn_decl | test_decl ;
+
+type_decl    = "type" , upper_name , "=" , ( record_body | variants ) ;
+record_body  = "{" , field_decl , { "," , field_decl } , "}" ;
+variants     = variant , { "|" , variant } ;
+variant      = upper_name , [ "(" , field_decl , { "," , field_decl } , ")" ] ;
+field_decl   = lower_name , ":" , type ;
+
+fn_decl      = "fn" , lower_name , "(" , [ param , { "," , param } ] , ")" ,
+               [ "->" , type ] , [ "!" , "io" ] , block ;
+param        = lower_name , [ ":" , type ] ;
+(* The grammar accepts missing annotations so the checker can report AX-E0203
+   ("top-level functions must annotate every parameter and the return type"). *)
+test_decl    = "test" , string_lit , block ;
+
+(* ---------- types ---------- *)
+type         = named_type | fn_type ;
+named_type   = upper_name , [ "[" , type_arg , { "," , type_arg } , "]" ] ;
+type_arg     = type | int_lit ;              (* int_lit only inside Tensor[...] *)
+fn_type      = "(" , [ type , { "," , type } ] , ")" , "->" , type ;
+
+(* ---------- blocks and statements ---------- *)
+block        = "{" , { statement } , expr , "}" ;
+statement    = let_stmt | expr , ";" ;
+let_stmt     = "let" , ( lower_name | wildcard ) , [ ":" , type ] , "=" , expr , ";" ;
+(* A parser reads `expr` and then decides: ";" means statement, "}" means final expression. *)
+
+(* ---------- expressions (lowest precedence first) ---------- *)
+expr         = or_expr ;
+or_expr      = and_expr , { "||" , and_expr } ;
+and_expr     = cmp_expr , { "&&" , cmp_expr } ;
+cmp_expr     = add_expr , [ cmp_op , add_expr ] ;           (* non-associative *)
+cmp_op       = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+add_expr     = mul_expr , { ( "+" | "-" | "++" ) , mul_expr } ;
+mul_expr     = unary_expr , { ( "*" | "/" | "%" ) , unary_expr } ;
+unary_expr   = ( "-" | "!" ) , unary_expr | postfix_expr ;
+postfix_expr = primary , { call_args | "." , lower_name | "?" | "with" , named_args } ;
+call_args    = "(" , [ arg , { "," , arg } ] , ")" ;
+arg          = [ lower_name , ":" ] , expr ;   (* named args: record construction only *)
+named_args   = "(" , lower_name , ":" , expr , { "," , lower_name , ":" , expr } , ")" ;
+
+primary      = int_lit | float_lit | string_lit | "true" | "false"
+             | "(" , ")"                                   (* Unit *)
+             | "(" , expr , ")"
+             | "[" , [ expr , { "," , expr } ] , "]"
+             | lower_name                                  (* variable or function *)
+             | upper_name                                  (* constructor; record/variant args via call_args *)
+             | if_expr | match_expr | for_expr | lambda ;
+(* Note: `tensor.add` is parsed as postfix field access on the name `tensor`; the
+   name checker treats it as a module member because `tensor` is a module name
+   (the only one in 0.5.0). `tensor` cannot be used as a variable name. *)
+
+if_expr      = "if" , expr , block , "else" , ( block | if_expr ) ;
+match_expr   = "match" , expr , "{" , arm , { arm } , "}" ;
+arm          = pattern , "=>" , ( block | expr ) , "," ;   (* "{" cannot start an expr *)
+for_expr     = "for" , lower_name , "in" , expr , "fold" , lower_name , [ ":" , type ] ,
+               "=" , expr , block ;
+lambda       = "fn" , "(" , [ lparam , { "," , lparam } ] , ")" , [ "->" , type ] , block ;
+lparam       = lower_name , [ ":" , type ] ;
+
+(* ---------- patterns ---------- *)
+pattern      = wildcard | lower_name | literal_pat
+             | upper_name , [ "(" , pattern , { "," , pattern } , ")" ] ;
+literal_pat  = [ "-" ] , int_lit | string_lit | "true" | "false" | "(" , ")" ;
+
+(* ---------- why there is no ambiguity ----------
+   1. No infix or postfix operator starts with "{", so in `if c {`, `match e {`,
+      `fold acc = e {`, `=> {` and `-> T {` the expression before "{" always ends
+      there, and "{" never starts an expression.
+      Record construction uses parentheses (`Point(x: 1.0, y: 2.0)`), not braces.
+   2. Statements end with ";", match arms end with ",": no newline is needed to
+      separate `a` from `-b`.
+   3. The effect marker is "!" followed by the keyword "io"; after a return type no
+      expression can start, so "!" there is unambiguous. `io` is reserved.
+   4. `else if` nests an if_expr; there is no dangling else because braces are required.
+   5. Comparisons are non-associative, so `a < b < c` is a syntax error (AX-E0002). *)

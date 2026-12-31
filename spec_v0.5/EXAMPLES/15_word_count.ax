@@ -1,0 +1,20 @@
+// Count words from standard input; print counts in first-seen order.
+fn count_words(lines: Array[String]) -> Map[String, Int] {
+  for line in lines fold counts = map_empty() {
+    for word in split(trim(line), " ") fold acc = counts {
+      if word == "" {
+        acc
+      } else {
+        map_put(acc, to_lower(word), unwrap_or(map_get(acc, to_lower(word)), 0) + 1)
+      }
+    }
+  }
+}
+
+fn main() -> Unit !io {
+  let counts = count_words(read_lines());
+  let _ = for e in map_entries(counts) fold done = () {
+    print(e.key ++ " " ++ int_to_string(e.value))
+  };
+  print("distinct: " ++ int_to_string(map_size(counts)))
+}

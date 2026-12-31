@@ -1,0 +1,33 @@
+Phase 3 pre-registration (written 2026-12-30 before test_phase3.py was run on Phase 2.1; authoring-time fix disclosed below)
+
+test_phase3.py has 31 tests.
+Expected on Phase 2.1: the 28 non-Pin tests FAIL or ERROR (feature/behaviour absent); the 3 Pin* tests
+(PinParser, PinMessages, PinShallowDump) PASS. Exact split of failures vs errors not pre-registered.
+Expected on Phase 3: 31/31 pass (skips only if no C compiler; cc is present here).
+Full suite Phase 3: 123 old (one assertion in test_phase2_1.Coverage2 intentionally updated for M1, see report) + 31 new = 154 OK.
+
+Authoring-time correction (before any run on 2.1): H3 test expected verdicts ['invalid','invalid'] for trial 2; the
+oracle returns on the first failing input set, which for 'w @ x + b' is the 2x2 set (compiles, wrong numbers) ->
+'incorrect'. Expectation corrected to ['invalid','incorrect']; code unchanged.
+
+Differentials Phase 2.1 vs Phase 3 (graph JSON+compact 2 seeds, text 2 seeds, malformed, direct API 2 seeds, vs NumPy):
+expected 0 mismatches after the declared normalisations: dump compared with names=False (names checked separately),
+error .code compared only for StructuredError (semantic codes are new). Intentionally changed behaviour:
+ - dump() default text (input names), L2: str sources > 1,000,000 UTF-8 bytes or with a lone surrogate -> INVALID_SOURCE.
+   The random generators do not produce sources of that size, so L2 should not show in differentials (if it does, listed).
+
+Addendum A (after the first 2.1 run, 31 tests: 8 failures + 20 errors, 3 Pin passes = as pre-registered).
+Mutation check found 4 survivors; 3 tests added to kill them (test_finish_path_location_is_first_creating_node,
+test_empty_broadcast_still_rejected, test_runtime_oracle_applies_native_abi). Expected on 2.1: fail; on Phase 3: pass.
+Observed: all 3 ERROR on 2.1, pass on Phase 3.
+
+Addendum B (tiktoken approved by Phillip 20:59): test_replay_source_tokens_with_tokenizer added (fake tokenizer).
+Expected: fails on 2.1 (no replay tokenizer parameter), passes on Phase 3.
+
+Addendum C (audit 0006 F1, ChatGPT response at remote 47de56e): F1TreeFirstError, 5 tests. Expected on 2.1: all
+fail (2.1 returns 'Invalid expression tree node' for all six probe trees, see f1_tests_messages_on_phase2_1.log; on
+2.1 they ERROR earlier because .code does not exist). On Phase 3: pass.
+F1 differential (random direct trees, Phase 2 as first-error reference): expected 0 undeclared mismatches; the only
+declared mismatch class is ('name', <non-str>) -> INVALID_TREE (Phase 2: 'Unknown input: 3'), kept from 2.1.
+
+Final: test_phase3.py 40 tests. On 2.1: FAILED (failures=8, errors=29), 3 Pin pass. Phase 3 full suite 163 OK.

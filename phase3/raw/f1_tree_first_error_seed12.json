@@ -1,0 +1,12 @@
+{
+ "stats": {
+  "mismatch_declared_nonstr_name": 179,
+  "mismatch_other": 0,
+  "cases": 5000,
+  "phase3_vs_phase2_mismatch": 179,
+  "phase2_1_vs_phase2_mismatch": 1015,
+  "phase2_raw_errors": 1280,
+  "with_malformed": 2295
+ },
+ "examples": []
+}

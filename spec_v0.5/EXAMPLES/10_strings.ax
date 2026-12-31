@@ -1,0 +1,17 @@
+fn count_vowels(s: String) -> Int {
+  for c in chars(to_lower(s)) fold n = 0 {
+    if contains("aeiou", c) {
+      n + 1
+    } else {
+      n
+    }
+  }
+}
+
+fn main() -> Unit !io {
+  let words = split("Hello Axiom World", " ");
+  print(join(reverse(words), "-"));
+  print(int_to_string(count_vowels("Hello Axiom World")));
+  print(int_to_string(string_length("ph\u{1edf}")));
+  print(bool_to_string(starts_with("axiom", "ax") && !ends_with("axiom", "x")))
+}

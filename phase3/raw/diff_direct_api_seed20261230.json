@@ -1,0 +1,1 @@
+{"seed": 20261230, "stats": {"valid_programs": 3000, "nodes_mismatch": 0, "tree_mismatch": 0, "tree_vs_nodes_mismatch": 0, "compiled": 1418, "runs": 4254, "run_mismatch": 0, "numpy_mismatch": 0, "invalid_cases": 3000, "new_not_axiomerror": 0, "old_raw_python_error": 0, "old_succeeded": 0}}

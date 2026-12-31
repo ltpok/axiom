@@ -1,0 +1,3 @@
+PASS clamp inside range
+PASS clamp below and above
+2 passed, 0 failed

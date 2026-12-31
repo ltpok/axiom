@@ -1,0 +1,112 @@
+{
+ "tiktoken_version": "0.14.0",
+ "note": "program source tokens only; OpenAI tokenizers; not model output/billed tokens",
+ "encodings": {
+  "o200k_base": {
+   "linear": {
+    "text": {
+     "bytes": 9,
+     "tokens": 5,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 72,
+     "tokens": 32,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 7,
+     "tokens": 4,
+     "status": "measured"
+    }
+   },
+   "mixed": {
+    "text": {
+     "bytes": 15,
+     "tokens": 8,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 84,
+     "tokens": 39,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 11,
+     "tokens": 6,
+     "status": "measured"
+    }
+   },
+   "branch": {
+    "text": {
+     "bytes": 17,
+     "tokens": 10,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 84,
+     "tokens": 39,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 11,
+     "tokens": 6,
+     "status": "measured"
+    }
+   }
+  },
+  "cl100k_base": {
+   "linear": {
+    "text": {
+     "bytes": 9,
+     "tokens": 5,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 72,
+     "tokens": 31,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 7,
+     "tokens": 4,
+     "status": "measured"
+    }
+   },
+   "mixed": {
+    "text": {
+     "bytes": 15,
+     "tokens": 8,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 84,
+     "tokens": 38,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 11,
+     "tokens": 6,
+     "status": "measured"
+    }
+   },
+   "branch": {
+    "text": {
+     "bytes": 17,
+     "tokens": 10,
+     "status": "measured"
+    },
+    "json": {
+     "bytes": 84,
+     "tokens": 38,
+     "status": "measured"
+    },
+    "compact": {
+     "bytes": 11,
+     "tokens": 6,
+     "status": "measured"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+fn is_even(n: Int) -> Bool {
+  n % 2 == 0
+}
+
+fn show_ints(xs: Array[Int]) -> String {
+  join(map(xs, int_to_string), " ")
+}
+
+fn main() -> Unit !io {
+  let xs = range(1, 11);
+  let evens = filter(xs, is_even);
+  let squares = map(evens, fn(n) { n * n });
+  print(show_ints(squares));
+  let desc = sort(squares, fn(a, b) { a > b });
+  print(show_ints(slice(desc, 0, 3)));
+  print(int_to_string(length(push(xs, 11) ++ [12, 13])));
+  print(int_to_string(unwrap_or(get(xs, 99), -1)))
+}

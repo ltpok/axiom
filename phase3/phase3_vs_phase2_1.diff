@@ -1,0 +1,1370 @@
+diff -ruN v07_phase2_1/COMPACT_ENCODING.md v07_phase3/COMPACT_ENCODING.md
+--- v07_phase2_1/COMPACT_ENCODING.md	2026-12-31 01:07:16.413334708 +0000
++++ v07_phase3/COMPACT_ENCODING.md	2026-12-31 01:50:32.209282227 +0000
+@@ -1,6 +1,6 @@
+ # Compact Structured Encoding v0.1
+ 
+-Inputs are externally declared in insertion order. `M`=matmul, `A`=add, `P`=elementwise multiply, `O`=explicit output. Each operation appends one reference. `M01 A32` means `(x @ w)+b` for inputs x,w,b. Output defaults to the last operation. References 0–9 use one digit, 10 and higher use `{10}`, `{11}`, etc. Whitespace is optional. Empty programs, forward references, invalid opcodes, trailing data after output and over 512 nodes are rejected. Explicit output may select an earlier value. The canonical compiler eliminates unreachable nodes, so canonical instruction IDs can differ from source reference IDs.
++Inputs are externally declared in insertion order. `M`=matmul, `A`=add, `P`=elementwise multiply, `O`=explicit output. Each operation appends one reference. `M01 A32` means `(x @ w)+b` for inputs x,w,b. Output defaults to the last operation. References 0–9 use one digit, 10 and higher use `{10}`, `{11}`, etc. Whitespace is optional. Empty programs (no tokens at all), forward references, invalid opcodes, trailing data after output and over 512 nodes are rejected. Explicit output may select an earlier value, including an input: `O0` alone (zero operations) is accepted and returns input 0, the same as JSON's `output` referencing an input (pinned by tests since Phase 2.1; decision L3, Phase 3: documentation fixed, behaviour kept). Semantic compiler errors carry a stable `code` and, for graph sources, `node` (0-based operation index) and `value` (the compact reference of that operation); see ERROR_CODES.md. The canonical compiler eliminates unreachable nodes, so canonical instruction IDs can differ from source reference IDs.
+ 
+ All frontends use the same typed IR and native C emitter. Compact lowering validates the postfix program and lowers its nodes by value index through the compiler's node path (`Compiler._compile_nodes`, shared with the JSON frontend); it neither serializes through JSON nor builds a nested tree. Source that is not encodable as UTF-8 (for example a lone surrogate) is rejected with `INVALID_SOURCE`; the size limit counts UTF-8 bytes. This isolates the new encoding without changing backend semantics. Native backend remains limited to static rank-2 float64 and supported operations; standalone ABI requires all declared inputs to be used.
+ 
+diff -ruN v07_phase2_1/DESIGN.md v07_phase3/DESIGN.md
+--- v07_phase2_1/DESIGN.md	2026-12-31 01:03:31.992742396 +0000
++++ v07_phase3/DESIGN.md	2026-12-31 01:50:32.209664191 +0000
+@@ -1,4 +1,8 @@
+-# Axiom 0.4.1 — Correctness patch
++# Axiom — design notes
++
++Package version: `axiom.__version__` = `0.7.0+audit.p3` (single source, Phase 3 L6): the owner's v07 compact release plus the audit fixes of Phases 1A–3 (see the bridge repo). Wire formats are versioned separately and unchanged: Structured IR 0.1, Compact encoding 0.1. `test_results.txt` (51 tests, 0.4.1) and `test_v07_results.txt` (64 tests) are historical author logs, not the current suite.
++
++## Historical: 0.4.1 correctness patch
+ 
+ Research prototype; Python 3 and NumPy remain dependencies. This patch does not claim production readiness or performance superiority.
+ 
+diff -ruN v07_phase2_1/ERROR_CODES.md v07_phase3/ERROR_CODES.md
+--- v07_phase2_1/ERROR_CODES.md	1970-01-01 00:00:00.000000000 +0000
++++ v07_phase3/ERROR_CODES.md	2026-12-31 01:50:32.215541727 +0000
+@@ -0,0 +1,31 @@
++# Axiom error codes (Phase 3, M6)
++
++Every error is an `AxiomError` (schema errors of the JSON/compact frontends are its subclass `StructuredError`, codes unchanged).
++`str(e)` is the human message and was not changed. `e.code` is the stable identifier to branch on. Location attributes, `None` when unknown:
++
++- `node`: 0-based index into the graph's operations (JSON `nodes`, compact operations, `compile_nodes` nodes)
++- `value`: value reference of that node (inputs are `0..N-1`, operation k is `N+k`; equals the compact reference)
++- `offset`: character offset in text source (parser errors)
++
++Text-frontend semantic errors (shape, dtype, rank) carry no location yet: the text parser keeps no source spans in its tree.
++
++| Code | Raised by | Meaning |
++|---|---|---|
++| PARSE_ERROR | text parser | unexpected character/token, missing operand or `)`; has `offset` |
++| NESTING_LIMIT | all compilers | expression deeper than the Python recursion limit allows |
++| UNKNOWN_INPUT | compilers | name not among declared inputs |
++| DTYPE_MISMATCH | compilers | operands of different dtypes (no implicit conversion) |
++| MATMUL_RANK | compilers | matmul operand not rank 2 |
++| SHAPE_CONTRADICTION | compilers | static equality of dimensions is false (e.g. matmul inner dims 3 vs 2) |
++| INCOMPATIBLE_BROADCAST | compilers | two static dims that cannot broadcast (neither equal nor 1), at emission or after later equalities |
++| INVALID_ARGUMENT | `Compiler.compile_nodes` | argument contract violated (names, node shape, references, output) |
++| INVALID_TREE | `Compiler.compile_tree` | malformed nested-tuple node |
++| INVALID_DIMENSION_NAME, INVALID_SHAPE, INVALID_DTYPE | `Dim`, `TensorSpec` | bad specification |
++| MISSING_INPUT, INPUT_MISMATCH, DIMENSION_BINDING | runtimes | input absent, wrong type/rank/dtype/static size, or symbolic dim bound to two sizes |
++| BROADCAST_GUARD_FAILED, EQUALITY_GUARD_FAILED | runtimes | runtime shape guard false |
++| IR_SHAPE_MISMATCH | runtimes | computed array shape differs from IR (internal consistency check) |
++| UNKNOWN_NODE, GRADIENT_DTYPE, SEED_REQUIRED, INVALID_SEED | Graph API | forward/gradient preconditions |
++| NATIVE_UNSUPPORTED, NATIVE_CONTRADICTORY_GUARD, NATIVE_ABI_UNUSED_INPUT | C emitter | outside the static rank-2 float64 subset, contradictory guard, unused input in standalone ABI |
++| StructuredError codes (INVALID_SOURCE, INVALID_JSON, DUPLICATE_KEY, INVALID_SCHEMA, INVALID_INPUTS, INPUT_MISMATCH, INVALID_NODES, INVALID_NODE, INVALID_REFERENCE, INVALID_OUTPUT, INVALID_COMPACT, TRAILING_DATA, NESTING_LIMIT) | JSON/compact frontends | schema/encoding validation, unchanged since v0.1 |
++
++`AXIOM_ERROR` is the class default; no raise site in the package uses it (checked by test_phase3).
+diff -ruN v07_phase2_1/STRUCTURED_IR.md v07_phase3/STRUCTURED_IR.md
+--- v07_phase2_1/STRUCTURED_IR.md	2026-12-31 01:03:31.993089817 +0000
++++ v07_phase3/STRUCTURED_IR.md	2026-12-31 01:50:32.209534947 +0000
+@@ -4,10 +4,13 @@
+ Inputs occupy indices 0..N-1 in JSON order. Each binary node adds one value;
+ references must point backward. Output may reference an input. Supported
+ ops: add, mul, matmul. Inputs must match compiler specs exactly. Duplicate
+-JSON keys and invalid references are rejected. Limits: 1,000,000 source
+-units and 512 nodes. Unreachable valid nodes are not emitted. JSON ordering
++JSON keys and invalid references are rejected. Limits: 1,000,000 bytes
++of UTF-8 source (str is measured after UTF-8 encoding; a str that cannot be
++encoded, e.g. with a lone surrogate, is INVALID_SOURCE; same rule as compact) and 512 nodes. Unreachable valid nodes are not emitted. JSON ordering
+ is not canonicalized. Structured errors cover schema validation; semantic
+-compiler errors still use AxiomError. Existing recursive lowering remains.
++compiler errors are AxiomError with a stable `code`, plus `node` (index into
++`nodes`) and `value` (value reference) when the error comes from a node; see
++ERROR_CODES.md. Lowering is by value index (Phase 2), recursive over operands.
+ 
+ Run `OPENBLAS_NUM_THREADS=1 python -m unittest -q` and
+ `OPENBLAS_NUM_THREADS=1 python benchmark_frontend.py`.
+Binary files v07_phase2_1/__pycache__/axiom.cpython-312.opt-1.pyc and v07_phase3/__pycache__/axiom.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/axiom.cpython-312.pyc and v07_phase3/__pycache__/axiom.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/benchmark_ai.cpython-312.pyc and v07_phase3/__pycache__/benchmark_ai.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/benchmark_v07.cpython-312.opt-1.pyc and v07_phase3/__pycache__/benchmark_v07.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/benchmark_v07.cpython-312.pyc and v07_phase3/__pycache__/benchmark_v07.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/compact.cpython-312.opt-1.pyc and v07_phase3/__pycache__/compact.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/compact.cpython-312.pyc and v07_phase3/__pycache__/compact.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/compiler.cpython-312.opt-1.pyc and v07_phase3/__pycache__/compiler.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/compiler.cpython-312.pyc and v07_phase3/__pycache__/compiler.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/native.cpython-312.opt-1.pyc and v07_phase3/__pycache__/native.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/native.cpython-312.pyc and v07_phase3/__pycache__/native.cpython-312.pyc differ
+Binary files v07_phase2_1/__pycache__/structured.cpython-312.opt-1.pyc and v07_phase3/__pycache__/structured.cpython-312.opt-1.pyc differ
+Binary files v07_phase2_1/__pycache__/structured.cpython-312.pyc and v07_phase3/__pycache__/structured.cpython-312.pyc differ
+diff -ruN v07_phase2_1/axiom.py v07_phase3/axiom.py
+--- v07_phase2_1/axiom.py	2026-12-31 01:03:31.992953653 +0000
++++ v07_phase3/axiom.py	2026-12-31 01:46:26.844598384 +0000
+@@ -1,17 +1,27 @@
+-"""Axiom 0.4: typed tensor IR, symbolic guards, NumPy reference backend."""
++"""Axiom: typed tensor IR, symbolic guards, NumPy reference backend. Package version: __version__ (single source)."""
+ import re
+ from dataclasses import dataclass
+ from types import MappingProxyType
+ import numpy as np
+ 
+-class AxiomError(Exception): pass
++__version__ = '0.7.0+audit.p3'  # single package version (L6); wire formats keep their own versions (Structured IR 0.1, Compact 0.1)
++
++class AxiomError(Exception):
++    """Every Axiom error. str(e) is the human message (unchanged); e.code is a stable machine-readable identifier
++    (see ERROR_CODES.md). Location attributes when known: node (graph node index), value (graph value reference),
++    offset (text source character offset). Unknown locations are None."""
++    code = 'AXIOM_ERROR'; node = None; value = None; offset = None
++    def __init__(self, message='', code=None, node=None, value=None, offset=None):
++        super().__init__(message)
++        if code is not None: self.code = code
++        self.node, self.value, self.offset = node, value, offset
+ 
+ @dataclass(frozen=True)
+ class Dim:
+     name: str
+     def __post_init__(self):
+         if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*', self.name):
+-            raise AxiomError(f'Invalid dimension name: {self.name!r}')
++            raise AxiomError(f'Invalid dimension name: {self.name!r}', code='INVALID_DIMENSION_NAME')
+     def __repr__(self): return self.name
+ 
+ @dataclass(frozen=True)
+@@ -27,9 +37,9 @@
+     def __post_init__(self):
+         object.__setattr__(self,'shape',tuple(self.shape))
+         if any(not isinstance(d,Dim) and (type(d) is not int or d<0) for d in self.shape):
+-            raise AxiomError(f'Invalid shape: {self.shape}')
++            raise AxiomError(f'Invalid shape: {self.shape}', code='INVALID_SHAPE')
+         try: object.__setattr__(self,'dtype',str(np.dtype(self.dtype)))
+-        except (TypeError,ValueError) as e: raise AxiomError(f'Invalid dtype: {self.dtype}') from e
++        except (TypeError,ValueError) as e: raise AxiomError(f'Invalid dtype: {self.dtype}', code='INVALID_DTYPE') from e
+ 
+ @dataclass(frozen=True,eq=False)
+ class Node:
+@@ -56,17 +66,17 @@
+     def equal(self,a,b):
+         if a==b: return
+         if not isinstance(a,int) or not isinstance(b,int): self.constraints.append(Constraint('eq',a,b))
+-        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Incompatible dimensions: {a} != {b}')
++        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Incompatible dimensions: {a} != {b}', code='SHAPE_CONTRADICTION')
+         if isinstance(a,BroadcastDim) or isinstance(b,BroadcastDim):
+             return
+         if isinstance(a,int): a,b=b,a
+         a=self.find(a)
+         if isinstance(b,int):
+-            if a in self.value and self.value[a]!=b: raise AxiomError(f'Incompatible dimensions: {self.value[a]} != {b}')
++            if a in self.value and self.value[a]!=b: raise AxiomError(f'Incompatible dimensions: {self.value[a]} != {b}', code='SHAPE_CONTRADICTION')
+             self.value[a]=b; return
+         b=self.find(b)
+         if a==b:return
+-        if a in self.value and b in self.value and self.value[a]!=self.value[b]: raise AxiomError('Incompatible symbolic dimensions')
++        if a in self.value and b in self.value and self.value[a]!=self.value[b]: raise AxiomError('Incompatible symbolic dimensions', code='SHAPE_CONTRADICTION')
+         self.parent[b]=a
+         if b in self.value:self.value[a]=self.value[b]
+     def resolve(self,d):
+@@ -77,7 +87,7 @@
+         if a==b:return a
+         if a==1:return b
+         if b==1:return a
+-        if isinstance(a,int) and isinstance(b,int):raise AxiomError(f'Incompatible broadcast: {a}, {b}')
++        if isinstance(a,int) and isinstance(b,int):raise AxiomError(f'Incompatible broadcast: {a}, {b}', code='INCOMPATIBLE_BROADCAST')
+         c=Constraint('broadcast',a,b)
+         if c not in self.constraints:self.constraints.append(c)
+         return BroadcastDim(a,b)
+@@ -89,34 +99,37 @@
+     if a==b:return a
+     if a==1:return b
+     if b==1:return a
+-    raise AxiomError(f'Runtime broadcast mismatch: {a}, {b}')
++    raise AxiomError(f'Runtime broadcast mismatch: {a}, {b}', code='BROADCAST_GUARD_FAILED')
+ 
+ TOKEN=re.compile(r'\s*([A-Za-z_][A-Za-z_0-9]*|[@+*()])')
+ def parse(source):
+-    tokens=[]; pos=0
+-    while pos<len(source):
+-        if source[pos:].isspace():break
++    tokens=[]; starts=[]; pos=0
++    # L4: the old loop tested source[pos:].isspace() per token, copying the remaining source each time (quadratic).
++    # pos >= end  <=>  source[pos:] is all whitespace (rstrip and isspace use the same Unicode whitespace definition).
++    end=len(source.rstrip())
++    while pos<end:
+         m=TOKEN.match(source,pos)
+-        if not m:raise AxiomError(f'Unexpected character at {pos}: {source[pos]!r}')
+-        tokens.append(m.group(1));pos=m.end()
++        if not m:raise AxiomError(f'Unexpected character at {pos}: {source[pos]!r}', code='PARSE_ERROR', offset=pos)
++        tokens.append(m.group(1));starts.append(m.start(1));pos=m.end()
++    def at(k): return starts[k] if k<len(starts) else len(source)
+     i=0
+     def expr(minprec=0):
+         nonlocal i
+-        if i>=len(tokens):raise AxiomError('Expected operand')
++        if i>=len(tokens):raise AxiomError('Expected operand', code='PARSE_ERROR', offset=at(i))
+         t=tokens[i];i+=1
+         if t=='(':
+             left=expr()
+-            if i>=len(tokens) or tokens[i]!=')':raise AxiomError('Expected closing parenthesis')
++            if i>=len(tokens) or tokens[i]!=')':raise AxiomError('Expected closing parenthesis', code='PARSE_ERROR', offset=at(i))
+             i+=1
+         elif re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',t):left=('name',t)
+-        else:raise AxiomError(f'Expected operand, got {t}')
++        else:raise AxiomError(f'Expected operand, got {t}', code='PARSE_ERROR', offset=at(i-1))
+         prec={'+':10,'@':20,'*':20}
+         while i<len(tokens) and tokens[i] in prec and prec[tokens[i]]>=minprec:
+             op=tokens[i];i+=1;left=(op,left,expr(prec[op]+1))
+         return left
+     try:tree=expr()
+-    except RecursionError as e:raise AxiomError('Expression nesting limit exceeded') from e
+-    if i!=len(tokens):raise AxiomError(f'Unexpected token: {tokens[i]}')
++    except RecursionError as e:raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
++    if i!=len(tokens):raise AxiomError(f'Unexpected token: {tokens[i]}', code='PARSE_ERROR', offset=at(i))
+     return tree
+ 
+ @dataclass(frozen=True)
+@@ -131,16 +144,16 @@
+         bindings={}; cache={}
+         # Preserve v0.3 API contract: validate all declared inputs.
+         for name,n in plan.inputs.items():
+-            if name not in values:raise AxiomError(f'Missing input: {name}')
++            if name not in values:raise AxiomError(f'Missing input: {name}', code='MISSING_INPUT')
+             v=values[name]
+-            if type(v) is not np.ndarray or v.ndim!=len(n.shape) or str(v.dtype)!=n.dtype:raise AxiomError(f'Input mismatch: {name}')
++            if type(v) is not np.ndarray or v.ndim!=len(n.shape) or str(v.dtype)!=n.dtype:raise AxiomError(f'Input mismatch: {name}', code='INPUT_MISMATCH')
+             for d,actual in zip(n.shape,v.shape):
+                 if isinstance(d,int):
+-                    if d!=actual:raise AxiomError(f'Input mismatch: {name}')
+-                elif d.name in bindings and bindings[d.name]!=actual:raise AxiomError(f'Dimension {d.name}: {bindings[d.name]} != {actual}')
++                    if d!=actual:raise AxiomError(f'Input mismatch: {name}', code='INPUT_MISMATCH')
++                elif d.name in bindings and bindings[d.name]!=actual:raise AxiomError(f'Dimension {d.name}: {bindings[d.name]} != {actual}', code='DIMENSION_BINDING')
+                 else:bindings[d.name]=actual
+         for c in plan.constraints:
+-            if c.kind=='eq' and eval_dim(c.left,bindings)!=eval_dim(c.right,bindings):raise AxiomError(f'Runtime equality mismatch: {c.left} != {c.right}')
++            if c.kind=='eq' and eval_dim(c.left,bindings)!=eval_dim(c.right,bindings):raise AxiomError(f'Runtime equality mismatch: {c.left} != {c.right}', code='EQUALITY_GUARD_FAILED')
+             if c.kind=='broadcast':eval_dim(BroadcastDim(c.left,c.right),bindings)
+         for n in plan.nodes:
+             if n.op=='input':v=values[n.name]
+@@ -148,7 +161,7 @@
+                 a,b=(cache[x] for x in n.args)
+                 v={'matmul':np.matmul,'add':np.add,'mul':np.multiply}[n.op](a,b)
+             expected=tuple(eval_dim(d,bindings) for d in n.shape)
+-            if v.shape!=expected:raise AxiomError(f'IR shape mismatch: {v.shape} != {expected}')
++            if v.shape!=expected:raise AxiomError(f'IR shape mismatch: {v.shape} != {expected}', code='IR_SHAPE_MISMATCH')
+             cache[n]=v
+         return cache[plan.output],cache
+ 
+@@ -158,25 +171,25 @@
+         self.backend=backend or NumpyBackend(); self.plans={}
+     def compile(self,source):
+         try: return self._compile(source)
+-        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
+     def _compile(self,source):
+         solver=Solver(); cache={}
+         def lower(t):
+             if t[0]=='name':
+-                if t[1] not in self.inputs:raise AxiomError(f'Unknown input: {t[1]}')
++                if t[1] not in self.inputs:raise AxiomError(f'Unknown input: {t[1]}', code='UNKNOWN_INPUT')
+                 return self.inputs[t[1]]
+             op={'+':'add','*':'mul','@':'matmul'}[t[0]];a,b=lower(t[1]),lower(t[2]);key=(op,a,b)
+             if key in cache:return cache[key]
+-            if a.dtype!=b.dtype:raise AxiomError('Implicit dtype conversion is not supported')
++            if a.dtype!=b.dtype:raise AxiomError('Implicit dtype conversion is not supported', code='DTYPE_MISMATCH')
+             if op=='matmul':
+-                if len(a.shape)!=2 or len(b.shape)!=2:raise AxiomError('Matmul requires rank 2')
++                if len(a.shape)!=2 or len(b.shape)!=2:raise AxiomError('Matmul requires rank 2', code='MATMUL_RANK')
+                 solver.equal(a.shape[1],b.shape[0]);shape=(a.shape[0],b.shape[1])
+             else:
+                 rank=max(len(a.shape),len(b.shape));aa=(1,)*(rank-len(a.shape))+a.shape;bb=(1,)*(rank-len(b.shape))+b.shape
+                 shape=tuple(solver.broadcast(x,y) for x,y in zip(aa,bb))
+             n=Node(op,(a,b),shape,a.dtype);cache[key]=n;return n
+         try:output=lower(parse(source))
+-        except RecursionError as e:raise AxiomError('Expression nesting limit exceeded') from e
++        except RecursionError as e:raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
+         # Resolve static equalities for all reachable IR shapes.
+         memo={}
+         def normalize(n):
+@@ -196,17 +209,17 @@
+         constraints=tuple(Constraint(c.kind,solver.resolve(c.left),solver.resolve(c.right)) if c.kind=='broadcast' else c for c in solver.constraints)
+         self.plans[output]=Plan(output,MappingProxyType(inputs),constraints,tuple(order));return output
+     def forward(self,node,values):
+-        if node not in self.plans:raise AxiomError('Node was not compiled by this graph')
++        if node not in self.plans:raise AxiomError('Node was not compiled by this graph', code='UNKNOWN_NODE')
+         return self.backend.evaluate(self.plans[node],values)
+     def run(self,node,values):return self.forward(node,values)[0]
+     def gradients(self,node,values,seed=None):
+         out,vals=self.forward(node,values)
+-        if np.dtype(node.dtype).kind!='f':raise AxiomError('Gradients require floating point tensors')
++        if np.dtype(node.dtype).kind!='f':raise AxiomError('Gradients require floating point tensors', code='GRADIENT_DTYPE')
+         if seed is None:
+-            if out.size!=1:raise AxiomError('Non-scalar output requires explicit seed')
++            if out.size!=1:raise AxiomError('Non-scalar output requires explicit seed', code='SEED_REQUIRED')
+             seed=np.ones_like(out)
+-        if type(seed) is not np.ndarray: raise AxiomError('Seed must be a NumPy ndarray')
+-        if seed.shape!=out.shape or seed.dtype!=out.dtype:raise AxiomError('Seed shape/dtype mismatch')
++        if type(seed) is not np.ndarray: raise AxiomError('Seed must be a NumPy ndarray', code='INVALID_SEED')
++        if seed.shape!=out.shape or seed.dtype!=out.dtype:raise AxiomError('Seed shape/dtype mismatch', code='INVALID_SEED')
+         grads={node:seed}
+         def unbroadcast(g,shape):
+             while g.ndim>len(shape):g=g.sum(axis=0)
+diff -ruN v07_phase2_1/benchmark_ai.py v07_phase3/benchmark_ai.py
+--- v07_phase2_1/benchmark_ai.py	2026-12-31 01:03:31.991576647 +0000
++++ v07_phase3/benchmark_ai.py	2026-12-31 02:00:27.727429138 +0000
+@@ -1,46 +1,198 @@
+-"""Replay measured AI outputs: one JSONL row per model response, no fabricated timing."""
+-import argparse,json,subprocess,tempfile,time,statistics,shutil
++"""Replay measured AI outputs: one JSONL row per model response, no fabricated timing.
++
++Phase 3 (audit H3, M2, M3, L5):
++- Every trial is reported, including trials that never succeed (H3). Per trial: success, attempts, attempts_to_success,
++  verified_ms (through the first correct attempt, or over all attempts for a failed trial = censored), first-attempt
++  correctness, and the verdict of every attempt.
++- Attempt verdicts separate model failures from harness failures (L5):
++    correct        compiled, ran, matched the reference on every input set
++    incorrect      compiled and ran, wrong numbers on at least one input set
++    invalid        the model's source was rejected (AxiomError: parse, shape, schema, ABI) -> model failure
++    harness_error  the harness itself failed (no C compiler, cc failed on emitted C, executable crashed) -> excluded
++  A trial containing a harness_error attempt is reported but excluded from success-rate denominators.
++- Oracle (M2): each case is checked on several shape sets (square and non-square) with seeded random non-symmetric
++  inputs; b is never the identity. The old oracle used one 2x2 input with b = I and accepted e.g. (b*b)+(x@w).
++- Tokens (M3): rows may carry measured counts from model logs (output_tokens, prompt_tokens). Independently, if the
++  optional tokenizer tiktoken is importable, every attempt's *source* is counted (source_tokens, o200k_base): that is
++  the size of the returned program, not billed model output (no reasoning/preamble tokens). Without logs/tokenizer the
++  token fields are reported explicitly as unavailable with the reason. No model is called.
++- Input rows are validated with explicit errors (no assert, so python -O cannot disable validation).
++"""
++import argparse, json, subprocess, tempfile, time, shutil
+ from pathlib import Path
+ import numpy as np
+-from benchmark_v07 import compile_source,CASES
++from axiom import TensorSpec, AxiomError
++from compiler import Compiler, Runtime
++from structured import compile_graph
++from compact import compile_compact
+ from native import emit_executable
+ 
+-VALUES={'x':np.array([[1.,2.],[3.,4.]]),'w':np.array([[5.,6.],[7.,8.]]),'b':np.array([[1.,0.],[0.,1.]])}
+-EXPECTED={'linear':VALUES['x']@VALUES['w']+VALUES['b'],'mixed':(VALUES['x']@VALUES['w']+VALUES['b'])*VALUES['x'],'branch':(VALUES['x']@VALUES['w'])+(VALUES['x']*VALUES['b'])}
++CASES = ('linear', 'mixed', 'branch')
++FORMATS = ('text', 'json', 'compact')
++REFERENCE = {'linear': lambda x, w, b: x @ w + b,
++             'mixed': lambda x, w, b: (x @ w + b) * x,
++             'branch': lambda x, w, b: (x @ w) + (x * b)}
++# (x, w, b) shapes per case. The 2x2 set keeps the original task size; the others are non-square so operand swaps
++# and identity-only coincidences fail. mixed/branch need w square ((x@w+b)*x and (x@w)+(x*b) need x@w shaped like x).
++SHAPES = {'linear': [((2, 2), (2, 2), (2, 2)), ((3, 4), (4, 5), (3, 5))],
++          'mixed': [((2, 2), (2, 2), (2, 2)), ((3, 4), (4, 4), (3, 4))],
++          'branch': [((2, 2), (2, 2), (2, 2)), ((3, 4), (4, 4), (3, 4))]}
++INPUT_SETS = 3
++SEED = 20261230
++TOKENS_UNAVAILABLE = ('no output_tokens from model logs in the input rows; supply measured counts from model logs as '
++                      'output_tokens / prompt_tokens fields (source_tokens, if present, counts only the returned program)')
++SOURCE_ENCODING = 'o200k_base'
++
++def default_tokenizer():
++    """Optional: tiktoken encoder or None (nothing is installed by this harness)."""
++    try:
++        import tiktoken
++        return tiktoken.get_encoding(SOURCE_ENCODING)
++    except Exception:
++        return None
++
++def prompt(case, kind):
++    fmt = {'text': 'Return only a text expression using x, w, b and operators @ + *.',
++           'json': 'Return only JSON with inputs ["x","w","b"], nodes as [op,left,right], and output. Ops: matmul, add, mul. References start with inputs.',
++           'compact': 'Return only compact graph. Inputs x,w,b are references 0,1,2. M=matmul, A=add, P=elementwise multiply. Each operation creates the next reference. Single digits or {10} for larger references. Last operation is output unless O<ref> is supplied.'}[kind]
++    task = {'linear': 'Compute x @ w + b.', 'mixed': 'Compute (x @ w + b) * x.', 'branch': 'Compute (x @ w) + (x * b).'}[case]
++    return task + ' ' + fmt
++
++def input_sets(case):
++    """Seeded, deterministic: [(specs, values)] for every shape set x INPUT_SETS random draws. b is never I."""
++    rng = np.random.default_rng(SEED); out = []
++    for shapes in SHAPES[case]:
++        specs = {n: TensorSpec(s) for n, s in zip('xwb', shapes)}
++        for _ in range(INPUT_SETS):
++            vals = {n: rng.uniform(-3, 3, size=s).round(3) + 0.5 for n, s in zip('xwb', shapes)}
++            out.append((specs, vals))
++    return out
++
++def compile_for(kind, source, specs):
++    if kind == 'text': return Compiler(specs).compile(source)
++    if kind == 'json': return compile_graph(source, specs)
++    if kind == 'compact': return compile_compact(source, specs)
++    raise ValueError(f'unknown format {kind!r}')
++
++class HarnessError(Exception): pass
++
++def _native(p, vals, cc, td):
++    """Build and run the standalone executable; harness failures raise HarnessError (not the model's fault)."""
++    c = Path(td) / 'p.c'; exe = Path(td) / 'p'
++    c.write_text(emit_executable(p))  # AxiomError here (e.g. unused input) propagates: the model's program is invalid
++    b = subprocess.run([cc, '-O2', str(c), '-o', str(exe)], capture_output=True)
++    if b.returncode != 0: raise HarnessError(f'cc failed on emitted C (rc={b.returncode})')
++    data = b''.join(np.ascontiguousarray(vals[n], dtype=np.float64).tobytes() for n in p.input_order)
++    r = subprocess.run([str(exe)], input=data, capture_output=True)
++    if r.returncode != 0: raise HarnessError(f'executable failed (rc={r.returncode})')
++    return np.frombuffer(r.stdout, dtype=np.float64).reshape(p.code[p.output].shape)
+ 
+-def prompt(case,kind):
+- fmt={'text':'Return only a text expression using x, w, b and operators @ + *.','json':'Return only JSON with inputs ["x","w","b"], nodes as [op,left,right], and output. Ops: matmul, add, mul. References start with inputs.','compact':'Return only compact graph. Inputs x,w,b are references 0,1,2. M=matmul, A=add, P=elementwise multiply. Each operation creates the next reference. Single digits or {10} for larger references. Last operation is output unless O<ref> is supplied.'}[kind]
+- task={'linear':'Compute x @ w + b.','mixed':'Compute (x @ w + b) * x.','branch':'Compute (x @ w) + (x * b).'}[case]
+- return task+' '+fmt
+-
+-def verify(case,kind,source,cc):
+- p=compile_source(kind,source)
+- with tempfile.TemporaryDirectory() as td:
+-  c=Path(td)/'p.c'; exe=Path(td)/'p'; c.write_text(emit_executable(p))
+-  subprocess.run([cc,'-O2',str(c),'-o',str(exe)],check=True,capture_output=True)
+-  data=b''.join(VALUES[n].astype(np.float64).tobytes() for n in p.input_order)
+-  r=subprocess.run([str(exe)],input=data,capture_output=True,check=True)
+-  actual=np.frombuffer(r.stdout,dtype=np.float64).reshape(2,2)
+-  return bool(np.allclose(actual,EXPECTED[case],rtol=1e-12,atol=1e-12))
++def oracle(case, kind, source, backend='native', cc=None):
++    """Return {'verdict': correct|incorrect|invalid|harness_error, 'detail': str}. backend 'runtime' uses the NumPy
++    reference Runtime instead of the C path (fast enumeration tests; same compile step, input sets and ABI rule)."""
++    if backend == 'native':
++        cc = cc or shutil.which('cc')
++        if not cc: return {'verdict': 'harness_error', 'detail': 'no C compiler (cc) found'}
++    sets = input_sets(case)
++    for k, (specs, vals) in enumerate(sets):
++        try:
++            p = compile_for(kind, source, specs)
++            if backend == 'native':
++                with tempfile.TemporaryDirectory() as td: actual = _native(p, vals, cc, td)
++            else:
++                if {i.name for i in p.code if i.op == 'input'} != set(specs):
++                    raise AxiomError('Standalone ABI requires every declared input to be used', code='NATIVE_ABI_UNUSED_INPUT')
++                actual = Runtime().run(p, vals)
++        except AxiomError as e:
++            return {'verdict': 'invalid', 'detail': f'input set {k}: {e.code}: {e}'}
++        except HarnessError as e:
++            return {'verdict': 'harness_error', 'detail': f'input set {k}: {e}'}
++        except (OSError, subprocess.SubprocessError) as e:
++            return {'verdict': 'harness_error', 'detail': f'input set {k}: {type(e).__name__}: {e}'}
++        expected = REFERENCE[case](vals['x'], vals['w'], vals['b'])
++        if actual.shape != expected.shape or not np.allclose(actual, expected, rtol=1e-9, atol=1e-9):
++            return {'verdict': 'incorrect', 'detail': f'input set {k} (shapes {[specs[n].shape for n in "xwb"]}) mismatch'}
++    return {'verdict': 'correct', 'detail': f'{len(sets)} input sets matched'}
++
++REQUIRED = {'case': str, 'format': str, 'trial': (int, str), 'attempt': int, 'model': str, 'source': str, 'generation_ms': (int, float)}
++
++def validate_row(r, lineno):
++    if type(r) is not dict: raise ValueError(f'line {lineno}: expected a JSON object')
++    for k, t in REQUIRED.items():
++        if k not in r: raise ValueError(f'line {lineno}: missing field {k!r}')
++        if not isinstance(r[k], t) or isinstance(r[k], bool): raise ValueError(f'line {lineno}: field {k!r} has wrong type')
++    if r['case'] not in CASES: raise ValueError(f'line {lineno}: unknown case {r["case"]!r}')
++    if r['format'] not in FORMATS: raise ValueError(f'line {lineno}: unknown format {r["format"]!r}')
++    if r['attempt'] < 1: raise ValueError(f'line {lineno}: attempt must be >= 1')
++    if r['generation_ms'] < 0: raise ValueError(f'line {lineno}: generation_ms must be >= 0')
++    for k in ('output_tokens', 'prompt_tokens'):
++        if k in r and (type(r[k]) is not int or r[k] < 0): raise ValueError(f'line {lineno}: {k} must be a non-negative integer')
++
++def summarize_trial(key, group):
++    group = sorted(group, key=lambda r: r['attempt'])
++    attempts = [r['attempt'] for r in group]
++    if len(set(attempts)) != len(attempts): raise ValueError(f'trial {key}: duplicate attempt numbers')
++    verdicts = [r['verdict'] for r in group]
++    success = next((i for i, v in enumerate(verdicts) if v == 'correct'), None)
++    upto = group if success is None else group[:success + 1]
++    toks = [r.get('output_tokens') for r in upto]
++    row = {'case': key[0], 'format': key[1], 'model': key[2], 'trial': key[3], 'attempts': len(group),
++           'verdicts': verdicts, 'success': success is not None,
++           'attempts_to_success': None if success is None else success + 1,
++           'first_attempt_correct': verdicts[0] == 'correct',
++           'harness_error': 'harness_error' in verdicts[:len(upto)],
++           'verified_ms': sum(r['generation_ms'] + r['verification_ms'] for r in upto),
++           'censored': success is None,
++           'output_tokens_to_success': sum(toks) if all(t is not None for t in toks) else None}
++    st = [r.get('source_tokens') for r in upto]
++    row['source_tokens_to_success'] = sum(st) if all(t is not None for t in st) else None
++    row['source_tokens_status'] = f'measured ({SOURCE_ENCODING}, program text only)' if row['source_tokens_to_success'] is not None else 'unavailable (tiktoken not importable)'
++    if row['output_tokens_to_success'] is None:
++        row['tokens_status'] = 'unavailable'; row['tokens_unavailable_reason'] = TOKENS_UNAVAILABLE
++    return row
++
++def summarize_groups(trials):
++    out = []; groups = {}
++    for t in trials: groups.setdefault((t['case'], t['format'], t['model']), []).append(t)
++    for (case, fmt, model), ts in sorted(groups.items()):
++        valid = [t for t in ts if not t['harness_error']]; n = len(valid); ok = [t for t in valid if t['success']]
++        out.append({'case': case, 'format': fmt, 'model': model, 'trials': len(ts), 'trials_excluded_harness_error': len(ts) - n,
++                    'successes': len(ok), 'failed_trials': n - len(ok),
++                    'success_rate': None if n == 0 else len(ok) / n,
++                    'first_attempt_success_rate': None if n == 0 else sum(t['first_attempt_correct'] for t in valid) / n,
++                    'mean_verified_ms_successful_trials': None if not ok else sum(t['verified_ms'] for t in ok) / len(ok),
++                    'note': 'success_rate counts failed (censored) trials; timing over successful trials alone is survivorship-biased'})
++    return out
++
++def replay(rows, verify=oracle, tokenizer=None):
++    """rows: validated dicts. verify(case, format, source) -> verdict dict. tokenizer: object with .encode(str) or None.
++    Returns (trial rows, group summaries)."""
++    done = []
++    for r in rows:
++        start = time.perf_counter(); v = verify(r['case'], r['format'], r['source'])
++        extra = {'source_tokens': len(tokenizer.encode(r['source']))} if tokenizer is not None else {}
++        done.append({**r, **extra, 'verdict': v['verdict'], 'detail': v['detail'], 'verification_ms': (time.perf_counter() - start) * 1000})
++    groups = {}
++    for r in done: groups.setdefault((r['case'], r['format'], r['model'], r['trial']), []).append(r)
++    trials = [summarize_trial(k, g) for k, g in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0])))]
++    return trials, summarize_groups(trials)
+ 
+ def main():
+- a=argparse.ArgumentParser(); a.add_argument('responses',nargs='?'); a.add_argument('--prompts',action='store_true'); args=a.parse_args()
+- if args.prompts:
+-  print(json.dumps([{'case':c,'format':k,'prompt':prompt(c,k)} for c in CASES for k in ('text','json','compact')],indent=2)); return
+- if not args.responses: a.error('provide JSONL responses or --prompts')
+- cc=shutil.which('cc'); rows=[]
+- for line in Path(args.responses).read_text().splitlines():
+-  r=json.loads(line); assert r['case'] in CASES and r['format'] in ('text','json','compact')
+-  assert r['generation_ms']>=0 and r['attempt']>=1
+-  start=time.perf_counter()
+-  try: ok=verify(r['case'],r['format'],r['source'],cc)
+-  except Exception: ok=False
+-  rows.append({**r,'correct':ok,'verification_ms':(time.perf_counter()-start)*1000})
+- groups={}
+- for r in rows: groups.setdefault((r['case'],r['format'],r['trial']),[]).append(r)
+- for key,group in sorted(groups.items()):
+-  group.sort(key=lambda r:r['attempt']); success=next((i for i,r in enumerate(group) if r['correct']),None)
+-  if success is None: continue
+-  total=sum(r['generation_ms']+r['verification_ms'] for r in group[:success+1])
+-  print(json.dumps({'case':key[0],'format':key[1],'trial':key[2],'attempts_to_success':success+1,'verified_ms':total,'model':group[0]['model']}))
+-if __name__=='__main__': main()
++    a = argparse.ArgumentParser(); a.add_argument('responses', nargs='?'); a.add_argument('--prompts', action='store_true'); args = a.parse_args()
++    if args.prompts:
++        print(json.dumps([{'case': c, 'format': k, 'prompt': prompt(c, k)} for c in CASES for k in FORMATS], indent=2)); return
++    if not args.responses: a.error('provide JSONL responses or --prompts')
++    rows = []
++    for n, line in enumerate(Path(args.responses).read_text().splitlines(), 1):
++        if not line.strip(): continue
++        try: r = json.loads(line)
++        except ValueError as e: raise SystemExit(f'line {n}: invalid JSON: {e}')
++        try: validate_row(r, n)
++        except ValueError as e: raise SystemExit(f'invalid response row: {e}')
++        rows.append(r)
++    cc = shutil.which('cc')
++    trials, groups = replay(rows, lambda case, fmt, src: oracle(case, fmt, src, cc=cc), tokenizer=default_tokenizer())
++    for t in trials: print(json.dumps(t))
++    print(json.dumps({'summary': groups}))
++
++if __name__ == '__main__': main()
+diff -ruN v07_phase2_1/benchmark_v07.py v07_phase3/benchmark_v07.py
+--- v07_phase2_1/benchmark_v07.py	2026-12-31 01:03:31.992577359 +0000
++++ v07_phase3/benchmark_v07.py	2026-12-31 01:49:46.362541737 +0000
+@@ -1,62 +1,112 @@
+-"""Three-way benchmark. Optional real tiktoken encoding and external AI responses."""
++"""Three-way benchmark harness (text / JSON / compact). Descriptive measurements only; not an official benchmark.
++
++Phase 3:
++- M1: IR parity uses Program.dump(), which now names inputs, plus output index and input order, so operand swaps are
++  detected; parity failures raise (no assert, python -O safe).
++- M3: token counts are measured only with a real tokenizer (tiktoken) if one is already installed; nothing is installed.
++  Otherwise every cell carries tokens=None, tokens_status='unavailable' and the reason.
++- M4: methodology. Formats are measured interleaved (round-robin per repetition) to spread drift evenly; every timing
++  reports n, median, p25, p75, IQR, min, max. End-to-end is split into frontend, emit_c and cc stages measured in the
++  same repetition. Each case gets a 'noise' block: cc IQR across formats, the largest frontend median difference
++  between formats, and effect_below_noise=True when that difference is smaller than the cc IQR, in which case
++  end-to-end differences between formats must not be interpreted.
++"""
+ import argparse, json, platform, statistics, subprocess, tempfile, time, shutil
+ from pathlib import Path
+-from axiom import TensorSpec
++from axiom import TensorSpec, __version__
+ from compiler import Compiler
+ from structured import compile_graph
+ from compact import compile_compact
+ from native import emit_executable
+ 
+-SPECS={n:TensorSpec((2,2)) for n in ('x','w','b')}
+-CASES={
+- 'linear':('x @ w + b', [['matmul',0,1],['add',3,2]],'M01 A32'),
+- 'mixed':('(x @ w + b) * x',[['matmul',0,1],['add',3,2],['mul',4,0]],'M01 A32 P40'),
+- 'branch':('(x @ w) + (x * b)',[['matmul',0,1],['mul',0,2],['add',3,4]],'M01 P02 A34')}
++SPECS = {n: TensorSpec((2, 2)) for n in ('x', 'w', 'b')}
++CASES = {
++ 'linear': ('x @ w + b', [['matmul', 0, 1], ['add', 3, 2]], 'M01 A32'),
++ 'mixed': ('(x @ w + b) * x', [['matmul', 0, 1], ['add', 3, 2], ['mul', 4, 0]], 'M01 A32 P40'),
++ 'branch': ('(x @ w) + (x * b)', [['matmul', 0, 1], ['mul', 0, 2], ['add', 3, 4]], 'M01 P02 A34')}
++FORMATS = ('text', 'json', 'compact')
+ 
+ def sources(case):
+- t,n,c=CASES[case]
+- return {'text':t,'json':json.dumps({'inputs':list(SPECS),'nodes':n,'output':len(SPECS)+len(n)-1},separators=(',',':')),'compact':c}
++    t, n, c = CASES[case]
++    return {'text': t, 'json': json.dumps({'inputs': list(SPECS), 'nodes': n, 'output': len(SPECS) + len(n) - 1}, separators=(',', ':')), 'compact': c}
+ 
+-def compile_source(kind,src):
+- return {'text':lambda:Compiler(SPECS).compile(src),'json':lambda:compile_graph(src,SPECS),'compact':lambda:compile_compact(src,SPECS)}[kind]()
++def compile_source(kind, src):
++    return {'text': lambda: Compiler(SPECS).compile(src), 'json': lambda: compile_graph(src, SPECS), 'compact': lambda: compile_compact(src, SPECS)}[kind]()
+ 
+-def timing(fn,n):
+- samples=[]
+- for _ in range(n):
+-  start=time.perf_counter_ns(); fn(); samples.append((time.perf_counter_ns()-start)/1000)
+- return {'median_us':round(statistics.median(samples),2),'p25_us':round(statistics.quantiles(samples,n=4)[0],2),'p75_us':round(statistics.quantiles(samples,n=4)[2],2)}
+-
+-def run(iterations,native_iterations,encoding):
+- try:
+-  import tiktoken
+-  tok=tiktoken.get_encoding(encoding)
+- except Exception as e:
+-  tok=None; token_error=f'{type(e).__name__}: {e}'
+- cc=shutil.which('cc')
+- result={'environment':{'python':platform.python_version(),'platform':platform.platform(),'cc':subprocess.check_output([cc,'--version'],text=True).splitlines()[0] if cc else None},'tokenizer':encoding,'cases':{}}
+- if not tok: result['tokenizer_error']=token_error
+- with tempfile.TemporaryDirectory() as tmp:
+-  tmp=Path(tmp)
+-  for case in CASES:
+-   srcs=sources(case); row={}; result['cases'][case]=row
+-   programs={k:compile_source(k,v) for k,v in srcs.items()}
+-   baseline=programs['text']
+-   for k,p in programs.items():
+-    assert p.dump()==baseline.dump() and p.output==baseline.output
+-    src=srcs[k]
+-    for _ in range(50): compile_source(k,src)
+-    r={'source_bytes':len(src.encode()),'tokens':len(tok.encode(src)) if tok else None,
+-       'frontend':timing(lambda:compile_source(k,src),iterations)}
+-    if cc:
+-     cfile=tmp/f'{case}_{k}.c'; exe=tmp/f'{case}_{k}'; cfile.write_text(emit_executable(p))
+-     def build(): subprocess.run([cc,'-O2',str(cfile),'-o',str(exe)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+-     r['cc_O2_only']=timing(build,native_iterations)
+-     def full():
+-      q=compile_source(k,src); cfile.write_text(emit_executable(q)); build()
+-     r['frontend_to_executable_O2']=timing(full,native_iterations)
+-    row[k]=r
+- return result
+-
+-if __name__=='__main__':
+- p=argparse.ArgumentParser(); p.add_argument('--iterations',type=int,default=1000); p.add_argument('--native-iterations',type=int,default=15); p.add_argument('--encoding',default='o200k_base'); p.add_argument('--output',default='benchmark_v07_results.json'); a=p.parse_args()
+- r=run(a.iterations,a.native_iterations,a.encoding); Path(a.output).write_text(json.dumps(r,indent=2)+'\n'); print(json.dumps(r,indent=2))
++def stats_us(samples):
++    """samples in microseconds; needs >= 2 samples."""
++    if len(samples) < 2: raise ValueError('need at least 2 samples per timing')
++    q = statistics.quantiles(samples, n=4)
++    return {'n': len(samples), 'median_us': round(statistics.median(samples), 2), 'p25_us': round(q[0], 2), 'p75_us': round(q[2], 2),
++            'iqr_us': round(q[2] - q[0], 2), 'min_us': round(min(samples), 2), 'max_us': round(max(samples), 2)}
++
++def parity(programs):
++    base = programs['text']
++    for k, p in programs.items():
++        if (p.dump(), p.output, p.input_order) != (base.dump(), base.output, base.input_order):
++            raise RuntimeError(f'IR parity failed: {k} differs from text')
++
++def tokenizer(encoding):
++    try:
++        import tiktoken
++        return tiktoken.get_encoding(encoding), None
++    except Exception as e:
++        return None, f'{type(e).__name__}: {e}'
++
++def run(iterations, native_iterations, encoding, cases=None):
++    if iterations < 2 or native_iterations < 0 or native_iterations == 1: raise ValueError('iterations >= 2; native_iterations 0 (skip) or >= 2')
++    tok, token_error = tokenizer(encoding)
++    cc = shutil.which('cc') if native_iterations else None
++    result = {'axiom_version': __version__,
++              'environment': {'python': platform.python_version(), 'platform': platform.platform(),
++                              'cc': subprocess.check_output([cc, '--version'], text=True).splitlines()[0] if cc else None},
++              'tokenizer': encoding, 'tokenizer_status': 'measured' if tok else 'unavailable',
++              'method': {'interleaved': True, 'frontend_iterations': iterations, 'native_iterations': native_iterations,
++                         'note': 'descriptive only; one machine; not an official benchmark'},
++              'cases': {}, 'noise': {}}
++    if not tok:
++        result['tokenizer_error'] = token_error
++        result['tokens_unavailable_reason'] = 'no tokenizer available (tiktoken not installed; nothing is installed by this harness)'
++    with tempfile.TemporaryDirectory() as tmp:
++        tmp = Path(tmp)
++        for case in (cases or list(CASES)):
++            srcs = sources(case); row = {}; result['cases'][case] = row
++            programs = {k: compile_source(k, v) for k, v in srcs.items()}
++            parity(programs)
++            for k in FORMATS:
++                src = srcs[k]
++                row[k] = {'source_bytes': len(src.encode()), 'tokens': len(tok.encode(src)) if tok else None,
++                          'tokens_status': 'measured' if tok else 'unavailable'}
++                if not tok: row[k]['tokens_unavailable_reason'] = result['tokens_unavailable_reason']
++                for _ in range(50): compile_source(k, src)  # warm-up
++            fe = {k: [] for k in FORMATS}
++            for _ in range(iterations):
++                for k in FORMATS:  # round-robin
++                    t = time.perf_counter_ns(); compile_source(k, srcs[k]); fe[k].append((time.perf_counter_ns() - t) / 1000)
++            for k in FORMATS: row[k]['frontend'] = stats_us(fe[k])
++            if cc:
++                st = {k: {'frontend': [], 'emit_c': [], 'cc_O2': [], 'end_to_end': []} for k in FORMATS}
++                for _ in range(native_iterations):
++                    for k in FORMATS:
++                        cfile = tmp / f'{case}_{k}.c'; exe = tmp / f'{case}_{k}'
++                        t0 = time.perf_counter_ns(); q = compile_source(k, srcs[k])
++                        t1 = time.perf_counter_ns(); cfile.write_text(emit_executable(q))
++                        t2 = time.perf_counter_ns()
++                        subprocess.run([cc, '-O2', str(cfile), '-o', str(exe)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++                        t3 = time.perf_counter_ns()
++                        for name, d in (('frontend', t1 - t0), ('emit_c', t2 - t1), ('cc_O2', t3 - t2), ('end_to_end', t3 - t0)):
++                            st[k][name].append(d / 1000)
++                for k in FORMATS: row[k]['native'] = {name: stats_us(v) for name, v in st[k].items()}
++                fe_meds = [row[k]['frontend']['median_us'] for k in FORMATS]
++                cc_iqr = max(row[k]['native']['cc_O2']['iqr_us'] for k in FORMATS)
++                diff = max(fe_meds) - min(fe_meds)
++                result['noise'][case] = {'max_frontend_median_diff_us': round(diff, 2), 'max_cc_iqr_us': cc_iqr,
++                                         'effect_below_noise': diff < cc_iqr,
++                                         'interpretation': 'end-to-end differences between formats are not interpretable' if diff < cc_iqr else
++                                                           'frontend difference exceeds cc spread in this run (still descriptive, single machine)'}
++    return result
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(); p.add_argument('--iterations', type=int, default=1000); p.add_argument('--native-iterations', type=int, default=15)
++    p.add_argument('--encoding', default='o200k_base'); p.add_argument('--output', default='benchmark_v07_results.json'); a = p.parse_args()
++    r = run(a.iterations, a.native_iterations, a.encoding); Path(a.output).write_text(json.dumps(r, indent=2) + '\n'); print(json.dumps(r, indent=2))
+diff -ruN v07_phase2_1/compiler.py v07_phase3/compiler.py
+--- v07_phase2_1/compiler.py	2026-12-31 01:06:07.697902709 +0000
++++ v07_phase3/compiler.py	2026-12-31 02:01:17.603232545 +0000
+@@ -65,7 +65,7 @@
+         if a==b: return a
+         if a==1: return b
+         if b==1: return a
+-        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Incompatible broadcast: {a}, {b}')
++        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Incompatible broadcast: {a}, {b}', code='INCOMPATIBLE_BROADCAST')
+         return self._intern(a,b)
+     def _changed(self,r):
+         # The resolution of dims in class r just changed; memoized terms are stale only if one has a leaf there.
+@@ -75,7 +75,7 @@
+         if a==b: return
+         if isinstance(a,Broadcast) or isinstance(b,Broadcast):
+             self.guards.append(Guard('equal',a,b)); return
+-        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Shape contradiction: {a} != {b}')
++        if isinstance(a,int) and isinstance(b,int): raise AxiomError(f'Shape contradiction: {a} != {b}', code='SHAPE_CONTRADICTION')
+         if isinstance(b,Dim): a,b=b,a
+         ra=self.root(a)
+         if isinstance(b,int): self._changed(ra); self.constant[ra]=b
+@@ -96,80 +96,127 @@
+ class Program:
+     def __init__(self,inputs,code,output,guards):
+         self.inputs=dict(inputs); self.input_order=tuple(inputs); self.code=tuple(code); self.output=output; self.guards=tuple(guards)
+-    def dump(self):
+-        return '\n'.join(f'%{i.id} = {i.op} {i.args} : {i.dtype}{i.shape}' for i in self.code)
++    def dump(self,names=True):
++        # M1: input lines show the input name (operand swaps such as x@w vs w@x are visible); names=False gives the
++        # pre-Phase-3 text. R4: shapes are printed iteratively (_shape_repr), identical to repr() but without recursion.
++        cache={}
++        return '\n'.join(f'%{i.id} = {i.op} {repr(i.name) if names and i.op=="input" else i.args} : {i.dtype}{_shape_repr(i.shape,cache)}'
++                         for i in self.code)
++
++def _term_repr(d,cache):
++    """repr(d) for Dim/int/Broadcast, built iteratively (dataclass repr of a deep Broadcast recursed per level).
++    cache is keyed by id(): terms are alive for the whole dump, and id avoids deep structural __eq__ on non-interned terms."""
++    stack=[d]
++    while stack:
++        t=stack[-1]
++        if id(t) in cache: stack.pop(); continue
++        if not isinstance(t,Broadcast): cache[id(t)]=repr(t); stack.pop(); continue
++        todo=[c for c in (t.right,t.left) if id(c) not in cache]
++        if todo: stack.extend(todo); continue
++        cache[id(t)]=f'Broadcast(left={cache[id(t.left)]}, right={cache[id(t.right)]})'; stack.pop()
++    return cache[id(d)]
++
++def _shape_repr(shape,cache):
++    parts=[_term_repr(d,cache) for d in shape]
++    return '('+', '.join(parts)+(',' if len(parts)==1 else '')+')'
+ 
+ class Compiler:
+     def __init__(self,inputs): self.inputs=dict(inputs)
+     def compile(self,source):
+         try: return self._compile(source)
+-        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
+     def _compile(self,source):
+         # Calls _compile_nodes directly (not compile_tree) so the Python stack depth per text nesting level, and hence
+         # the nesting limit boundary, stays exactly as in Phase 2.
+-        return self._compile_nodes(*_flatten_tree(parse(source)))
++        return self._compile_nodes(*_flatten_tree(parse(source)),graph=False)
+     def compile_tree(self,tree):
+         # Nested-tuple trees (text parser, structured.load_graph, direct callers). Phase 2.1: the tree is first flattened
+         # iteratively by object identity into value-indexed nodes, then lowered by compile_nodes' path. The old tuple-keyed
+         # cache hashed whole subtrees: exponential on shared DAG trees and a CPython segfault (C-stack overflow in
+         # tuple hash) beyond ~10^5 depth. Lowering order and structural CSE are unchanged (_Lowering keys).
+         names,nodes,output=_flatten_tree(tree)
+-        try: return self._compile_nodes(names,nodes,output)
+-        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
++        try: return self._compile_nodes(names,nodes,output,graph=False)
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
+     def compile_nodes(self,names,nodes,output):
+         # Public entry: validates its arguments (Phase 2.1). The JSON/compact frontends validate first and call _compile_nodes.
+         _check_nodes(names,nodes,output)
+         try: return self._compile_nodes(names,nodes,output)
+-        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded') from e
+-    def _compile_nodes(self,names,nodes,output):
++        except RecursionError as e: raise AxiomError('Expression nesting limit exceeded', code='NESTING_LIMIT') from e
++    def _compile_nodes(self,names,nodes,output,graph=True):
+         # Graph frontends (JSON/compact): value v < len(names) is input names[v]; value len(names)+k is nodes[k]=(op,a,b)
+         # with a,b earlier values. Lowered by value index, so a shared node is visited once and no tuple tree is built.
+         # Same depth-first left-then-right order as compile_tree, and the same structural CSE via _Lowering keys.
++        # M6: with graph=True (JSON/compact/compile_nodes) a semantic error is tagged with the caller's node index and
++        # value reference of the first node whose lowering raised; tree/text callers have no stable node ids (None).
+         low=_Lowering(self.inputs); n=len(names); memo={}
++        def where(e,v):
++            if graph and e.value is None: e.value=v; e.node=v-n if v>=n else None
+         def lower(v):
+             if v in memo: return memo[v]
+-            if v<n: ins=low.input(names[v])
+-            else:
+-                op,a,b=nodes[v-n]; x=lower(a); y=lower(b); ins=low.op(op,x,y)
+-            memo[v]=ins; return ins
+-        return low.finish(lower(output))
++            try:
++                if v<n: ins=low.input(names[v])
++                else:
++                    op,a,b=nodes[v-n]
++                    if op is _BAD: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')  # tree callers only
++                    x=lower(a); y=lower(b)
++                    if op not in _SYMS: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')  # after operands, as Phase 2
++                    ins=low.op(op,x,y)
++            except AxiomError as e: where(e,v); raise
++            memo[v]=ins; low.origin.setdefault(ins.id,v); return ins
++        out=lower(output)
++        try: return low.finish(out)
++        except AxiomError as e:
++            if e.value is None and getattr(e,'_instruction',None) is not None: where(e,low.origin[e._instruction])
++            raise
+ 
+ _SYMS=('+','*','@')
++def _hashable(v):
++    try: hash(v); return True
++    except TypeError: return False
++_BAD=object()  # placeholder node for a malformed tree node (only _flatten_tree creates it; never from public node lists)
+ 
+ def _is_index(v): return type(v) is int  # bool is rejected (True would alias value 1)
+ 
+ def _check_nodes(names,nodes,output):
+     """Argument contract of Compiler.compile_nodes; raises AxiomError instead of raw IndexError/KeyError/cycles."""
+     if type(names) not in (list,tuple) or any(type(x) is not str for x in names):
+-        raise AxiomError('compile_nodes: names must be a list of input names')
+-    if len(set(names))!=len(names): raise AxiomError('compile_nodes: duplicate input name')
+-    if type(nodes) not in (list,tuple): raise AxiomError('compile_nodes: nodes must be a list')
++        raise AxiomError('compile_nodes: names must be a list of input names', code='INVALID_ARGUMENT')
++    if len(set(names))!=len(names): raise AxiomError('compile_nodes: duplicate input name', code='INVALID_ARGUMENT')
++    if type(nodes) not in (list,tuple): raise AxiomError('compile_nodes: nodes must be a list', code='INVALID_ARGUMENT')
+     count=len(names)
+     for k,node in enumerate(nodes):
+         if type(node) not in (list,tuple) or len(node)!=3 or node[0] not in _SYMS:
+-            raise AxiomError(f'compile_nodes: node {k}: expected (+|*|@, left, right)')
++            raise AxiomError(f'compile_nodes: node {k}: expected (+|*|@, left, right)', code='INVALID_ARGUMENT', node=k)
+         if not all(_is_index(r) and 0<=r<count for r in node[1:]):
+-            raise AxiomError(f'compile_nodes: node {k}: operands must reference earlier values')
++            raise AxiomError(f'compile_nodes: node {k}: operands must reference earlier values', code='INVALID_ARGUMENT', node=k)
+         count+=1
+     if not _is_index(output) or not 0<=output<count:
+-        raise AxiomError('compile_nodes: output must reference an existing value')
++        raise AxiomError('compile_nodes: output must reference an existing value', code='INVALID_ARGUMENT')
+ 
+ def _flatten_tree(tree):
+     """Iterative post-order walk (no recursion, no tuple hashing). Shared tuple objects are visited once (id memo).
+-    Returns (names, nodes, output) for _compile_nodes; malformed nodes raise AxiomError."""
++    Returns (names, nodes, output) for _compile_nodes. A malformed node becomes a _BAD placeholder that raises
++    INVALID_TREE when lowering reaches it, so the first error follows the same left-first order as Phase 2's recursive
++    lowering (audit 0006 F1: Phase 2.1 raised for any malformed node before lowering, masking an earlier semantic error).
++    Order contract (Phase 3): node structure (tuple, non-empty, arity, name is str) is checked when the node is visited;
++    an unknown operator symbol of a 3-tuple is rejected after both operands are lowered, where Phase 2's op dispatch
++    failed. Phase 2 raised raw Python errors for all malformed nodes; those become INVALID_TREE at the same point."""
+     names=[]; name_ix={}; nodes=[]; vid={}; keep=[]
+     def leaf(t):
+-        if type(t) is not tuple or not t: raise AxiomError('Invalid expression tree node')
++        if type(t) is not tuple or not t: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')
+         if t[0]=='name':
+-            if len(t)!=2 or type(t[1]) is not str: raise AxiomError('Invalid expression tree node')
++            if len(t)!=2 or type(t[1]) is not str: raise AxiomError('Invalid expression tree node', code='INVALID_TREE')
+             return True
+-        if t[0] in _SYMS and len(t)==3: return False
+-        raise AxiomError('Invalid expression tree node')
++        if len(t)==3 and t[0]!='name' and _hashable(t[0]): return False  # unknown symbol: rejected after its operands
++        raise AxiomError('Invalid expression tree node', code='INVALID_TREE')
+     stack=[(tree,False)]
+     while stack:
+         t,expanded=stack.pop()
+         if id(t) in vid: continue
+-        if leaf(t):
++        try: is_leaf=leaf(t)
++        except AxiomError:
++            nodes.append((_BAD,None,None)); vid[id(t)]=('o',len(nodes)-1); keep.append(t); continue
++        if is_leaf:
+             if t[1] not in name_ix: name_ix[t[1]]=len(names); names.append(t[1])
+             vid[id(t)]=('n',name_ix[t[1]]); keep.append(t); continue
+         if expanded:
+@@ -178,7 +225,7 @@
+             stack.append((t,True)); stack.append((t[2],False)); stack.append((t[1],False))
+     n=len(names)
+     fix=lambda r: r[1] if r[0]=='n' else n+r[1]
+-    nodes=[(op,fix(a),fix(b)) for op,a,b in nodes]
++    nodes=[(op,fix(a),fix(b)) if op is not _BAD else (op,None,None) for op,a,b in nodes]
+     return names,nodes,fix(vid[id(tree)])
+ 
+ class _Lowering:
+@@ -186,20 +233,20 @@
+     Two subtrees are structurally equal iff they lower to the same instruction (induction), so this key gives the same
+     sharing as hashing the whole subtree, in O(1) per node."""
+     def __init__(self,inputs):
+-        self.inputs=inputs; self.solver=Solver(); self.code=[]; self.cache={}
++        self.inputs=inputs; self.solver=Solver(); self.code=[]; self.cache={}; self.origin={}  # instruction id -> value
+     def input(self,name):
+         key=('name',name)
+         if key in self.cache: return self.cache[key]
+-        if name not in self.inputs: raise AxiomError(f'Unknown input: {name}')
++        if name not in self.inputs: raise AxiomError(f'Unknown input: {name}', code='UNKNOWN_INPUT')
+         spec=self.inputs[name]
+         return self._add(key,Instruction(len(self.code),'input',(),spec.shape,str(np.dtype(spec.dtype)),name))
+     def op(self,sym,a,b):
+         key=(sym,a.id,b.id)
+         if key in self.cache: return self.cache[key]
+         solver=self.solver; op={'+':'add','*':'mul','@':'matmul'}[sym]
+-        if a.dtype!=b.dtype: raise AxiomError('Implicit dtype conversion is not supported')
++        if a.dtype!=b.dtype: raise AxiomError('Implicit dtype conversion is not supported', code='DTYPE_MISMATCH')
+         if op=='matmul':
+-            if len(a.shape)!=2 or len(b.shape)!=2: raise AxiomError('Matmul requires rank 2')
++            if len(a.shape)!=2 or len(b.shape)!=2: raise AxiomError('Matmul requires rank 2', code='MATMUL_RANK')
+             solver.equal(a.shape[1],b.shape[0]); shape=(a.shape[0],b.shape[1])
+         else:
+             n=max(len(a.shape),len(b.shape)); x=(1,)*(n-len(a.shape))+a.shape; y=(1,)*(n-len(b.shape))+b.shape
+@@ -210,7 +257,10 @@
+     def finish(self,out):
+         solver=self.solver; code=self.code
+         # Resolve equalities learned after earlier instructions were emitted.
+-        final=[Instruction(i.id,i.op,i.args,tuple(solver.resolve(d) for d in i.shape),i.dtype,i.name) for i in code]
++        final=[]
++        for i in code:
++            try: final.append(Instruction(i.id,i.op,i.args,tuple(solver.resolve(d) for d in i.shape),i.dtype,i.name))
++            except AxiomError as e: e._instruction=i.id; raise  # late static contradiction: located by its instruction
+         guards=[]; seen=set()
+         for g in tuple(solver.guards):  # snapshot; resolve() is pure, the list is not modified here
+             r=Guard(g.kind,solver.resolve(g.left),solver.resolve(g.right))
+@@ -222,27 +272,27 @@
+         env={}; bindings={}; memo={}
+         for i in p.code:
+             if i.op!='input': continue
+-            if i.name not in values: raise AxiomError(f'Missing input: {i.name}')
++            if i.name not in values: raise AxiomError(f'Missing input: {i.name}', code='MISSING_INPUT')
+             v=values[i.name]
+-            if type(v) is not np.ndarray or str(v.dtype)!=i.dtype or v.ndim!=len(i.shape): raise AxiomError(f'Input mismatch: {i.name}')
++            if type(v) is not np.ndarray or str(v.dtype)!=i.dtype or v.ndim!=len(i.shape): raise AxiomError(f'Input mismatch: {i.name}', code='INPUT_MISMATCH')
+             env[i.id]=v
+             for d,n in zip(i.shape,v.shape):
+                 if isinstance(d,Dim):
+-                    if d in bindings and bindings[d]!=n: raise AxiomError(f'Dimension {d}: {bindings[d]} != {n}')
++                    if d in bindings and bindings[d]!=n: raise AxiomError(f'Dimension {d}: {bindings[d]} != {n}', code='DIMENSION_BINDING')
+                     bindings[d]=n
+-                elif isinstance(d,int) and d!=n: raise AxiomError(f'Input shape mismatch: {i.name}')
++                elif isinstance(d,int) and d!=n: raise AxiomError(f'Input shape mismatch: {i.name}', code='INPUT_MISMATCH')
+         def dim(d):
+             if isinstance(d,int): return d
+             if isinstance(d,Dim): return bindings[d]
+             if d in memo: return memo[d]  # per-run memo: shared subterms evaluated once
+             a,b=dim(d.left),dim(d.right)
+-            if a!=b and a!=1 and b!=1: raise AxiomError(f'Broadcast guard failed: {a}, {b}')
++            if a!=b and a!=1 and b!=1: raise AxiomError(f'Broadcast guard failed: {a}, {b}', code='BROADCAST_GUARD_FAILED')
+             memo[d]=b if a==1 else a; return memo[d]
+         for g in p.guards:
+             a,b=dim(g.left),dim(g.right)
+-            if g.kind=='equal' and a!=b: raise AxiomError(f'Equality guard failed: {a}, {b}')
+-            if g.kind=='broadcast' and a!=b and a!=1 and b!=1: raise AxiomError(f'Broadcast guard failed: {a}, {b}')
++            if g.kind=='equal' and a!=b: raise AxiomError(f'Equality guard failed: {a}, {b}', code='EQUALITY_GUARD_FAILED')
++            if g.kind=='broadcast' and a!=b and a!=1 and b!=1: raise AxiomError(f'Broadcast guard failed: {a}, {b}', code='BROADCAST_GUARD_FAILED')
+         for i in p.code:
+             if i.op!='input': env[i.id]={'add':np.add,'mul':np.multiply,'matmul':np.matmul}[i.op](*(env[j] for j in i.args))
+-            if env[i.id].shape!=tuple(dim(d) for d in i.shape): raise AxiomError(f'IR shape mismatch at %{i.id}')
++            if env[i.id].shape!=tuple(dim(d) for d in i.shape): raise AxiomError(f'IR shape mismatch at %{i.id}', code='IR_SHAPE_MISMATCH')
+         return env[p.output]
+diff -ruN v07_phase2_1/native.py v07_phase3/native.py
+--- v07_phase2_1/native.py	2026-12-31 01:03:31.991984840 +0000
++++ v07_phase3/native.py	2026-12-31 01:47:10.219298972 +0000
+@@ -5,28 +5,37 @@
+ def emit_c(p):
+     for i in p.code:
+         if i.dtype!='float64' or len(i.shape)!=2 or any(type(d)!=int for d in i.shape):
+-            raise AxiomError('Native subset requires static rank-2 float64')
++            raise AxiomError('Native subset requires static rank-2 float64', code='NATIVE_UNSUPPORTED')
+     for g in p.guards:
+         if type(g.left) is not int or type(g.right) is not int:
+-            raise AxiomError('Native subset requires statically proven guards')
++            raise AxiomError('Native subset requires statically proven guards', code='NATIVE_UNSUPPORTED')
+         a,b=g.left,g.right
+         if (g.kind=='equal' and a!=b) or (g.kind=='broadcast' and a!=b and a!=1 and b!=1):
+-            raise AxiomError('Native subset has contradictory guard')
++            raise AxiomError('Native subset has contradictory guard', code='NATIVE_CONTRADICTORY_GUARD')
+     lines=['#include <stddef.h>', '#include <stdint.h>', 'void axiom_run(const double **in, double **v) {']
+     input_index={name:index for index,name in enumerate(p.input_order)}
++    if any(i.shape[0]*i.shape[1]==0 for i in p.code): lines.append('  (void)in; (void)v;')  # L1: all-empty programs use neither
+     for i in p.code:
+         n,m=i.shape
++        if n*m==0:  # L1: empty tensor, nothing to compute; validation above still ran
++            if i.op not in ('input','add','mul','matmul'): raise AxiomError('Unsupported native opcode', code='NATIVE_UNSUPPORTED')
++            if i.op in ('add','mul'):
++                a,b=(p.code[j] for j in i.args)
++                if a.shape!=i.shape or b.shape!=i.shape: raise AxiomError('Native elementwise broadcasting unsupported', code='NATIVE_UNSUPPORTED')
++            lines.append(f'  /* %{i.id} {i.op}: empty ({n}x{m}) */'); continue
+         if i.op=='input':
+             lines.append(f'  for(size_t q=0;q<{n*m};q++) v[{i.id}][q]=in[{input_index[i.name]}][q];'); 
+         elif i.op in ('add','mul'):
+             a,b=(p.code[j] for j in i.args)
+-            if a.shape!=i.shape or b.shape!=i.shape: raise AxiomError('Native elementwise broadcasting unsupported')
++            if a.shape!=i.shape or b.shape!=i.shape: raise AxiomError('Native elementwise broadcasting unsupported', code='NATIVE_UNSUPPORTED')
+             op='+' if i.op=='add' else '*'
+             lines.append(f'  for(size_t q=0;q<{n*m};q++) v[{i.id}][q]=v[{a.id}][q]{op}v[{b.id}][q];')
+         elif i.op=='matmul':
+             a,b=(p.code[j] for j in i.args); k=a.shape[1]
++            if k==0:  # L1: empty inner dimension, result is all zeros
++                lines.append(f'  for(size_t q=0;q<{n*m};q++) v[{i.id}][q]=0;'); continue
+             lines.append(f'  for(size_t r=0;r<{n};r++) for(size_t c=0;c<{m};c++) {{ double s=0; for(size_t k=0;k<{k};k++) s+=v[{a.id}][r*{k}+k]*v[{b.id}][k*{m}+c]; v[{i.id}][r*{m}+c]=s; }}')
+-        else: raise AxiomError('Unsupported native opcode')
++        else: raise AxiomError('Unsupported native opcode', code='NATIVE_UNSUPPORTED')
+     return '\n'.join(lines+['}'])+'\n'
+ 
+ 
+@@ -36,7 +45,7 @@
+     counts=[i.shape[0]*i.shape[1] for i in p.code]
+     used={i.name for i in p.code if i.op=='input'}
+     if used!=set(p.input_order):
+-        raise AxiomError('Standalone ABI requires every declared input to be used')
++        raise AxiomError('Standalone ABI requires every declared input to be used', code='NATIVE_ABI_UNUSED_INPUT')
+     lines=[kernel,'#include <stdio.h>','#include <stdlib.h>',
+            'int main(void) {','  const double *in['+str(max(1,len(p.input_order)))+'];',
+            '  double *v['+str(max(1,len(counts)))+'];']
+diff -ruN v07_phase2_1/structured.py v07_phase3/structured.py
+--- v07_phase2_1/structured.py	2026-12-31 01:05:45.543032965 +0000
++++ v07_phase3/structured.py	2026-12-31 01:47:29.454659313 +0000
+@@ -17,7 +17,13 @@
+ 
+ def _load(source, inputs):
+     """Validate; return (input names, nodes as (op_symbol, left, right), output value index). No tree is built."""
+-    if not isinstance(source, (str, bytes)) or len(source) > MAX_BYTES:
++    # L2: the limit counts UTF-8 bytes for str too (as compact does); str that is not encodable UTF-8 (lone surrogate)
++    # is rejected like other invalid source. bytes input is counted as given.
++    if isinstance(source, str):
++        try: size = len(source.encode('utf-8'))
++        except UnicodeEncodeError: size = None
++    else: size = len(source) if isinstance(source, bytes) else None
++    if size is None or size > MAX_BYTES:
+         fail('INVALID_SOURCE', 'JSON source must be text under the size limit')
+     def pairs(items):
+         d = {}
+diff -ruN v07_phase2_1/test_phase2_1.py v07_phase3/test_phase2_1.py
+--- v07_phase2_1/test_phase2_1.py	2026-12-31 01:13:33.317830152 +0000
++++ v07_phase3/test_phase2_1.py	2026-12-31 01:50:09.378694789 +0000
+@@ -133,7 +133,9 @@
+ class Coverage2(unittest.TestCase):
+     def test_input_only_output_both_encodings(self):
+         a = compile_compact('A00 O0', X); b = compile_graph(json.dumps({'inputs': ['x'], 'nodes': [['add', 0, 0]], 'output': 0}), X)
+-        self.assertEqual((a.dump(), b.dump()), ('%0 = input () : float64(2, 2)',) * 2)
++        # Phase 3 (M1): dump() names inputs; the expected string was updated intentionally (old text = dump(names=False)).
++        self.assertEqual((a.dump(), b.dump()), ("%0 = input 'x' : float64(2, 2)",) * 2)
++        self.assertEqual((a.dump(names=False), b.dump(names=False)), ('%0 = input () : float64(2, 2)',) * 2)
+ 
+ class RuntimeMemo(unittest.TestCase):
+     """v_{k+1} = v_k + (v_k + y_k), all 1-D symbolic: each shape term reuses the previous one twice."""
+diff -ruN v07_phase2_1/test_phase3.py v07_phase3/test_phase3.py
+--- v07_phase2_1/test_phase3.py	1970-01-01 00:00:00.000000000 +0000
++++ v07_phase3/test_phase3.py	2026-12-31 02:01:50.467797365 +0000
+@@ -0,0 +1,313 @@
++"""Phase 3 tests: audit backlog H3, M1-M4, M6, R4, L1-L6. Expected results are pre-registered in
++phase3/raw/preregistration.txt (written before this file was run on Phase 2.1).
++Classes named Pin* pin behaviour that must not change: they pass on Phase 2.1 and Phase 3.
++All other tests are expected to FAIL or ERROR on Phase 2.1 and PASS on Phase 3."""
++import ast, json, os, pathlib, re, shutil, subprocess, sys, tempfile, unittest
++import numpy as np
++from axiom import TensorSpec, Dim, AxiomError, parse
++import axiom
++from compiler import Compiler, Runtime
++from structured import compile_graph, StructuredError
++from compact import compile_compact
++from native import emit_executable
++
++HERE = pathlib.Path(__file__).resolve().parent
++S2 = {n: TensorSpec((2, 2)) for n in ('x', 'w', 'b')}
++CC = shutil.which('cc')
++
++def synthetic_rows():
++    return [dict(case='linear', format='text', trial=1, attempt=1, model='SYNTHETIC', source='x @ w + b', generation_ms=0),
++            dict(case='linear', format='text', trial=2, attempt=1, model='SYNTHETIC', source='x @ w', generation_ms=0),
++            dict(case='linear', format='text', trial=2, attempt=2, model='SYNTHETIC', source='w @ x + b', generation_ms=0)]
++
++def run_replay_cli(rows, *flags):
++    td = tempfile.mkdtemp(); f = pathlib.Path(td) / 'r.jsonl'; f.write_text('\n'.join(map(json.dumps, rows)) + '\n')
++    return subprocess.run([sys.executable, *flags, str(HERE / 'benchmark_ai.py'), str(f)], cwd=HERE, capture_output=True, text=True)
++
++class H3FailedTrials(unittest.TestCase):
++    @unittest.skipUnless(CC, 'needs a C compiler')
++    def test_failed_trial_is_reported_with_success_rate(self):
++        r = run_replay_cli(synthetic_rows())
++        lines = [json.loads(l) for l in r.stdout.splitlines() if l.strip()]
++        trials = [l for l in lines if 'trial' in l]
++        self.assertEqual([t['success'] for t in trials], [True, False])
++        self.assertEqual(trials[1]['verdicts'], ['invalid', 'incorrect'])  # x@w: b unused (ABI); w@x+b: wrong numbers on the first (2x2) set
++        self.assertTrue(trials[1]['censored'])
++        summ = [l for l in lines if 'summary' in l][0]['summary'][0]
++        self.assertEqual((summ['trials'], summ['successes'], summ['failed_trials'], summ['success_rate']), (2, 1, 1, 0.5))
++
++    def test_harness_errors_excluded_from_denominator(self):
++        import benchmark_ai as B
++        verdict = {'x @ w + b': 'correct', 'BROKEN': 'harness_error', 'x': 'invalid'}
++        rows = [dict(case='linear', format='text', trial=t, attempt=1, model='M', source=s, generation_ms=1)
++                for t, s in ((1, 'x @ w + b'), (2, 'BROKEN'), (3, 'x'))]
++        trials, groups = B.replay(rows, lambda c, f, s: {'verdict': verdict[s], 'detail': ''})
++        g = groups[0]
++        self.assertEqual((g['trials'], g['trials_excluded_harness_error'], g['successes'], g['failed_trials'], g['success_rate']), (3, 1, 1, 1, 0.5))
++
++    def test_validation_survives_python_O(self):
++        bad = dict(synthetic_rows()[0], attempt=0)
++        r = run_replay_cli([bad], '-O')
++        self.assertNotEqual(r.returncode, 0)
++        self.assertIn('attempt must be >= 1', r.stderr)
++
++class M1DumpNames(unittest.TestCase):
++    def test_operand_swap_visible_in_dump(self):
++        self.assertNotEqual(Compiler(S2).compile('x @ w').dump(), Compiler(S2).compile('w @ x').dump())
++    def test_names_false_is_the_legacy_text(self):
++        p = Compiler(S2).compile('x @ w + b')
++        legacy = '\n'.join(f'%{i.id} = {i.op} {i.args} : {i.dtype}{i.shape}' for i in p.code)
++        self.assertEqual(p.dump(names=False), legacy)
++        self.assertEqual(p.dump().splitlines()[0], "%0 = input 'x' : float64(2, 2)")
++    def test_benchmark_parity_detects_swap(self):
++        import benchmark_v07 as B
++        good = {k: B.compile_source(k, v) for k, v in B.sources('linear').items()}
++        B.parity(good)
++        bad = dict(good, compact=compile_compact('M10 A32', S2))  # w @ x + b
++        with self.assertRaises(RuntimeError): B.parity(bad)
++
++class M2Oracle(unittest.TestCase):
++    FALSE_ACCEPTS = ['((b*b)+(x@w))', '((b@b)+(x@w))', '((x@w)+(b*b))', '((x@w)+(b@b))']  # Phase 0 E5
++    def test_former_false_accepts_rejected(self):
++        import benchmark_ai as B
++        for e in self.FALSE_ACCEPTS:
++            self.assertNotEqual(B.oracle('linear', 'text', e, backend='runtime')['verdict'], 'correct', e)
++    def test_true_equivalents_accepted(self):
++        import benchmark_ai as B
++        for case, e in (('linear', '(b+(x@w))'), ('linear', 'x@w+b'), ('mixed', 'x*(x@w+b)'), ('branch', '(b*x)+(x@w)')):
++            self.assertEqual(B.oracle(case, 'text', e, backend='runtime')['verdict'], 'correct', e)
++    @unittest.skipUnless(CC, 'needs a C compiler')
++    def test_native_oracle_rejects_false_accept_and_accepts_json_compact(self):
++        import benchmark_ai as B, benchmark_v07 as V
++        self.assertEqual(B.oracle('linear', 'text', '((x@w)+(b@b))')['verdict'], 'incorrect')
++        srcs = V.sources('mixed')
++        for k in ('json', 'compact'): self.assertEqual(B.oracle('mixed', k, srcs[k])['verdict'], 'correct', k)
++    def test_runtime_oracle_applies_native_abi(self):
++        import benchmark_ai as B
++        r = B.oracle('linear', 'text', 'x @ w', backend='runtime')
++        self.assertEqual(r['verdict'], 'invalid'); self.assertIn('NATIVE_ABI_UNUSED_INPUT', r['detail'])
++    def test_inputs_non_degenerate(self):
++        import benchmark_ai as B
++        sets = B.input_sets('linear')
++        self.assertGreaterEqual(len(sets), 3)
++        self.assertTrue(any(s['x'].shape[0] != s['x'].shape[1] for _, s in sets))
++        for _, s in sets:
++            if s['b'].shape[0] == s['b'].shape[1]: self.assertFalse(np.allclose(s['b'], np.eye(s['b'].shape[0])))
++            if s['x'].shape[0] == s['x'].shape[1]: self.assertFalse(np.allclose(s['x'], s['x'].T))
++
++class M3Tokens(unittest.TestCase):
++    def test_tokens_unavailable_is_explicit(self):
++        import benchmark_v07 as B
++        r = B.run(2, 0, 'o200k_base', cases=['linear'])
++        cell = r['cases']['linear']['text']
++        if r['tokenizer_status'] == 'unavailable':
++            self.assertIsNone(cell['tokens']); self.assertEqual(cell['tokens_status'], 'unavailable'); self.assertTrue(cell['tokens_unavailable_reason'])
++        else:
++            self.assertIsInstance(cell['tokens'], int)
++    def test_replay_tokens_from_logs_or_unavailable(self):
++        import benchmark_ai as B
++        rows = [dict(case='linear', format='text', trial=1, attempt=1, model='M', source='a', generation_ms=0, output_tokens=7),
++                dict(case='linear', format='text', trial=2, attempt=1, model='M', source='a', generation_ms=0)]
++        trials, _ = B.replay(rows, lambda c, f, s: {'verdict': 'correct', 'detail': ''})
++        self.assertEqual(trials[0]['output_tokens_to_success'], 7)
++        self.assertIsNone(trials[1]['output_tokens_to_success']); self.assertEqual(trials[1]['tokens_status'], 'unavailable')
++
++    def test_replay_source_tokens_with_tokenizer(self):
++        import benchmark_ai as B
++        class Fake:
++            def encode(self, s): return s.split()
++        rows = [dict(case='linear', format='text', trial=1, attempt=1, model='M', source='x @ w + b', generation_ms=0)]
++        trials, _ = B.replay(rows, lambda c, f, s: {'verdict': 'correct', 'detail': ''}, tokenizer=Fake())
++        self.assertEqual(trials[0]['source_tokens_to_success'], 5); self.assertTrue(trials[0]['source_tokens_status'].startswith('measured'))
++        trials, _ = B.replay(rows, lambda c, f, s: {'verdict': 'correct', 'detail': ''})
++        self.assertIsNone(trials[0]['source_tokens_to_success']); self.assertTrue(trials[0]['source_tokens_status'].startswith('unavailable'))
++
++class M4Method(unittest.TestCase):
++    @unittest.skipUnless(CC, 'needs a C compiler')
++    def test_stage_breakdown_spread_and_noise_flag(self):
++        import benchmark_v07 as B
++        r = B.run(3, 2, 'o200k_base', cases=['linear'])  # smoke run, descriptive, not a benchmark
++        nat = r['cases']['linear']['compact']['native']
++        self.assertEqual(set(nat), {'frontend', 'emit_c', 'cc_O2', 'end_to_end'})
++        for k in ('n', 'median_us', 'p25_us', 'p75_us', 'iqr_us', 'min_us', 'max_us'): self.assertIn(k, nat['cc_O2'])
++        nz = r['noise']['linear']
++        self.assertEqual(nz['effect_below_noise'], nz['max_frontend_median_diff_us'] < nz['max_cc_iqr_us'])
++        self.assertTrue(r['method']['interleaved'])
++    def test_too_few_samples_rejected(self):
++        import benchmark_v07 as B
++        with self.assertRaises(ValueError): B.run(1, 0, 'o200k_base', cases=['linear'])
++
++class M6Codes(unittest.TestCase):
++    def test_json_semantic_error_has_code_and_node(self):
++        js = json.dumps({'inputs': ['x', 'w'], 'nodes': [['add', 0, 1], ['matmul', 2, 0]], 'output': 3})
++        with self.assertRaises(AxiomError) as c: compile_graph(js, {'x': TensorSpec((3, 2)), 'w': TensorSpec((3, 2))})
++        e = c.exception
++        self.assertEqual((e.code, e.node, e.value, str(e)), ('SHAPE_CONTRADICTION', 1, 3, 'Shape contradiction: 2 != 3'))
++    def test_compact_semantic_error_has_code_and_value(self):
++        with self.assertRaises(AxiomError) as c: compile_compact('A01 P20', {'x': TensorSpec((2,)), 'w': TensorSpec((2,), 'int64')})
++        e = c.exception
++        self.assertEqual((e.code, e.node, e.value), ('DTYPE_MISMATCH', 0, 2))
++    def test_finish_path_contradiction_located(self):
++        # Broadcast(A,B) is created at node 0; A=3 and B=2 are learned later (nodes 2, 4); no later op resolves it, so the
++        # static contradiction surfaces in finish(); it must be located at node 0 (value 9).
++        A, B_, C = Dim('A'), Dim('B'), Dim('C')
++        sp = {'x': TensorSpec((1, A)), 'y': TensorSpec((1, B_)), 'z': TensorSpec((C, 1)), 'k3': TensorSpec((3, 3)), 'p': TensorSpec((A, 1)),
++              'k2': TensorSpec((2, 2)), 'r': TensorSpec((B_, 1)), 'e': TensorSpec((1, 3)), 'e2': TensorSpec((1, 2))}
++        js = json.dumps({'inputs': list(sp), 'nodes': [['add', 0, 1], ['matmul', 9, 2], ['matmul', 3, 4], ['matmul', 7, 11], ['matmul', 5, 6],
++                         ['matmul', 8, 13], ['add', 12, 14], ['add', 10, 15], ['matmul', 16, 9]], 'output': 17})
++        with self.assertRaises(AxiomError) as c: compile_graph(js, sp)
++        e = c.exception
++        self.assertEqual((e.code, e.node, e.value, str(e)), ('INCOMPATIBLE_BROADCAST', 0, 9, 'Incompatible broadcast: 3, 2'))
++    def test_finish_path_location_is_first_creating_node(self):
++        # Same as above but the broadcast node is duplicated (value 18 = CSE hit on value 9's instruction) and the output
++        # reaches it through 18; the location must stay the node that first created the instruction (node 0, value 9).
++        A, B_, C = Dim('A'), Dim('B'), Dim('C')
++        sp = {'x': TensorSpec((1, A)), 'y': TensorSpec((1, B_)), 'z': TensorSpec((C, 1)), 'k3': TensorSpec((3, 3)), 'p': TensorSpec((A, 1)),
++              'k2': TensorSpec((2, 2)), 'r': TensorSpec((B_, 1)), 'e': TensorSpec((1, 3)), 'e2': TensorSpec((1, 2))}
++        js = json.dumps({'inputs': list(sp), 'nodes': [['add', 0, 1], ['matmul', 9, 2], ['matmul', 3, 4], ['matmul', 7, 11], ['matmul', 5, 6],
++                         ['matmul', 8, 13], ['add', 12, 14], ['add', 10, 15], ['add', 0, 1], ['matmul', 16, 17]], 'output': 18})
++        with self.assertRaises(AxiomError) as c: compile_graph(js, sp)
++        self.assertEqual((c.exception.code, c.exception.node, c.exception.value), ('INCOMPATIBLE_BROADCAST', 0, 9))
++    def test_parse_error_offset(self):
++        with self.assertRaises(AxiomError) as c: Compiler(S2).compile('x @ (w + ')
++        self.assertEqual((c.exception.code, c.exception.offset), ('PARSE_ERROR', 9))
++        with self.assertRaises(AxiomError) as c: Compiler(S2).compile('x @ w )')
++        self.assertEqual((c.exception.code, c.exception.offset), ('PARSE_ERROR', 6))
++    def test_text_semantic_error_code_without_location(self):
++        with self.assertRaises(AxiomError) as c: Compiler({'x': TensorSpec((3, 2)), 'w': TensorSpec((3, 2))}).compile('x @ w')
++        self.assertEqual((c.exception.code, c.exception.node, c.exception.value), ('SHAPE_CONTRADICTION', None, None))
++    def test_runtime_errors_have_codes(self):
++        p = Compiler({'x': TensorSpec((Dim('A'),)), 'y': TensorSpec((Dim('B'),))}).compile('x + y')
++        with self.assertRaises(AxiomError) as c: Runtime().run(p, {'x': np.ones(2), 'y': np.ones(3)})
++        self.assertEqual(c.exception.code, 'BROADCAST_GUARD_FAILED')
++        with self.assertRaises(AxiomError) as c: Runtime().run(p, {'x': np.ones(2)})
++        self.assertEqual(c.exception.code, 'MISSING_INPUT')
++    def test_every_raise_site_has_a_code(self):
++        missing = []
++        for mod in ('axiom', 'compiler', 'native', 'structured', 'compact'):
++            tree = ast.parse((HERE / f'{mod}.py').read_text())
++            for n in ast.walk(tree):
++                if isinstance(n, ast.Call) and getattr(n.func, 'id', None) == 'AxiomError':
++                    if not any(k.arg == 'code' for k in n.keywords): missing.append(f'{mod}:{n.lineno}')
++        self.assertEqual(missing, [])
++        self.assertTrue((HERE / 'ERROR_CODES.md').exists())
++
++class R4DeepDump(unittest.TestCase):
++    def test_dump_512_deep_symbolic_chain(self):
++        names = [f'x{i}' for i in range(512)]
++        p = Compiler({n: TensorSpec((Dim(n),)) for n in names}).compile('+'.join(names))
++        s = p.dump(names=False)
++        self.assertEqual(len(s.splitlines()), len(p.code))
++        self.assertTrue(s.splitlines()[-1].endswith('right=x511),)'))
++
++class L1ZeroSizeC(unittest.TestCase):
++    @unittest.skipUnless(CC, 'needs a C compiler')
++    def test_zero_dims_warning_clean_and_correct(self):
++        for src, spec in (('x @ w', {'x': TensorSpec((2, 0)), 'w': TensorSpec((0, 3))}), ('x @ w', {'x': TensorSpec((0, 2)), 'w': TensorSpec((2, 3))}),
++                          ('x + w', {'x': TensorSpec((0, 2)), 'w': TensorSpec((0, 2))}), ('x * w', {'x': TensorSpec((2, 0)), 'w': TensorSpec((2, 0))})):
++            p = Compiler(spec).compile(src); td = pathlib.Path(tempfile.mkdtemp()); (td / 'p.c').write_text(emit_executable(p))
++            b = subprocess.run([CC, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', str(td / 'p.c'), '-o', str(td / 'p')], capture_output=True, text=True)
++            self.assertEqual(b.returncode, 0, b.stderr)
++            vals = {n: np.zeros(spec[n].shape) for n in p.input_order}
++            r = subprocess.run([str(td / 'p')], input=b''.join(vals[n].tobytes() for n in p.input_order), capture_output=True)
++            self.assertEqual(r.returncode, 0)
++            expected = Runtime().run(p, vals)
++            self.assertTrue(np.array_equal(np.frombuffer(r.stdout).reshape(expected.shape), expected))
++
++    def test_empty_broadcast_still_rejected(self):
++        p = Compiler({'x': TensorSpec((0, 2)), 'w': TensorSpec((1, 2))}).compile('x + w')
++        with self.assertRaises(AxiomError) as c: emit_executable(p)
++        self.assertEqual(c.exception.code, 'NATIVE_UNSUPPORTED')
++
++class L2SizeUnits(unittest.TestCase):
++    def test_structured_counts_utf8_bytes(self):
++        big = '{"inputs":["x","w","b"],"nodes":[],"output":0,"pad":"' + 'é' * 600000 + '"}'
++        with self.assertRaises(StructuredError) as c: compile_graph(big, S2)
++        self.assertEqual(c.exception.code, 'INVALID_SOURCE')
++    def test_structured_lone_surrogate_invalid_source(self):
++        with self.assertRaises(StructuredError) as c: compile_graph('{"inputs":["x","w","b"],"nodes":[],"output":0} \ud800', S2)
++        self.assertEqual(c.exception.code, 'INVALID_SOURCE')
++
++class L3CompactO0(unittest.TestCase):
++    def test_o0_documented(self):
++        self.assertIn('`O0` alone (zero operations) is accepted', (HERE / 'COMPACT_ENCODING.md').read_text())
++
++class L4ParserLinear(unittest.TestCase):
++    def test_no_per_token_slicing(self):
++        slices = []
++        class S(str):
++            def __getitem__(self, k):
++                if isinstance(k, slice): slices.append(k)
++                return str.__getitem__(self, k)
++        parse(S(' + '.join(['x'] * 200) + '   '))
++        self.assertEqual(slices, [])
++
++class L6Version(unittest.TestCase):
++    def test_single_version_string(self):
++        self.assertRegex(axiom.__version__, r'^\d+\.\d+\.\d+')
++        self.assertIn(axiom.__version__, (HERE / 'DESIGN.md').read_text())
++
++def legacy_parse(source):
++    """Phase 2.1 tokenizer loop (reference for PinParser)."""
++    tokens = []; pos = 0
++    while pos < len(source):
++        if source[pos:].isspace(): break
++        m = axiom.TOKEN.match(source, pos)
++        if not m: return ('error', pos)
++        tokens.append(m.group(1)); pos = m.end()
++    return tokens
++
++class F1TreeFirstError(unittest.TestCase):
++    """Audit 0006 F1: compile_tree must report the first error in left-first order (Phase 2 behaviour)."""
++    def msg(self, t, inputs=None):
++        with self.assertRaises(AxiomError) as c: Compiler(inputs if inputs is not None else {}).compile_tree(t)
++        return str(c.exception), c.exception.code
++    def test_semantic_left_malformed_right(self):
++        self.assertEqual(self.msg(('+', ('name', 'missing'), ('-', ('name', 'x'), ('name', 'y')))), ('Unknown input: missing', 'UNKNOWN_INPUT'))
++    def test_malformed_left_semantic_right(self):
++        self.assertEqual(self.msg(('+', ('-', ('name', 'x')), ('name', 'missing'))), ('Invalid expression tree node', 'INVALID_TREE'))
++    def test_shape_error_left_malformed_right(self):
++        X = {'x': TensorSpec((3, 2)), 'w': TensorSpec((3, 2))}
++        self.assertEqual(self.msg(('+', ('@', ('name', 'x'), ('name', 'w')), ['bad']), X), ('Shape contradiction: 2 != 3', 'SHAPE_CONTRADICTION'))
++    def test_op_error_after_malformed_child_right(self):
++        X = {'x': TensorSpec((3, 2)), 'w': TensorSpec((3, 2))}
++        self.assertEqual(self.msg(('@', ('name', 'x'), ('+', ('name', 'w'), 7)), X), ('Invalid expression tree node', 'INVALID_TREE'))
++
++    def test_unknown_symbol_rejected_after_operands(self):
++        X = {'x': TensorSpec((2, 2))}
++        self.assertEqual(self.msg(('-', ('name', 'x'), ('name', 'y')), X), ('Unknown input: y', 'UNKNOWN_INPUT'))
++        self.assertEqual(self.msg(('-', ('name', 'x'), ('name', 'x')), X), ('Invalid expression tree node', 'INVALID_TREE'))
++
++class PinParser(unittest.TestCase):
++    def test_tokenizer_equivalent_on_random_whitespace(self):
++        import random
++        R = random.Random(3); ws = [' ', '\t', '\n', '\x0b', '\x0c', '\r', '\x1c', '\x85', '\u3000', '\u2028']
++        for _ in range(400):
++            parts = [R.choice(['x', 'w', 'b', '+', '*', '@', '(', ')', '$']) for _ in range(R.randint(0, 8))]
++            src = ''.join(p + ''.join(R.choice(ws) for _ in range(R.randint(0, 2))) for p in parts)
++            ref = legacy_parse(src)
++            try: got = parse(src); ok = True
++            except AxiomError as e: got = e; ok = False
++            if ref and ref[0] == 'error' and isinstance(ref, tuple):
++                self.assertFalse(ok, repr(src)); self.assertEqual(str(got), f'Unexpected character at {ref[1]}: {src[ref[1]]!r}')
++
++class PinMessages(unittest.TestCase):
++    def test_messages_unchanged(self):
++        cases = [(lambda: Compiler({'x': TensorSpec((3, 2)), 'w': TensorSpec((3, 2))}).compile('x @ w'), 'Shape contradiction: 2 != 3'),
++                 (lambda: Compiler({'x': TensorSpec((3,)), 'w': TensorSpec((2,))}).compile('x + w'), 'Incompatible broadcast: 3, 2'),
++                 (lambda: Compiler(S2).compile('q'), 'Unknown input: q'),
++                 (lambda: Compiler(S2).compile('x @'), 'Expected operand'),
++                 (lambda: Compiler({'x': TensorSpec((2,))}).compile('x @ x'), 'Matmul requires rank 2')]
++        for fn, msg in cases:
++            with self.assertRaises(AxiomError) as c: fn()
++            self.assertEqual(str(c.exception), msg)
++
++class PinShallowDump(unittest.TestCase):
++    def test_symbolic_dump_matches_repr(self):
++        names = [f'x{i}' for i in range(40)]
++        p = Compiler({n: TensorSpec((Dim(n), 2)) for n in names}).compile('+'.join(names))
++        legacy = '\n'.join(f'%{i.id} = {i.op} {i.args} : {i.dtype}{i.shape}' for i in p.code)
++        try: self.assertEqual(p.dump(names=False), legacy)
++        except TypeError: self.assertEqual(p.dump(), legacy)  # Phase 2.1: no names parameter
++
++if __name__ == '__main__': unittest.main()

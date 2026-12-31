@@ -1,0 +1,26 @@
+H3 | rc=0 trial_rows=2 (2 trials in input) failed_trial_reported=True summary=[{'case': 'linear', 'format': 'text', 'model': 'SYNTHETIC', 'trials': 2, 'trials_excluded_harness_error': 0, 'successes': 1, 'failed_trials': 1, 'success_rate': 0.5, 'first_attempt_success_rate': 0.5, 'mean_verified_ms_successful_trials': 759.2348769999262, 'note': 'success_rate counts failed (censored) trials; timing over successful trials alone is survivorship-biased'}]
+L5 | python -O with attempt=0 row: rc=1 stdout_rows=0 stderr_tail=['invalid response row: line 1: attempt must be >= 1']
+M1 | dump(x@w)==dump(w@x): False  first line: "%0 = input 'x' : float64(2, 2)"
+M2 | linear: candidates=2703 false_accepts=0 [] true_equivalents=2 rejected_equivalents=0 []
+M2 | mixed: candidates=2703 false_accepts=0 [] true_equivalents=0 rejected_equivalents=0 []
+M2 | branch: candidates=2703 false_accepts=0 [] true_equivalents=4 rejected_equivalents=0 []
+M3 | {"tokens": null, "tokens_status": "unavailable", "tokens_unavailable_reason": "no tokenizer available (tiktoken not installed; nothing is installed by this harness)"} {"tokenizer_error": "ModuleNotFoundError: No module named 'tiktoken'", "tokenizer_status": "unavailable"}
+M4 | ['frontend', 'native', 'source_bytes', 'tokens', 'tokens_status', 'tokens_unavailable_reason'] || [] || {"linear": {"max_frontend_median_diff_us": 19.16, "max_cc_iqr_us": 110484.69, "effect_below_noise": true, "interpretation": "end-to-end differences between formats are not interpretable"}}
+M6 | AxiomError: Shape contradiction: 2 != 3 | code=SHAPE_CONTRADICTION node=1 value=3
+M6 | compact AxiomError: Shape contradiction: 2 != 3 | code=SHAPE_CONTRADICTION node=1 value=3
+M6 | text Unexpected character at 3: ' ' | code=PARSE_ERROR offset=3
+R4 | dump ok chars=3650002 0.016s
+R4 | shallow dump: "%0 = input 'x0' : float64(x0,)\n%1 = input 'x1' : float64(x1,)\n%2 = add (0, 1) : float64(Broadcast(left=x0, right=x1),)\n%3 = input 'x2' : float64(x2,)\n%4 = add (2, 3) : float64(Broadcast(left=Broadcast(left=x0, right=x1), right=x2),)"
+L1 | zero_k: build ok rc=0 out_len=6 out_all_zero=True
+L1 | zero_n: build ok rc=0 out_len=0 out_all_zero=True
+L1 | zero_add: build ok rc=0 out_len=0 out_all_zero=True
+L2 | structured str 600k chars / 1.2MB UTF-8: INVALID_SOURCE
+L2 | structured bytes 1.2MB: INVALID_SOURCE
+L2 | compact 1,000,001 bytes: INVALID_SOURCE
+L3 | O0 accepted: "%0 = input 'x' : float64(2, 2)"
+L3 | doc mentions O0/zero-operation output: True
+L4 | parse 20005 chars: 47.0 ms
+L4 | parse 40005 chars: 24.2 ms
+L4 | parse 80005 chars: 75.7 ms
+L4 | parse 160005 chars: 145.1 ms
+L6 | {"axiom.__version__": "0.7.0+audit.p3", "axiom docstring": "Axiom", "DESIGN.md": "# Axiom — design notes", "COMPACT_ENCODING.md": "# Compact Structured Encoding v0.1", "STRUCTURED_IR.md": "# Axiom Structured IR v0.1"}
