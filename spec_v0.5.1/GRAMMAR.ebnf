@@ -1,0 +1,115 @@
+(* Axiom 0.5.1 grammar — approved by Phillip 2026-12-31 (answers audit 0009 C1, F1, F5, F6, N1).
+   Notation (ISO 14977 style): rule = ... ;   "x" terminal   [ a ] optional
+   { a } zero or more   ( a ) group   a | b alternative.
+
+   Source text and tokens:
+   - UTF-8. A line ends with LF or CRLF. A CR not followed by LF is AX-E0001 anywhere
+     (including inside comments and strings). Space, tab, LF and CRLF separate tokens.
+   - Tokens are read left to right by longest match (maximal munch). An identifier token is
+     the longest run of [A-Za-z0-9_] starting with a letter or "_"; it is a keyword if it equals
+     one, so `iffy` and `fnx` are names. An identifier starting with an upper-case letter that
+     contains "_" is AX-E0001. A run of digits with a leading zero (`007`) is AX-E0001.
+     Operators are also longest match: `a<-b` is `a`, `<`, `-`, `b`.
+   - The grammar has no significant newlines or indentation.
+
+   Determinism (answers C1): the EBNF below is written for reading. A parser uses the
+   left-factored form of `block` given after it; with that form, every decision needs at most
+   two tokens of lookahead and no backtracking. The only two-token decision is
+   `lower_name ":"` inside a call's argument list (named argument). *)
+
+(* ---------- tokens ---------- *)
+lower_name   = ( lower | "_" ) , { letter | digit | "_" } ;   (* except "_" alone and keywords *)
+upper_name   = upper , { letter | digit } ;
+wildcard     = "_" ;
+int_lit      = "0" | nonzero , { digit } ;     (* range is checked after parsing: SPEC §1 *)
+float_lit    = digits , "." , digits , [ exponent ] | digits , exponent ;
+exponent     = ( "e" | "E" ) , [ "+" | "-" ] , digits ;
+digits       = digit , { digit } ;
+string_lit   = '"' , { str_char | escape } , '"' ;
+str_char     = ? any Unicode scalar except '"', '\', CR, LF ? ;
+escape       = '\' , ( '"' | '\' | "n" | "t" | "r" | "u{" , hex , [ hex ] , [ hex ] , [ hex ] , [ hex ] , [ hex ] , "}" ) ;
+                                               (* other escapes, surrogates, > 10FFFF: AX-E0004 *)
+comment      = "//" , { ? any character except CR and LF ? } ;
+keyword      = "fn" | "type" | "let" | "if" | "else" | "match" | "for" | "in"
+             | "fold" | "test" | "true" | "false" | "with" | "io" ;
+
+(* ---------- program ---------- *)
+program      = { item } ;
+item         = type_decl | fn_decl | test_decl ;
+
+type_decl    = "type" , upper_name , "=" , ( record_body | variants ) ;
+record_body  = "{" , field_decl , { "," , field_decl } , "}" ;
+variants     = variant , { "|" , variant } ;
+variant      = upper_name , [ "(" , field_decl , { "," , field_decl } , ")" ] ;
+field_decl   = lower_name , ":" , type ;
+
+fn_decl      = "fn" , lower_name , "(" , [ param , { "," , param } ] , ")" ,
+               [ "->" , type ] , [ "!" , "io" ] , block ;
+param        = lower_name , [ ":" , type ] ;
+(* Missing annotations parse (and have a graph form, null) so the checker can report AX-E0203. *)
+test_decl    = "test" , string_lit , block ;
+
+(* ---------- types ---------- *)
+type         = named_type | fn_type ;
+named_type   = upper_name , [ "[" , type_arg , { "," , type_arg } , "]" ] ;
+type_arg     = type | int_lit ;
+(* Inside `Tensor[...]` an int_lit is a dimension (graph TDim) and a bare upper_name with no
+   "[" is a dimension variable (graph TDimVar). Any other wrong count or kind of type
+   argument (`Array[3]`, `Int[1]`, `Array[Int, String]`) parses and is AX-E0213. *)
+fn_type      = "(" , [ type , { "," , type } ] , ")" , "->" , type ;
+
+(* ---------- blocks and statements ---------- *)
+block        = "{" , { statement } , expr , "}" ;
+statement    = let_stmt | expr , ";" ;
+let_stmt     = "let" , ( lower_name | wildcard ) , [ ":" , type ] , "=" , expr , ";" ;
+(* Left-factored form used by parsers (same language, LL(1) at this point):
+   block      = "{" , block_rest ;
+   block_rest = let_stmt , block_rest | expr , ( ";" , block_rest | "}" ) ; *)
+
+(* ---------- expressions (lowest precedence first) ---------- *)
+expr         = or_expr ;
+or_expr      = and_expr , { "||" , and_expr } ;
+and_expr     = cmp_expr , { "&&" , cmp_expr } ;
+cmp_expr     = add_expr , [ cmp_op , add_expr ] ;           (* non-associative *)
+cmp_op       = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+add_expr     = mul_expr , { ( "+" | "-" | "++" ) , mul_expr } ;
+mul_expr     = unary_expr , { ( "*" | "/" | "%" ) , unary_expr } ;
+unary_expr   = ( "-" | "!" ) , unary_expr | postfix_expr ;
+postfix_expr = primary , { call_args | "." , lower_name | "?" | "with" , named_args } ;
+call_args    = "(" , [ arg , { "," , arg } ] , ")" ;
+arg          = [ lower_name , ":" ] , expr ;   (* named args: record construction only *)
+named_args   = "(" , lower_name , ":" , expr , { "," , lower_name , ":" , expr } , ")" ;
+
+primary      = int_lit | float_lit | string_lit | "true" | "false"
+             | "(" , ")"                                   (* Unit *)
+             | "(" , expr , ")"
+             | "[" , [ expr , { "," , expr } ] , "]"
+             | lower_name                                  (* variable or function *)
+             | upper_name                                  (* constructor *)
+             | if_expr | match_expr | for_expr | lambda ;
+(* `tensor.add` is postfix field access on the module name `tensor` (the only module). *)
+
+if_expr      = "if" , expr , block , "else" , ( block | if_expr ) ;
+match_expr   = "match" , expr , "{" , arm , { arm } , "}" ;
+arm          = pattern , "=>" , ( block | expr ) , "," ;   (* "{" cannot start an expr *)
+for_expr     = "for" , lower_name , "in" , expr , "fold" , lower_name , [ ":" , type ] ,
+               "=" , expr , block ;
+lambda       = "fn" , "(" , [ lparam , { "," , lparam } ] , ")" , [ "->" , type ] , block ;
+lparam       = lower_name , [ ":" , type ] ;
+
+(* ---------- patterns ---------- *)
+pattern      = wildcard | lower_name | literal_pat
+             | upper_name , [ "(" , pattern , { "," , pattern } , ")" ] ;
+literal_pat  = [ "-" ] , int_lit | string_lit | "true" | "false" | "(" , ")" ;
+(* There is no Float literal pattern: `1.5 =>` is a syntax error, AX-E0002. *)
+
+(* ---------- why there is no ambiguity ----------
+   1. No infix or postfix operator starts with "{", so in `if c {`, `match e {`,
+      `fold acc = e {`, `=> {` and `-> T {` the expression before "{" always ends
+      there, and "{" never starts an expression.
+   2. Statements end with ";", match arms end with ",": no newline is needed to
+      separate `a` from `-b`.
+   3. The effect marker is "!" followed by the keyword "io"; after a return type no
+      expression can start, so "!" there is unambiguous. `io` is reserved.
+   4. `else if` nests an if_expr; there is no dangling else because braces are required.
+   5. Comparisons are non-associative, so `a < b < c` is a syntax error (AX-E0002). *)

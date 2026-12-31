@@ -1,0 +1,8 @@
+fn log(s: String) -> Unit !io {
+  print(s)
+}
+
+fn main() -> Unit !io {
+  let f = log;
+  f("x")
+}

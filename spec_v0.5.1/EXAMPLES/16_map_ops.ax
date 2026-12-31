@@ -1,0 +1,18 @@
+fn show(m: Map[Int, String]) -> String {
+  join(map(map_entries(m), fn(e) { int_to_string(e.key) ++ "=" ++ e.value }), ",")
+}
+
+fn main() -> Unit !io {
+  let a = map_put(map_put(map_put(map_empty(), 3, "c"), 1, "a"), 2, "b");
+  print(show(a));
+  let b = map_put(a, 3, "C");
+  print(show(b));
+  let c = map_remove(b, 3);
+  print(show(c));
+  let d = map_put(c, 3, "z");
+  print(show(d));
+  print(show(map_remove(d, 42)));
+  print(show(a));
+  print(unwrap_or(map_get(d, 1), "none") ++ " " ++ unwrap_or(map_get(d, 9), "none"));
+  print(join(map(map_keys(d), int_to_string), " ") ++ " size " ++ int_to_string(map_size(d)))
+}

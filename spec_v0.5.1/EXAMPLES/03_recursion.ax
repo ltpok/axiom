@@ -1,0 +1,20 @@
+fn factorial(n: Int) -> Int {
+  if n <= 1 {
+    1
+  } else {
+    n * factorial(n - 1)
+  }
+}
+
+fn fib_loop(n: Int, a: Int, b: Int) -> Int {
+  if n == 0 {
+    a
+  } else {
+    fib_loop(n - 1, b, a + b)
+  }
+}
+
+fn main() -> Unit !io {
+  print(int_to_string(factorial(10)));
+  print(int_to_string(fib_loop(50, 0, 1)))
+}

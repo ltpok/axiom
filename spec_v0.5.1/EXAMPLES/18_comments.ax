@@ -1,0 +1,17 @@
+// Leading comment of the item.
+fn f(n: Int) -> Int {
+  // before the let
+  let a = n + 1; // after the let, same line
+  match a {
+    // first arm
+    1 => 0,
+    _ => a, // tail of arm
+    // after the last arm
+  }
+  // after the result
+}
+
+fn main() -> Unit !io {
+  print(int_to_string(f(0)) ++ " " ++ int_to_string(f(5)))
+}
+// end of file
